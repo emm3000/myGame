@@ -9,6 +9,8 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.intl.LocaleList
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.learning.DueReview
+import com.emm.mygame.core.model.learning.ReviewChoice
+import com.emm.mygame.core.model.placement.ChoiceId
 import com.emm.mygame.core.ui.ChromePhase
 import com.emm.mygame.core.ui.CopyLanguage
 import com.emm.mygame.core.ui.ProvideCopyLanguage
@@ -70,6 +72,37 @@ class ReviewCueLanguageTest {
 
         assertEquals(listOf(LocaleList("en")), localesOf(schoolRecognition.word))
     }
+
+    @Test
+    fun `each choice of a recognition carries its gloss's language under none`() {
+        val definitions: List<String> = listOf("coins and bills", "the place where children learn")
+
+        show(noScaffold, reviewing(recognitionOf(definitions)))
+
+        assertEquals(definitions.map { listOf(LocaleList("en")) }, definitions.map(::localesOf))
+    }
+
+    @Test
+    fun `each choice of a recognition carries its gloss's language under es`() {
+        val glosses: List<String> = listOf("dinero", "escuela")
+
+        show(spanishScaffold, reviewing(recognitionOf(glosses)))
+
+        assertEquals(glosses.map { listOf(LocaleList("es")) }, glosses.map(::localesOf))
+    }
+
+    @Test
+    fun `a recognition's choices carry no language while the scaffold is unknown`() {
+        val glosses: List<String> = listOf("dinero", "escuela")
+
+        show(language = null, reviewing(recognitionOf(glosses)))
+
+        assertEquals(glosses.map { emptyList<LocaleList>() }, glosses.map(::localesOf))
+    }
+
+    private fun recognitionOf(glosses: List<String>): DueReview.Recognition = schoolRecognition.copy(
+        choices = glosses.map { gloss: String -> ReviewChoice(id = ChoiceId(gloss), gloss = gloss) },
+    )
 
     private fun reviewing(review: DueReview): ReviewUiState.Reviewing = ReviewUiState.Reviewing(
         walked = 0,

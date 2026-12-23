@@ -56,6 +56,7 @@ class EndSentencesScreenTest {
         shown: ReviewUiState.ShownWord?,
         word: String? = "coffee",
         gloss: String = "café",
+        language: CopyLanguage? = null,
     ): MutableState<ReviewUiState.NothingDue> {
         val coffee = ReviewUiState.MissedWord(
             id = coffeeRecall.wordId,
@@ -65,7 +66,7 @@ class EndSentencesScreenTest {
             remaining = 10.minutes,
             dueAt = firstReadAt + 10.minutes,
         )
-        return draw(endWithNoneMissed(wordCount = 1).copy(firstTryCount = 0, missed = listOf(coffee)))
+        return draw(endWithNoneMissed(wordCount = 1).copy(firstTryCount = 0, missed = listOf(coffee)), language)
     }
 
     private fun withholdCoffee(end: MutableState<ReviewUiState.NothingDue>) {
@@ -177,6 +178,29 @@ class EndSentencesScreenTest {
         drawMissedCoffee(shownCoffee.copy(meaning = meaning), gloss = "a hot drink")
 
         assertEquals("a hot drink", drawn("a hot drink").wordsOf { style -> style.localeList == english })
+    }
+
+    @Test
+    fun `a missed word's gloss carries its language under none`() {
+        val none = CopyLanguage(ScaffoldLanguage.None, ChromePhase.English)
+        drawMissedCoffee(shown = null, gloss = "a hot drink", language = none)
+
+        assertEquals("a hot drink", drawn("a hot drink").wordsOf { style -> style.localeList == english })
+    }
+
+    @Test
+    fun `a missed word's gloss carries its language under es`() {
+        val spanish = CopyLanguage(ScaffoldLanguage.Spanish, ChromePhase.Scaffold)
+        drawMissedCoffee(shown = null, language = spanish)
+
+        assertEquals("café", drawn("café").wordsOf { style -> style.localeList == LocaleList("es") })
+    }
+
+    @Test
+    fun `a missed word's gloss carries no language while the scaffold is unknown`() {
+        drawMissedCoffee(shown = null)
+
+        assertEquals("", drawn("café").wordsOf { style -> style.localeList != null })
     }
 
     @Test

@@ -8,12 +8,13 @@ import com.emm.mygame.core.model.learning.WordSupport
 
 @Composable
 @ReadOnlyComposable
-fun glossText(gloss: String): AnnotatedString {
-    val language: WordSupport.Language? = currentCopyLanguage?.scaffold?.glossLanguage()
-    return WordSupport(shown = WordSupport.Shown.Beside, text = gloss, language = language)
+fun glossText(gloss: String): AnnotatedString =
+    glossTextIn(language = currentCopyLanguage?.scaffold?.glossLanguage(), gloss = gloss)
+
+fun glossTextIn(language: WordSupport.Language?, gloss: String): AnnotatedString =
+    WordSupport(shown = WordSupport.Shown.Beside, text = gloss, language = language)
         .toMyGameSupport()
         .spokenText()
-}
 
 private fun ScaffoldLanguage.glossLanguage(): WordSupport.Language = when (this) {
     ScaffoldLanguage.Spanish -> WordSupport.Language.Spanish

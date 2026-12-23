@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -34,6 +35,25 @@ import com.emm.mygame.core.designsystem.theme.PreviewMyGame
 @Composable
 fun MyGameChoiceRow(
     label: String,
+    isChosen: Boolean,
+    isEnabled: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    look: MyGameChoiceLook = MyGameChoiceLook.Answer,
+) {
+    MyGameChoiceRow(
+        label = AnnotatedString(label),
+        isChosen = isChosen,
+        isEnabled = isEnabled,
+        onClick = onClick,
+        modifier = modifier,
+        look = look,
+    )
+}
+
+@Composable
+fun MyGameChoiceRow(
+    label: AnnotatedString,
     isChosen: Boolean,
     isEnabled: Boolean,
     onClick: () -> Unit,
