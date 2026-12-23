@@ -16,15 +16,16 @@ internal fun wayOnAfter(
     start: ReviewUiState.LessonStart,
     now: Instant,
 ): ReviewUiState.EndWayOn {
-    val notDue: List<WordId> = sitting.missedNotDueAt(now)
-    if (notDue.isNotEmpty() && words == EndAnswer.Awaited) return ReviewUiState.EndWayOn.Reading
-    val practiced: List<WordId> = notDue.filter { word: WordId -> shownWordOf(word, words) != null }
-    if (practiced.isNotEmpty()) return ReviewUiState.EndWayOn.Practice(practiced)
-    return when (learner) {
+    if (words == EndAnswer.Awaited && sitting.missedNotDueAt(now).isNotEmpty()) return ReviewUiState.EndWayOn.Reading
+    val toPractice: List<WordId> = sitting.toPracticeAt(now, words)
+    if (toPractice.isNotEmpty()) return ReviewUiState.EndWayOn.Practice(toPractice)
+    val nextStep: ReviewUiState.EndWayOn = when (learner) {
         EndAnswer.Awaited -> ReviewUiState.EndWayOn.Reading
         EndAnswer.Lost -> ReviewUiState.EndWayOn.Home
         is EndAnswer.Arrived -> nextStepOf(learner.read, start)
     }
+    val isPracticeOver: Boolean = nextStep == ReviewUiState.EndWayOn.Home && sitting.isPracticeOffered
+    return if (isPracticeOver) ReviewUiState.EndWayOn.StartReviews else nextStep
 }
 
 private fun nextStepOf(learner: LearnerSnapshot, start: ReviewUiState.LessonStart): ReviewUiState.EndWayOn =

@@ -32,7 +32,7 @@ internal fun EndWaysOn(
     modifier: Modifier = Modifier,
 ) {
     val onStart: () -> Unit = { onIntent(ReviewIntent.StartTapped) }
-    val isStartFilled: Boolean = end.isReviewDue && !end.wayOn.staysFilled()
+    val isStartFilled: Boolean = end.isStartFilled()
     Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step3), modifier = modifier) {
         when (val wayOn: ReviewUiState.EndWayOn = end.wayOn) {
             ReviewUiState.EndWayOn.Reading -> WayOnBeingRead()
@@ -65,15 +65,13 @@ internal fun EndWaysOn(
     }
 }
 
-private fun ReviewUiState.EndWayOn.staysFilled(): Boolean = when (this) {
-    is ReviewUiState.EndWayOn.Practice,
-    is ReviewUiState.EndWayOn.GoOn,
-    ReviewUiState.EndWayOn.StartReviews,
-    -> true
+private fun ReviewUiState.NothingDue.isStartFilled(): Boolean = when (wayOn) {
+    is ReviewUiState.EndWayOn.Practice, is ReviewUiState.EndWayOn.GoOn -> false
+    ReviewUiState.EndWayOn.StartReviews -> true
     ReviewUiState.EndWayOn.Reading,
     is ReviewUiState.EndWayOn.StudyLesson,
     ReviewUiState.EndWayOn.Home,
-    -> false
+    -> isReviewDue
 }
 
 @Composable

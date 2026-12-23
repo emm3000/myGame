@@ -39,6 +39,9 @@ internal data class ReviewServerView(
         LearnerReadResult.Unreachable -> copy(learnerAfter = EndAnswer.Lost)
     }
 
+    fun wordsRead(answer: EndAnswer<LearnerWords>, now: Instant): ReviewServerView =
+        copy(words = answer, sitting = sitting.offeringPracticeAt(now, answer))
+
     fun rated(word: WordId, verdict: ReviewVerdict): ReviewServerView =
         copy(sitting = sitting.answered(word, verdict), words = EndAnswer.Awaited)
 

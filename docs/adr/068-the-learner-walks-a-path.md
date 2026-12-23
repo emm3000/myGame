@@ -215,11 +215,18 @@ the list after it, while it still has two misses in its last six.
 word that section 7 keeps back shows its meaning and when it comes back,
 without its sentence and, once it is due again or `GET /words` has
 answered, without the English word, and stays out of the practice. With
-none left to practice, the way on is the next step.
+none left to practice, the way on is the next step. When the last word
+to practice comes due while the end is open and that step would be *Go
+home* alone, with every lesson studied or the learner not read, *Start
+the reviews* takes the place of *Work on these words* instead, filled,
+and *Go home* stays under it (#3226). A word that was never offered for
+practice, because it was kept back or `GET /words` failed, changes no
+way on as it comes due.
 
 **The end stays until the learner leaves it.** A word that comes due
-meanwhile adds *Start the reviews* as the last button, never replaces
-the screen and moves no button. It is the only filled button, since
+meanwhile adds *Start the reviews* as the last button, unless it is
+already the way on, and never replaces the screen. Once the way on is
+read, it does not move *Go home*. It is the only filled button, since
 Home's now is the reviews by then, so *Study lesson N* or, with every
 lesson studied, *Go home* turns outlined where it stands; beside *Work
 on these words* and *Go on*, which stay filled, it is outlined (#2849,
