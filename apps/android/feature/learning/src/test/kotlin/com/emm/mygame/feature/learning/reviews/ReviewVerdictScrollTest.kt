@@ -2,17 +2,12 @@ package com.emm.mygame.feature.learning.reviews
 
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onFirst
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.learning.ReviewChoice
 import com.emm.mygame.core.model.placement.ChoiceId
-import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -41,47 +36,87 @@ class ReviewVerdictScrollTest {
         isDealtFromStack = false,
     )
 
+    private val shownRecognition: ReviewUiState.Reviewing = heardFirst.copy(
+        card = (heardFirst.card as ReviewUiState.ReviewCard.Recognition).copy(isShown = true),
+    )
+
     private val typedRecall: ReviewUiState.Reviewing = heardFirst.copy(
         card = (reviewCardOf(homeRecall, quietListen) as ReviewUiState.ReviewCard.Recall).copy(typed = "home"),
     )
 
     private val right: ReviewUiState.ReviewStep = ReviewUiState.ReviewStep.Correct(retainedLesson = null)
 
-    private val rightRetaining: ReviewUiState.ReviewStep = ReviewUiState.ReviewStep.Correct(
-        retainedLesson = ReviewUiState.RetainedLesson(number = 73, words = listOf("put up", "schedule", "office")),
-    )
+    private val wrong: ReviewUiState.ReviewStep = ReviewUiState.ReviewStep.Wrong(correct = "home")
 
     @Test
-    fun `a right recognition leaves the page where the check was tapped`() {
-        val shown: MutableState<ReviewUiState> = draw(heardFirst)
-        composeRule.onNode(wayOn("Comprobar")).performScrollTo()
-        val scrolledToTheCheck: Float = scrollOf()
+    fun `a right answer to a card heard first is revealed together with its button`() {
+        rateFromTheCheck(heardFirst, right)
 
-        rate(shown, heardFirst)
+        composeRule.assertWhollyInView("Correcto.")
+        composeRule.assertWhollyInView("Siguiente")
+    }
 
-        assertEquals(scrolledToTheCheck, scrollOf())
+    @Test
+    fun `a right answer to a recognition already shown is revealed together with its button`() {
+        rateFromTheCheck(shownRecognition, right)
+
+        composeRule.assertWhollyInView("Siguiente")
     }
 
     @Test
     @Config(qualifiers = "+w360dp-h480dp")
-    fun `a right recall leaves the page where the learner scrolled it`() {
+    fun `a right recall sent from the top of the page is revealed together with its button`() {
         val shown: MutableState<ReviewUiState> = draw(typedRecall)
-        val top: Float = scrollOf()
 
-        rate(shown, typedRecall)
+        rate(shown, typedRecall, right)
 
-        assertEquals(top, scrollOf())
+        composeRule.assertWhollyInView("Siguiente")
+    }
+
+    @Test
+    fun `a wrong recall is revealed together with its button`() {
+        rateFromTheCheck(typedRecall, wrong)
+
+        composeRule.assertWhollyInView("Siguiente")
+    }
+
+    @Test
+    fun `a wrong answer to a card heard first is revealed together with its button`() {
+        rateFromTheCheck(heardFirst, wrong)
+
+        composeRule.assertWhollyInView("Siguiente")
+    }
+
+    @Test
+    fun `a close recall is revealed together with its button`() {
+        rateFromTheCheck(typedRecall, ReviewUiState.ReviewStep.Close)
+
+        composeRule.assertWhollyInView("Siguiente")
     }
 
     @Test
     fun `the verdict that names a retained lesson is revealed together with its button`() {
-        val shown: MutableState<ReviewUiState> = draw(typedRecall)
-        composeRule.onNode(wayOn("Comprobar")).performScrollTo()
-
-        rate(shown, typedRecall, rightRetaining)
+        rateFromTheCheck(typedRecall, retaining("put up", "schedule", "office"))
 
         composeRule.assertWhollyInView("Siguiente")
     }
+
+    @Test
+    fun `a verdict taller than the page leaves its button in view`() {
+        rateFromTheCheck(typedRecall, retaining(*Array(MORE_WORDS_THAN_FIT) { "appointment" }))
+
+        composeRule.assertWhollyInView("Siguiente")
+    }
+
+    private fun rateFromTheCheck(reviewing: ReviewUiState.Reviewing, verdict: ReviewUiState.ReviewStep) {
+        val shown: MutableState<ReviewUiState> = draw(reviewing)
+        composeRule.onNode(wayOn("Comprobar")).performScrollTo()
+        rate(shown, reviewing, verdict)
+    }
+
+    private fun retaining(vararg words: String): ReviewUiState.ReviewStep = ReviewUiState.ReviewStep.Correct(
+        retainedLesson = ReviewUiState.RetainedLesson(number = 73, words = words.toList()),
+    )
 
     private fun draw(state: ReviewUiState): MutableState<ReviewUiState> {
         val drawn: MutableState<ReviewUiState> = mutableStateOf(state)
@@ -95,15 +130,13 @@ class ReviewVerdictScrollTest {
     private fun rate(
         shown: MutableState<ReviewUiState>,
         reviewing: ReviewUiState.Reviewing,
-        verdict: ReviewUiState.ReviewStep = right,
+        verdict: ReviewUiState.ReviewStep,
     ) {
         composeRule.runOnIdle { shown.value = reviewing.copy(step = verdict) }
-        composeRule.onNodeWithText("Correcto.", substring = true).assertExists()
         composeRule.waitForIdle()
     }
 
-    private fun scrollOf(): Float {
-        val page = composeRule.onAllNodes(hasScrollAction()).onFirst().fetchSemanticsNode()
-        return page.config[SemanticsProperties.VerticalScrollAxisRange].value()
+    private companion object {
+        const val MORE_WORDS_THAN_FIT: Int = 24
     }
 }

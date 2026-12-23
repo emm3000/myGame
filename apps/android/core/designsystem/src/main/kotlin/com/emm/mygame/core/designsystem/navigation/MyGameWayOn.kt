@@ -22,6 +22,7 @@ fun MyGameWayOn(
     busyDescription: MyGameLabel,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    buttonModifier: Modifier = Modifier,
     blockedReason: MyGameLabel? = null,
     verdict: @Composable () -> Unit = {},
 ) {
@@ -35,6 +36,7 @@ fun MyGameWayOn(
             isBusy = isBusy,
             busyDescription = busyDescription,
             onClick = onClick,
+            modifier = buttonModifier,
             blockedReason = blockedReason,
         )
     }
