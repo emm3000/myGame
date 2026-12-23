@@ -91,8 +91,8 @@ dependencies {
     implementation(project(":core:ui"))
     implementation(project(":feature:account"))
     implementation(project(":feature:learning"))
-    implementation(project(":feature:placement"))
     implementation(project(":feature:lessons"))
+    implementation(project(":feature:placement"))
     implementation(project(":feature:shell"))
 
     implementation(libs.androidx.activity.compose)
