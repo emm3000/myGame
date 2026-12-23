@@ -193,8 +193,10 @@ takes the ten, and sends how many it left out:
 | none | no block |
 
 The practice takes its words from a read made as it opens, so a list
-left on the screen overnight practices nothing that is kept by then. A
-word that comes back to its review returns to the list after it, while
+left on the screen overnight practices nothing that is kept by then. It
+reads them again each time its screen returns from the background, draws
+no word until the answer, and goes on where it was left without a word
+that is kept by then. A word that comes back to its review returns to the list after it, while
 it still has two misses in its last six.
 
 ### 5. The end of the reviews
