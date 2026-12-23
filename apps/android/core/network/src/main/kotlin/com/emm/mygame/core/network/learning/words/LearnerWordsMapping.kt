@@ -14,7 +14,7 @@ import com.emm.mygame.core.network.generated.models.SentenceSpan
 import com.emm.mygame.core.network.generated.models.WordToWorkOn as WireWordToWorkOn
 
 internal fun WireLearnerWords.toLearnerWords(scaffold: PlayerScaffold?): LearnerWords? {
-    val meaningLanguage: WordSupport.Language = scaffold.meaningLanguage()
+    val meaningLanguage: WordSupport.Language? = scaffold.meaningLanguage()
     val held: List<LearnerWords.Word> = words.map { word: WireLearnerWord -> word.toWord(meaningLanguage) }
     val heldById: Map<WordId, LearnerWords.Word> = held.associateBy(LearnerWords.Word::id)
     return LearnerWords(
@@ -28,12 +28,13 @@ internal fun WireLearnerWords.toLearnerWords(scaffold: PlayerScaffold?): Learner
     )
 }
 
-private fun PlayerScaffold?.meaningLanguage(): WordSupport.Language = when (this) {
-    null, PlayerScaffold.Spanish -> WordSupport.Language.Spanish
+private fun PlayerScaffold?.meaningLanguage(): WordSupport.Language? = when (this) {
+    null -> null
+    PlayerScaffold.Spanish -> WordSupport.Language.Spanish
     PlayerScaffold.None -> WordSupport.Language.English
 }
 
-private fun WireLearnerWord.toWord(meaningLanguage: WordSupport.Language): LearnerWords.Word = LearnerWords.Word(
+private fun WireLearnerWord.toWord(meaningLanguage: WordSupport.Language?): LearnerWords.Word = LearnerWords.Word(
     id = WordId(wordId),
     standing = standing.toWordStanding(),
     word = word,

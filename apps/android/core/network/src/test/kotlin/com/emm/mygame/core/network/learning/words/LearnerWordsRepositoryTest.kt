@@ -31,7 +31,10 @@ class LearnerWordsRepositoryTest : SignedInRepositoryFixture() {
     fun `reads the words, the ones to work on, the ones learned last and how many are kept`() = runTest {
         api.enqueue(json(200, answerOf(meaning = "fecha límite")))
 
-        assertEquals(LearnerWordsResult.Read(deadlineWords), words().readWords())
+        val store: TokenStore = signedIn()
+        val words: LearnerWordsRepository = words(store, languagesNaming(PlayerScaffold.Spanish, store))
+
+        assertEquals(LearnerWordsResult.Read(deadlineWords), words.readWords())
     }
 
     @Test
@@ -62,6 +65,13 @@ class LearnerWordsRepositoryTest : SignedInRepositoryFixture() {
         api.enqueue(json(200, answerOf(meaning = "the time when a piece of work has to be done")))
 
         assertEquals(WordSupport.Language.English, meaningLanguageFor(PlayerScaffold.None))
+    }
+
+    @Test
+    fun `a meaning read while the scaffold is unknown carries no language tag`() = runTest {
+        api.enqueue(json(200, answerOf(meaning = "the time when a piece of work has to be done")))
+
+        assertEquals(null, meaningLanguageRead())
     }
 
     @Test
@@ -113,8 +123,12 @@ class LearnerWordsRepositoryTest : SignedInRepositoryFixture() {
         keptCounts = LearnerWords.KeptCounts(recall = 0, hold = 0, retained = 0),
     )
 
-    private suspend fun TestScope.meaningLanguageFor(scaffold: PlayerScaffold): WordSupport.Language {
+    private suspend fun TestScope.meaningLanguageFor(scaffold: PlayerScaffold): WordSupport.Language? {
         val store: TokenStore = signedIn()
+        return meaningLanguageRead(store, languagesNaming(scaffold, store))
+    }
+
+    private fun languagesNaming(scaffold: PlayerScaffold, store: TokenStore): PlayerLanguages {
         val languages = PlayerLanguages(store, onNamed = {})
         languages.answered(
             languages.sending(),
@@ -124,6 +138,13 @@ class LearnerWordsRepositoryTest : SignedInRepositoryFixture() {
                 chromePhase = PlayerChromePhase.English,
             ),
         )
+        return languages
+    }
+
+    private suspend fun TestScope.meaningLanguageRead(
+        store: TokenStore = signedIn(),
+        languages: PlayerLanguages = PlayerLanguages(store, onNamed = {}),
+    ): WordSupport.Language? {
         val answer: LearnerWordsResult = words(store, languages).readWords()
         return (answer as LearnerWordsResult.Read).words.words.single().meaning.language
     }
