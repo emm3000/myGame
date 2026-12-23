@@ -13,6 +13,9 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  API_URL: https://mygame-api-six.vercel.app
+
 jobs:
   changes:
     name: changes
@@ -280,16 +283,15 @@ jobs:
           tar -czf "$RUNNER_TEMP/prebuilt/api.tgz" .vercel/output apps/api/vercel.json
           rm -rf .vercel
       - name: build the web
-        env:
-          NITRO_PRESET: vercel
         run: |
           mkdir .vercel
-          mv "$RUNNER_TEMP/settings/web/project.json" .vercel/project.json
+          jq '.settings.rootDirectory = "apps/web-next"' "$RUNNER_TEMP/settings/web/project.json" > .vercel/project.json
           "$RUNNER_TEMP/vercel-cli/node_modules/.bin/vercel" build --prod --standalone
           if grep -rl --include=.vc-config.json filePathMap .vercel/output; then
             echo "::error::the build output reads files outside itself"
             exit 1
           fi
+          cp apps/web-next/vercel.json apps/web/vercel.json
           tar -czf "$RUNNER_TEMP/prebuilt/web.tgz" .vercel/output apps/web/vercel.json
           rm -rf .vercel
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -386,4 +388,4 @@ jobs:
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_WEB_PROJECT_ID }}
         run: |
           cd deploy-web
-          "$RUNNER_TEMP/vercel-cli/node_modules/.bin/vercel" deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+          "$RUNNER_TEMP/vercel-cli/node_modules/.bin/vercel" deploy --prebuilt --prod --env API_URL="$API_URL" --token="$VERCEL_TOKEN"
