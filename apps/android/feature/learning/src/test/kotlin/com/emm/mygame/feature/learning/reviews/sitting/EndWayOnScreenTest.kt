@@ -1,5 +1,9 @@
 package com.emm.mygame.feature.learning.reviews.sitting
 
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -12,6 +16,8 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.toSize
 import com.emm.mygame.core.designsystem.control.GO_OUTLINED_PILL
 import com.emm.mygame.core.designsystem.control.INK_PILL
 import com.emm.mygame.core.designsystem.control.OUTLINED_PILL
@@ -32,6 +38,7 @@ import com.emm.mygame.feature.learning.reviews.firstReadAt
 import com.emm.mygame.feature.learning.reviews.wayOn
 import kotlin.time.Duration.Companion.minutes
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -60,6 +67,8 @@ class EndWayOnScreenTest {
 
     private val goHomeBelow: SemanticsMatcher = hasTestTag(OUTLINED_PILL) and hasText("Ir a Inicio")
 
+    private val outlinedStudy: SemanticsMatcher = hasTestTag(GO_OUTLINED_PILL) and hasText("Estudiar la lección 12")
+
     private val studyTwelve: ReviewUiState.EndWayOn.StudyLesson = ReviewUiState.EndWayOn.StudyLesson(
         lesson = LessonId("lesson-12"),
         number = 12,
@@ -71,20 +80,33 @@ class EndWayOnScreenTest {
         dealt: DealtReviews = DealtReviews.AllDue,
         isReviewDue: Boolean = false,
         language: CopyLanguage? = null,
-    ) {
-        val end = ReviewUiState.NothingDue(
-            dueAt = firstReadAt + 9.minutes,
-            isReviewDue = isReviewDue,
-            sitting = null,
-            wayOn = wayOn,
+    ): MutableState<ReviewUiState.NothingDue> {
+        val end: MutableState<ReviewUiState.NothingDue> = mutableStateOf(
+            ReviewUiState.NothingDue(
+                dueAt = firstReadAt + 9.minutes,
+                isReviewDue = isReviewDue,
+                sitting = null,
+                wayOn = wayOn,
+            ),
         )
         composeRule.setContent {
             ProvideCopyLanguage(language = language) {
                 MyGameTheme {
-                    ReviewScreen(state = end, onIntent = sent::add, navigation = navigation, dealt = dealt)
+                    ReviewScreen(state = end.value, onIntent = sent::add, navigation = navigation, dealt = dealt)
                 }
             }
         }
+        return end
+    }
+
+    private fun comeDue(end: MutableState<ReviewUiState.NothingDue>) {
+        composeRule.runOnIdle { end.value = end.value.copy(isReviewDue = true) }
+        composeRule.waitForIdle()
+    }
+
+    private fun boundsOf(button: SemanticsMatcher): Rect {
+        val drawn: SemanticsNode = composeRule.onNode(button).fetchSemanticsNode()
+        return Rect(offset = drawn.positionInRoot, size = drawn.size.toSize())
     }
 
     @Test
@@ -197,6 +219,89 @@ class EndWayOnScreenTest {
         draw(ReviewUiState.EndWayOn.StartReviews, isReviewDue = true)
 
         composeRule.onAllNodesWithTag(GO_OUTLINED_PILL).assertCountEquals(0)
+    }
+
+    @Test
+    fun `a word that comes due outlines the lesson where it stands and draws Start the reviews filled under it`() {
+        val end: MutableState<ReviewUiState.NothingDue> = draw(studyTwelve)
+        val whileNoneIsDue: Rect = boundsOf(wayOn("Estudiar la lección 12"))
+
+        comeDue(end)
+
+        assertEquals(whileNoneIsDue, boundsOf(outlinedStudy))
+        assertTrue(boundsOf(wayOn("Empezar los repasos")).top >= whileNoneIsDue.bottom)
+    }
+
+    @Test
+    @Config(qualifiers = "+w360dp-h640dp", fontScale = 2.0f)
+    fun `the lesson does not move at font scale 2 when a word comes due`() {
+        val end: MutableState<ReviewUiState.NothingDue> = draw(studyTwelve)
+        val whileNoneIsDue: Rect = boundsOf(wayOn("Estudiar la lección 12"))
+
+        comeDue(end)
+
+        assertEquals(whileNoneIsDue, boundsOf(outlinedStudy))
+    }
+
+    @Test
+    @Config(qualifiers = "+w360dp-h640dp", fontScale = 2.0f)
+    fun `the lesson named in English does not move at font scale 2 when a word comes due`() {
+        val end: MutableState<ReviewUiState.NothingDue> =
+            draw(studyTwelve, language = CopyLanguage(ScaffoldLanguage.None, ChromePhase.English))
+        val whileNoneIsDue: Rect = boundsOf(wayOn("Study lesson 12"))
+
+        comeDue(end)
+
+        val onceDue: Rect = boundsOf(hasTestTag(GO_OUTLINED_PILL) and hasText("Study lesson 12"))
+        assertEquals(whileNoneIsDue, onceDue)
+    }
+
+    @Test
+    fun `a tap already begun on the lesson studies it when a word comes due under the finger`() {
+        val end: MutableState<ReviewUiState.NothingDue> = draw(studyTwelve)
+        composeRule.onNode(wayOn("Estudiar la lección 12")).performScrollTo().performTouchInput { down(center) }
+
+        comeDue(end)
+        composeRule.onNode(outlinedStudy).performTouchInput { up() }
+
+        assertEquals(listOf<ReviewIntent>(ReviewIntent.StudyTapped), sent)
+    }
+
+    @Test
+    fun `a lesson being started keeps its place and its waiting state when a word comes due`() {
+        val end: MutableState<ReviewUiState.NothingDue> =
+            draw(studyTwelve.copy(start = ReviewUiState.LessonStart.Waiting))
+        val whileNoneIsDue: Rect = boundsOf(wayOn("Estudiar la lección 12"))
+
+        comeDue(end)
+
+        composeRule.onNode(outlinedStudy).assertIsNotEnabled()
+        assertEquals(whileNoneIsDue, boundsOf(outlinedStudy))
+    }
+
+    @Test
+    fun `the filled Start the reviews under the lesson opens a new sitting`() {
+        draw(studyTwelve, isReviewDue = true)
+
+        composeRule.onNode(wayOn("Empezar los repasos")).performScrollTo().performClick()
+
+        assertEquals(listOf<ReviewIntent>(ReviewIntent.StartTapped), sent)
+    }
+
+    @Test
+    fun `Work on these words stays filled when a word comes due`() {
+        comeDue(draw(ReviewUiState.EndWayOn.Practice(missed)))
+
+        composeRule.onNode(wayOn("Practicar estas palabras")).assertExists()
+        composeRule.onAllNodesWithTag(INK_PILL).assertCountEquals(1)
+    }
+
+    @Test
+    fun `Go on stays filled when a word comes due`() {
+        comeDue(draw(ReviewUiState.EndWayOn.GoOn(LessonId("lesson-12"))))
+
+        composeRule.onNode(wayOn("Seguir")).assertExists()
+        composeRule.onAllNodesWithTag(INK_PILL).assertCountEquals(1)
     }
 
     @Test

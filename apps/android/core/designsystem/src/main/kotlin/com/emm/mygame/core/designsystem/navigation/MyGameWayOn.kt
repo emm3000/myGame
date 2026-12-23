@@ -24,6 +24,7 @@ fun MyGameWayOn(
     modifier: Modifier = Modifier,
     buttonModifier: Modifier = Modifier,
     blockedReason: MyGameLabel? = null,
+    isOutlined: Boolean = false,
     verdict: @Composable () -> Unit = {},
 ) {
     Column(
@@ -38,6 +39,7 @@ fun MyGameWayOn(
             onClick = onClick,
             modifier = buttonModifier,
             blockedReason = blockedReason,
+            isOutlined = isOutlined,
         )
     }
 }
@@ -54,6 +56,20 @@ private fun MyGameWayOnPreview(@PreviewParameter(MyGamePillStates::class) state:
             blockedReason = state.blockedReason?.let { reason: String ->
                 MyGameLabel(text = reason, translation = null)
             },
+        )
+    }
+}
+
+@PreviewMyGame
+@Composable
+private fun MyGameWayOnOutlinedPreview() {
+    MyGamePreviewSurface {
+        MyGameWayOn(
+            label = MyGameLabel(text = "Study lesson 12", translation = null),
+            isBusy = false,
+            busyDescription = MyGameLabel(text = "Waiting…", translation = null),
+            onClick = {},
+            isOutlined = true,
         )
     }
 }

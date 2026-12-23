@@ -107,6 +107,7 @@ private fun ReviewState(
         ReviewUiState.NoCards -> ReviewEnd(line = copy.chrome(dealt.noCardsLine()))
         is ReviewUiState.NothingDue -> ReviewEnd(
             line = copy.chrome(if (state.isReviewDue) R.string.review_due_again else dealt.nothingDueLine()),
+            otherLine = copy.chrome(if (state.isReviewDue) dealt.nothingDueLine() else R.string.review_due_again),
             sitting = state.sitting,
         )
         is ReviewUiState.LessonReady -> LessonReady(ready = state)

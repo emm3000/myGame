@@ -2,6 +2,7 @@ package com.emm.mygame.core.designsystem.control
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import com.emm.mygame.core.designsystem.text.MyGameLabel
 import com.emm.mygame.core.designsystem.theme.MyGameColors
@@ -48,9 +49,10 @@ fun MyGameButton(
     blockedReason: MyGameLabel? = null,
     accessibleName: String? = null,
     badge: String? = null,
+    isOutlined: Boolean = false,
 ) {
     MyGamePill(
-        look = goPillLook(MyGameTheme.colors),
+        look = if (isOutlined) goPillLookOutlined(MyGameTheme.colors) else goPillLook(MyGameTheme.colors),
         label = label,
         isBusy = isBusy,
         busyDescription = busyDescription,
@@ -75,6 +77,13 @@ internal fun goPillLook(colors: MyGameColors): MyGamePillLook = MyGamePillLook(
     badgeInk = colors.go,
     hasOuterFocusRing = true,
     hasForwardChevron = false,
+)
+
+private fun goPillLookOutlined(colors: MyGameColors): MyGamePillLook = goPillLook(colors).copy(
+    tag = GO_OUTLINED_PILL,
+    ground = Color.Transparent,
+    ink = colors.ink,
+    edgeWidth = MyGameStrokeWidths.control,
 )
 
 @PreviewMyGame

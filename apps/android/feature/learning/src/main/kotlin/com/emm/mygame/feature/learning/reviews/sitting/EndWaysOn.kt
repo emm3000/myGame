@@ -48,11 +48,14 @@ internal fun EndWaysOn(
                 label = chromeResource(R.string.review_start),
                 onClick = { if (dealt == DealtReviews.AllDue) onStart() else navigation.onReviewsOpen() },
             )
-            is ReviewUiState.EndWayOn.StudyLesson ->
-                StudyWayOn(step = wayOn, onStudy = { onIntent(ReviewIntent.StudyTapped) })
+            is ReviewUiState.EndWayOn.StudyLesson -> StudyWayOn(
+                step = wayOn,
+                isReviewDue = end.isReviewDue,
+                onStudy = { onIntent(ReviewIntent.StudyTapped) },
+            )
             ReviewUiState.EndWayOn.Home -> GoHomeWayOn(onHomeOpen = navigation.onHomeOpen)
         }
-        if (end.isReviewDue && end.wayOn != ReviewUiState.EndWayOn.StartReviews) StartButton(onStart = onStart)
+        if (end.isReviewDue) DueStart(wayOn = end.wayOn, onStart = onStart)
         if (end.wayOn != ReviewUiState.EndWayOn.Home) {
             MyGameOutlinedDoor(label = chromeResource(R.string.review_go_home), onClick = navigation.onHomeOpen)
         }
@@ -65,13 +68,33 @@ internal fun GoHomeWayOn(onHomeOpen: () -> Unit, modifier: Modifier = Modifier) 
 }
 
 @Composable
-private fun StudyWayOn(step: ReviewUiState.EndWayOn.StudyLesson, onStudy: () -> Unit, modifier: Modifier = Modifier) {
+private fun DueStart(wayOn: ReviewUiState.EndWayOn, onStart: () -> Unit) {
+    when (wayOn) {
+        ReviewUiState.EndWayOn.StartReviews -> Unit
+        is ReviewUiState.EndWayOn.StudyLesson ->
+            WayOn(label = chromeResource(R.string.review_start), onClick = onStart)
+        ReviewUiState.EndWayOn.Reading,
+        is ReviewUiState.EndWayOn.Practice,
+        is ReviewUiState.EndWayOn.GoOn,
+        ReviewUiState.EndWayOn.Home,
+        -> StartButton(onStart = onStart)
+    }
+}
+
+@Composable
+private fun StudyWayOn(
+    step: ReviewUiState.EndWayOn.StudyLesson,
+    isReviewDue: Boolean,
+    onStudy: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     MyGameWayOn(
         label = chromeResource(R.string.review_study_lesson, "number" to step.number.toString()),
         isBusy = step.start == ReviewUiState.LessonStart.Waiting,
         busyDescription = chromeResource(R.string.review_waiting),
         onClick = onStudy,
         modifier = modifier,
+        isOutlined = isReviewDue,
         verdict = { step.start.reason()?.let { line: Int -> MyGameInlineAlert(message = fixedCopyResource(line)) } },
     )
 }

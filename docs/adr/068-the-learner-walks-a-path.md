@@ -218,7 +218,10 @@ answered, without the English word, and stays out of the practice. With
 none left to practice, the way on is the next step.
 
 **The end stays until the learner leaves it.** A word that comes due
-meanwhile adds a button and never replaces the screen.
+meanwhile adds a button and never replaces the screen. While the way on
+is *Study lesson N*, that word outlines it where it stands and adds
+*Start the reviews* filled under it, since Home's now is the reviews by
+then; nothing moves under the learner's finger (#2849, question 1).
 
 ### 6. Me and Settings
 
