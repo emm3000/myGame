@@ -1,0 +1,155 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)
+needs_deploy="$repo_dir/.github/scripts/needs-deploy.sh"
+
+temp_base=${TMPDIR:-/tmp}
+sandbox=$(mktemp -d "${temp_base%/}/needs-deploy-test.XXXXXX") || { echo "refusing the sandbox: mktemp -d failed" >&2; exit 70; }
+[ -n "$sandbox" ] && [ -d "$sandbox" ] || { echo "refusing the sandbox: mktemp -d printed no directory" >&2; exit 70; }
+sandbox=$(cd "$sandbox" && pwd -P)
+case $sandbox in
+  "$(cd "$temp_base" && pwd -P)"/?*) ;;
+  *) echo "refusing the sandbox: $sandbox is not under $temp_base" >&2; exit 70 ;;
+esac
+trap 'rm -rf "$sandbox"' EXIT
+
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@mygame.local
+export GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@mygame.local
+
+failures=0
+status=0
+out=""
+base=""
+tree=""
+unknown_sha=1111111111111111111111111111111111111111
+
+fresh_tree() {
+  tree=$(mktemp -d "$sandbox/tree.XXXXXX")
+  git -C "$tree" init -q
+  write apps/web/src/start.ts
+  commit
+  base=$(git -C "$tree" rev-parse HEAD)
+}
+
+write() {
+  mkdir -p "$(dirname "$tree/$1")"
+  printf '%s\n' "$1" >"$tree/$1"
+}
+
+commit() {
+  git -C "$tree" add -A
+  git -C "$tree" commit -q -m change
+}
+
+decide() {
+  status=0
+  out=$(cd "$tree" && /usr/bin/timeout -k 1 20 bash "$needs_deploy" "$@" 2>"$sandbox/stderr") || status=$?
+}
+
+expect() {
+  [ "$status" -eq 0 ] && [ "$out" = "$2" ] && return 0
+  printf "FAIL %s: expected '%s', got '%s', exit %s\n" "$1" "$2" "$out" "$status" >&2
+  return 1
+}
+
+decide_after_changing() {
+  local file
+  fresh_tree
+  for file in "$@"; do
+    write "$file"
+  done
+  commit
+  decide "$base" HEAD
+}
+
+skips_a_file_under_docs() {
+  decide_after_changing docs/art/town.png
+  expect "${FUNCNAME[0]}" false
+}
+
+skips_a_file_under_apps_android() {
+  decide_after_changing apps/android/app/build.gradle.kts
+  expect "${FUNCNAME[0]}" false
+}
+
+skips_a_file_under_apps_backend() {
+  decide_after_changing apps/backend/app/build.gradle.kts
+  expect "${FUNCNAME[0]}" false
+}
+
+skips_a_file_under_apps_web_next() {
+  decide_after_changing apps/web-next/next.config.ts
+  expect "${FUNCNAME[0]}" false
+}
+
+skips_a_markdown_file_at_the_root() {
+  decide_after_changing CONTEXT.md
+  expect "${FUNCNAME[0]}" false
+}
+
+skips_a_markdown_file_under_apps_web() {
+  decide_after_changing apps/web/README.md
+  expect "${FUNCNAME[0]}" false
+}
+
+deploys_a_file_under_apps_api_among_docs() {
+  decide_after_changing apps/api/src/index.ts docs/art/town.png
+  expect "${FUNCNAME[0]}" true
+}
+
+deploys_the_lockfile() {
+  decide_after_changing pnpm-lock.yaml
+  expect "${FUNCNAME[0]}" true
+}
+
+deploys_a_file_moved_from_apps_web_into_docs() {
+  fresh_tree
+  mkdir "$tree/docs"
+  git -C "$tree" mv apps/web/src/start.ts docs/start.ts
+  commit
+  decide "$base" HEAD
+  expect "${FUNCNAME[0]}" true
+}
+
+deploys_without_a_base() {
+  decide_after_changing docs/art/town.png
+  decide "" HEAD
+  expect "${FUNCNAME[0]}" true
+}
+
+deploys_on_an_unknown_base() {
+  decide_after_changing docs/art/town.png
+  decide "$unknown_sha" HEAD
+  expect "${FUNCNAME[0]}" true
+}
+
+deploys_on_an_empty_diff() {
+  fresh_tree
+  decide "$base" "$base"
+  expect "${FUNCNAME[0]}" true
+}
+
+run() {
+  if "$1"; then
+    echo "ok   $1"
+  else
+    failures=$((failures + 1))
+  fi
+}
+
+run skips_a_file_under_docs
+run skips_a_file_under_apps_android
+run skips_a_file_under_apps_backend
+run skips_a_file_under_apps_web_next
+run skips_a_markdown_file_at_the_root
+run skips_a_markdown_file_under_apps_web
+run deploys_a_file_under_apps_api_among_docs
+run deploys_the_lockfile
+run deploys_a_file_moved_from_apps_web_into_docs
+run deploys_without_a_base
+run deploys_on_an_unknown_base
+run deploys_on_an_empty_diff
+[ "$failures" -eq 0 ]
