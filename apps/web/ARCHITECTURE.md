@@ -1,6 +1,6 @@
 # The web on Next.js
 
-The map of `apps/web-next`. The decision and its reasons are [ADR 070](../../docs/adr/070-the-web-moves-to-next-readable-first.md).
+The map of `apps/web`. The decision and its reasons are [ADR 070](../../docs/adr/070-the-web-moves-to-next-readable-first.md).
 
 Open the address, and the screen is there: `/` is `src/app/(signed-in)/(today)/`. A name in parentheses groups folders and is not in the address.
 

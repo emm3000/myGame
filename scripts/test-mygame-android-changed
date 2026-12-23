@@ -27,7 +27,7 @@ export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@mygame.local
 export GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@mygame.local
 
-web=apps/web-next
+web=apps/web
 android_file=apps/android/app/build.gradle.kts
 android_inputs=(
   "$android_file"

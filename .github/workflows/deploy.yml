@@ -285,13 +285,12 @@ jobs:
       - name: build the web
         run: |
           mkdir .vercel
-          jq '.settings.rootDirectory = "apps/web-next"' "$RUNNER_TEMP/settings/web/project.json" > .vercel/project.json
+          mv "$RUNNER_TEMP/settings/web/project.json" .vercel/project.json
           "$RUNNER_TEMP/vercel-cli/node_modules/.bin/vercel" build --prod --standalone
           if grep -rl --include=.vc-config.json filePathMap .vercel/output; then
             echo "::error::the build output reads files outside itself"
             exit 1
           fi
-          cp apps/web-next/vercel.json apps/web/vercel.json
           tar -czf "$RUNNER_TEMP/prebuilt/web.tgz" .vercel/output apps/web/vercel.json
           rm -rf .vercel
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

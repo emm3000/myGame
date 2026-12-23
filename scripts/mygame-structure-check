@@ -8,12 +8,11 @@ baseline_file=scripts/mygame-structure-check.baseline
 api=apps/api/src
 domain=packages/domain/src
 contracts=packages/contracts/src
-web=apps/web/src
-web_next=apps/web-next
+web=apps/web
 folder_limit=30
 export_cap=5
 method_cap=7
-web_next_code=(-g '*.{ts,tsx,js,jsx,mjs}' -g '!*.test.{ts,tsx}' -g '!*.testSupport.{ts,tsx}')
+web_code=(-g '*.{ts,tsx,js,jsx,mjs}' -g '!*.test.{ts,tsx}' -g '!*.testSupport.{ts,tsx}')
 
 command -v rg >/dev/null || { echo "structure check: rg (ripgrep) is not installed" >&2; exit 2; }
 [ -f "$baseline_file" ] || { echo "structure check: $baseline_file is missing" >&2; exit 2; }
@@ -162,20 +161,19 @@ subpath_import_inside_folder() {
 
 production_imports_fakes() {
   local roots=("$api" "$domain" "$contracts")
-  [ -d "$web" ] && roots+=("$web")
   search -n "from '(@mygame/domain/testing|#testing'|(\.{1,2}/)+testing'|[^']*/testing/)" "${roots[@]}" -g '*.{ts,tsx}' -g '!*.test.{ts,tsx}' -g '!*.testSupport.ts' -g '!**/testing/**' -g "!/$domain/testing.ts" | by_line || return 1
-  [ -d "$web_next" ] || return 0
-  search -n "(from|import) ?\(?'(@mygame/domain/testing|[^']*/testing/|[^']*\.testSupport)" "$web_next" "${web_next_code[@]}" | by_line
+  [ -d "$web" ] || return 0
+  search -n "(from|import) ?\(?'(@mygame/domain/testing|[^']*/testing/|[^']*\.testSupport)" "$web" "${web_code[@]}" | by_line
 }
 
 fetch_outside_api_folder() {
-  [ -d "$web_next" ] || return 0
-  search -n '\bfetch\b\s*[(<]' "$web_next" "${web_next_code[@]}" -g "!/$web_next/src/api/**" | by_line
+  [ -d "$web" ] || return 0
+  search -n '\bfetch\b\s*[(<]' "$web" "${web_code[@]}" -g "!/$web/src/api/**" | by_line
 }
 
 client_page_or_layout() {
-  [ -d "$web_next" ] || return 0
-  search -n "^\s*['\"]use client['\"]" "$web_next" -g '{page,layout}.tsx' | by_line
+  [ -d "$web" ] || return 0
+  search -n "^\s*['\"]use client['\"]" "$web" -g '{page,layout}.tsx' | by_line
 }
 
 use_case_named_of() {
@@ -236,7 +234,7 @@ type_over_method_cap() {
 
 model_key_named() {
   local status=0 hits
-  hits=$(git grep -n --no-column --no-color -F -e GROQ_API_KEY -e GEMINI_API_KEY -e ANTHROPIC_API_KEY -e OPENROUTER_API_KEY -- apps/api apps/web "$web_next" apps/android packages .github) || status=$?
+  hits=$(git grep -n --no-column --no-color -F -e GROQ_API_KEY -e GEMINI_API_KEY -e ANTHROPIC_API_KEY -e OPENROUTER_API_KEY -- apps/api "$web" apps/android packages .github) || status=$?
   [ "$status" -le 1 ] || return 1
   [ -z "$hits" ] || printf '%s\n' "$hits" | by_line
 }
@@ -279,7 +277,7 @@ report() {
 advise() {
   case $1 in
     production_imports_fakes) echo "structure check $1: only a test imports a fake. Import the real module, or move this code into a .test or .testSupport file." ;;
-    fetch_outside_api_folder) echo "structure check $1: move the call into a function in $web_next/src/api/ and call that function here." ;;
+    fetch_outside_api_folder) echo "structure check $1: move the call into a function in $web/src/api/ and call that function here." ;;
     client_page_or_layout) echo "structure check $1: move the part that needs the browser into its own component, put 'use client' there, and draw it from this file." ;;
     model_key_named) echo "structure check $1: delete the name. Only apps/ai calls a model, so only apps/ai reads its key." ;;
   esac >&2
