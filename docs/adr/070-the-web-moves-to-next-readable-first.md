@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: accepted, slice 10 shipped, so going back is no longer the revert of one commit but of the four commits of pull request 3197 (#3184) and then the four of pull request 3192 (#3181), and Today reads /frames on every read (#3070)
 date: 2026-12-22
 ---
 # The web moves to Next.js, readable by a person first
