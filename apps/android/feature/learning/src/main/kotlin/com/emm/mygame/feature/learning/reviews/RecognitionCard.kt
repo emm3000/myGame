@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import com.emm.mygame.core.designsystem.control.MyGameChoiceRow
 import com.emm.mygame.core.designsystem.control.MyGameTextLink
 import com.emm.mygame.core.designsystem.text.MyGameText
+import com.emm.mygame.core.designsystem.text.englishTextOf
 import com.emm.mygame.core.designsystem.theme.MyGameSpacing
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.designsystem.theme.MyGameTypography
@@ -31,7 +32,7 @@ internal fun RecognitionCard(
                 HeardPrompt()
             } else {
                 CueAndFrame(
-                    cue = card.word,
+                    cue = englishTextOf(card.word),
                     frame = card.frame.toMyGameFrame(),
                     openSpan = card.openSpan,
                     onIntent = onIntent,

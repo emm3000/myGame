@@ -22,6 +22,7 @@ import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.designsystem.theme.MyGameTypography
 import com.emm.mygame.core.model.learning.SentenceComparison
 import com.emm.mygame.core.ui.fixedCopyResource
+import com.emm.mygame.core.ui.glossText
 import com.emm.mygame.feature.learning.R
 import com.emm.mygame.feature.learning.reviews.Cue
 import com.emm.mygame.feature.learning.reviews.ReviewBlock
@@ -42,7 +43,7 @@ internal fun ColumnScope.SentenceCompared(
     onIntent: (ReviewIntent) -> Unit,
 ) {
     ReviewBlock(reviewing = reviewing) {
-        Cue(cue = card.gloss)
+        Cue(cue = glossText(card.gloss))
         WholeFrame(frame = markedFrameOf(comparison))
     }
     SentenceListen(listen = card.listen, onIntent = onIntent)

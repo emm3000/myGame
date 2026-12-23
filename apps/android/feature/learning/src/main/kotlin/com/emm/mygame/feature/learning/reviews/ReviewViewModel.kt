@@ -154,8 +154,8 @@ class ReviewViewModel(
         delay(countdownTo(finishesAt = nextDueAt, now = now))
         val reread: DueReviews = measured(learning.reviewsOnceReached())
         if (reread.due.isEmpty()) return present(reread, isDealtFromStack = false)
-        val end: ReviewUiState.NothingDue = ended ?: return
-        _state.value = end.copy(isReviewDue = true)
+        if (ended == null) return
+        _state.value = server.endAt(nextDueAt, serverNow(clock, server.gap), isReviewDue = true)
     }
 
     private fun edit(change: (ReviewUiState.Reviewing) -> ReviewUiState.Reviewing) {
