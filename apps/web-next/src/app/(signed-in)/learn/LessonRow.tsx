@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react'
 import { usePlayerCopy } from '@/copy/usePlayerCopy'
+import type { Address } from '@/design-system/Address'
 import { LabelText } from '@/design-system/LabelText'
 import { NavRow } from '@/design-system/NavRow'
 import { rowLayoutClass } from '@/design-system/rowLayoutClass'
@@ -41,7 +42,7 @@ function LessonLines({ lesson, number }: LessonRowProps): ReactElement {
 export function LessonRow({ lesson, number }: LessonRowProps): ReactElement {
   const { chrome } = usePlayerCopy()
   const title = chrome((catalog) => catalog.lessonsLessonTitle({ number }))
-  const address = `/learn?lesson=${lesson.id}`
+  const address: Address = `/learn?lesson=${lesson.id}`
 
   const showWithNoRead = (navigation: { readonly preventDefault: () => void }): void => {
     navigation.preventDefault()

@@ -1,12 +1,13 @@
 import Link from 'next/link'
 import type { ReactElement, ReactNode } from 'react'
+import type { Address } from './Address'
 import { type ActionTone, buttonClassOf } from './buttonClassOf'
 import { ForwardIcon } from './icons/ForwardIcon'
 
 export type LinkTone = ActionTone | 'door'
 
 export interface ButtonLinkProps {
-  readonly href: string
+  readonly href: Address
   readonly tone: LinkTone
   readonly loadsPage?: boolean
   readonly children: ReactNode

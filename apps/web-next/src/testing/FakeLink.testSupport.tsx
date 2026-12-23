@@ -1,9 +1,10 @@
 import type { LinkProps } from 'next/link'
 import { type MouseEvent, type ReactElement, type ReactNode, useEffect } from 'react'
+import type { Address } from '@/design-system/Address'
 import { fakeRouter } from './fakeNavigation.testSupport'
 
-interface FakeLinkProps extends LinkProps {
-  readonly href: string
+interface FakeLinkProps extends LinkProps<Address> {
+  readonly href: Address
   readonly children: ReactNode
 }
 
