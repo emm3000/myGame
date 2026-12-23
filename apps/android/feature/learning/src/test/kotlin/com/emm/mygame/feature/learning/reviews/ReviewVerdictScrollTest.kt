@@ -47,6 +47,10 @@ class ReviewVerdictScrollTest {
 
     private val right: ReviewUiState.ReviewStep = ReviewUiState.ReviewStep.Correct(retainedLesson = null)
 
+    private val rightRetaining: ReviewUiState.ReviewStep = ReviewUiState.ReviewStep.Correct(
+        retainedLesson = ReviewUiState.RetainedLesson(number = 73, words = listOf("put up", "schedule", "office")),
+    )
+
     @Test
     fun `a right recognition leaves the page where the check was tapped`() {
         val shown: MutableState<ReviewUiState> = draw(heardFirst)
@@ -69,6 +73,16 @@ class ReviewVerdictScrollTest {
         assertEquals(top, scrollOf())
     }
 
+    @Test
+    fun `the verdict that names a retained lesson is revealed together with its button`() {
+        val shown: MutableState<ReviewUiState> = draw(typedRecall)
+        composeRule.onNode(wayOn("Comprobar")).performScrollTo()
+
+        rate(shown, typedRecall, rightRetaining)
+
+        composeRule.assertWhollyInView("Siguiente")
+    }
+
     private fun draw(state: ReviewUiState): MutableState<ReviewUiState> {
         val drawn: MutableState<ReviewUiState> = mutableStateOf(state)
         composeRule.setContent {
@@ -78,9 +92,13 @@ class ReviewVerdictScrollTest {
         return drawn
     }
 
-    private fun rate(shown: MutableState<ReviewUiState>, reviewing: ReviewUiState.Reviewing) {
-        composeRule.runOnIdle { shown.value = reviewing.copy(step = right) }
-        composeRule.onNodeWithText("Correcto.").assertExists()
+    private fun rate(
+        shown: MutableState<ReviewUiState>,
+        reviewing: ReviewUiState.Reviewing,
+        verdict: ReviewUiState.ReviewStep = right,
+    ) {
+        composeRule.runOnIdle { shown.value = reviewing.copy(step = verdict) }
+        composeRule.onNodeWithText("Correcto.", substring = true).assertExists()
         composeRule.waitForIdle()
     }
 
