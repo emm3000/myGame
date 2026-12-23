@@ -42,13 +42,14 @@ internal fun EntryProviderScope<NavKey>.homeEntry(navigator: Navigator) {
 
 internal fun EntryProviderScope<NavKey>.lessonWordsEntry(navigator: Navigator) {
     entry<Destination.LessonWords> { shown: Destination.LessonWords ->
-        LessonWordsEntry(visit = LessonVisit.Study(shown.lesson), navigator = navigator)
+        LessonWordsEntry(shown = shown, visit = LessonVisit.Study(shown.lesson), navigator = navigator)
     }
 }
 
 internal fun EntryProviderScope<NavKey>.studyAgainEntry(navigator: Navigator) {
     entry<Destination.StudyAgain> { shown: Destination.StudyAgain ->
         LessonWordsEntry(
+            shown = shown,
             visit = LessonVisit.Again(shown.lesson, number = shown.number, theme = shown.theme),
             navigator = navigator,
         )
@@ -57,18 +58,18 @@ internal fun EntryProviderScope<NavKey>.studyAgainEntry(navigator: Navigator) {
 
 internal fun EntryProviderScope<NavKey>.practiceEntry(navigator: Navigator) {
     entry<Destination.Practice> {
-        LessonWordsEntry(visit = LessonVisit.Practice, navigator = navigator)
+        LessonWordsEntry(shown = Destination.Practice, visit = LessonVisit.Practice, navigator = navigator)
     }
 }
 
 internal fun EntryProviderScope<NavKey>.practiceMissedEntry(navigator: Navigator) {
     entry<Destination.PracticeMissed> { shown: Destination.PracticeMissed ->
-        LessonWordsEntry(visit = LessonVisit.PracticeMissed(shown.words), navigator = navigator)
+        LessonWordsEntry(shown = shown, visit = LessonVisit.PracticeMissed(shown.words), navigator = navigator)
     }
 }
 
 @Composable
-private fun LessonWordsEntry(visit: LessonVisit, navigator: Navigator) {
+private fun LessonWordsEntry(shown: Destination, visit: LessonVisit, navigator: Navigator) {
     SignedInFrame(kind = FrameKind.Lesson, navigator = navigator) {
         val context: Context = LocalContext.current
         LessonWordsRoute(
@@ -76,7 +77,7 @@ private fun LessonWordsEntry(visit: LessonVisit, navigator: Navigator) {
             navigation = LessonWordsNavigation(
                 onReviewsOpen = { navigator.openReviewsOf(visit) },
                 onHomeOpen = { navigator.openTab(Tab.Home) },
-                onClose = navigator::back,
+                onClose = { navigator.close(shown) },
                 onRecordSettingsOpen = { context.openAppSettings() },
             ),
             rememberRecordAsk = { onAnswer: (Boolean) -> Unit -> rememberRecordAsk(onAnswer) },

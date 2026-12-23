@@ -81,5 +81,5 @@ private fun Navigator.reviewNavigationFrom(end: Destination): ReviewNavigation =
     onLessonOpen = { lesson: LessonId -> openInPlaceOf(left = end, shown = Destination.LessonWords(lesson)) },
     onReviewsOpen = { openInPlaceOf(left = end, shown = Destination.Review) },
     onHomeOpen = { openTab(Tab.Home) },
-    onClose = ::back,
+    onClose = { close(end) },
 )

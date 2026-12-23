@@ -37,6 +37,10 @@ internal class Navigator(
         if (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
     }
 
+    fun close(task: Destination) {
+        if (backStack.lastOrNull() == task) back()
+    }
+
     fun openSignUp() {
         if (backStack.lastOrNull() is Destination.SignIn) backStack.add(Destination.SignUp)
     }

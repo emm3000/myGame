@@ -1,11 +1,14 @@
 package com.emm.mygame.navigation
 
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.navigation3.runtime.NavKey
 import com.emm.mygame.Destination
 import com.emm.mygame.core.model.account.RestoreResult
 import org.junit.Assert.assertEquals
@@ -15,6 +18,8 @@ import org.robolectric.RobolectricTestRunner
 
 @RunWith(RobolectricTestRunner::class)
 class TabExitNavigationTest : AppNavigationFixture() {
+
+    private val close: SemanticsMatcher = hasContentDescription("Cerrar")
 
     @Test
     fun `links back to Review from the reviews`() {
@@ -29,9 +34,42 @@ class TabExitNavigationTest : AppNavigationFixture() {
     fun `closes a lesson's words over Review`() {
         onTheFirstLesson()
 
-        waitedFor(hasContentDescription("Cerrar")).performClick()
+        waitedFor(close).performClick()
 
         waitForReview()
+    }
+
+    @Test
+    fun `a second close during a task's exit transition pops nothing more`() {
+        onTheFirstLesson()
+
+        closeTwiceWhileLeaving()
+
+        assertEquals(listOf(Destination.Home, Destination.ReviewTab), shownStack())
+        waitForReview()
+    }
+
+    @Test
+    fun `a second close of a lesson's reviews during their exit transition pops nothing more`() {
+        learning.answerRead(noReviews)
+        showingStack(Destination.Home, Destination.ReviewTab, Destination.LessonReviews(firstLesson))
+
+        closeTwiceWhileLeaving()
+
+        assertEquals(listOf(Destination.Home, Destination.ReviewTab), shownStack())
+        waitForReview()
+    }
+
+    @Test
+    fun `back after a task has closed leaves the tab under it`() {
+        onTheFirstLesson()
+        waitedFor(close).performClick()
+        waitForReview()
+
+        composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
+
+        composeRule.waitForIdle()
+        assertEquals(listOf<NavKey>(Destination.Home), shownStack())
     }
 
     @Test
@@ -56,5 +94,15 @@ class TabExitNavigationTest : AppNavigationFixture() {
         composeRule.waitForIdle()
 
         composeRule.onNode(hasText("Ajustes").and(isHeading())).assertExists()
+    }
+
+    private fun closeTwiceWhileLeaving() {
+        val closeButton: SemanticsNodeInteraction = waitedFor(close)
+        composeRule.mainClock.autoAdvance = false
+        closeButton.performClick()
+        repeat(2) { composeRule.mainClock.advanceTimeByFrame() }
+        closeButton.performClick()
+        composeRule.mainClock.autoAdvance = true
+        composeRule.waitForIdle()
     }
 }

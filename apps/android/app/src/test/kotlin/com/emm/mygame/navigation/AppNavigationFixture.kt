@@ -15,6 +15,8 @@ import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.navigation3.runtime.NavBackStack
+import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import com.emm.mygame.Destination
@@ -96,6 +98,8 @@ abstract class AppNavigationFixture {
     )
 
     private val backLink: SemanticsMatcher = hasText("Repaso").and(hasClickAction())
+
+    private var backStack: NavBackStack<NavKey>? = null
 
     protected val firstLesson: LessonId = LessonId("lesson-1")
 
@@ -186,12 +190,15 @@ abstract class AppNavigationFixture {
                     AppNavigation(
                         reminderTaps = emptyFlow(),
                         mailedLinks = emptyFlow(),
-                        backStack = rememberNavBackStack(*destinations),
+                        backStack = rememberNavBackStack(*destinations)
+                            .also { stack: NavBackStack<NavKey> -> backStack = stack },
                     )
                 }
             }
         }
     }
+
+    protected fun shownStack(): List<NavKey> = composeRule.runOnIdle { checkNotNull(backStack).toList() }
 
     protected fun onTheFirstLesson() {
         showingStack(Destination.Home, Destination.ReviewTab, Destination.LessonWords(firstLesson))
