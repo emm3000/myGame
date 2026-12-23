@@ -54,6 +54,18 @@ describe('CurriculumContentSchema', () => {
     },
   )
 
+  it('refuses a curriculum whose misses exceed its last reviews', () => {
+    const wordsToWorkOn = { ...curriculum.wordsToWorkOn, misses: 7, lastReviews: 6 }
+
+    expect(CurriculumContentSchema.safeParse({ ...curriculum, wordsToWorkOn }).success).toBe(false)
+  })
+
+  it('parses a curriculum whose misses equal its last reviews', () => {
+    const wordsToWorkOn = { ...curriculum.wordsToWorkOn, misses: 6, lastReviews: 6 }
+
+    expect(CurriculumContentSchema.safeParse({ ...curriculum, wordsToWorkOn }).success).toBe(true)
+  })
+
   it('rejects a key the curriculum does not know', () => {
     expect(CurriculumContentSchema.safeParse({ ...curriculum, bands: 3 }).success).toBe(false)
   })
