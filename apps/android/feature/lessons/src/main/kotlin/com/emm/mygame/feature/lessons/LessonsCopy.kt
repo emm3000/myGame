@@ -41,6 +41,7 @@ internal fun PlayerCopy.keptWordsLineOf(node: PathNode.Lesson): MyGameLabel? = w
 internal val lessonsDurationCopy: DurationCopy = DurationCopy(
     minutesSeconds = R.string.lessons_duration_minutes_seconds,
     hours = R.string.lessons_duration_hours,
+    days = R.string.lessons_duration_days,
     hoursMinutes = R.string.lessons_duration_hours_minutes,
     minutes = R.string.lessons_duration_minutes,
     finishWithClock = R.string.lessons_finish_with_clock,

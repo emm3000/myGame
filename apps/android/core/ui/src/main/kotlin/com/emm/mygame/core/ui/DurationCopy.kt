@@ -13,9 +13,12 @@ private const val SECONDS_PER_MINUTE: Long = 60
 
 private const val SECONDS_PER_HOUR: Long = 3600
 
+private const val HOURS_PER_DAY: Long = 24
+
 data class DurationCopy(
     @StringRes val minutesSeconds: Int,
     @StringRes val hours: Int,
+    @StringRes val days: Int,
     @StringRes val hoursMinutes: Int,
     @StringRes val minutes: Int,
     @StringRes val finishWithClock: Int,
@@ -33,6 +36,7 @@ fun CopyReader.durationLabelOf(duration: Duration, copy: DurationCopy): String {
             "minutes" to minutes.toString(),
             "seconds" to (whole % SECONDS_PER_MINUTE).toString().padStart(2, '0'),
         )
+        hours >= HOURS_PER_DAY -> text(copy.days, "days" to hours / HOURS_PER_DAY)
         minutes == 0L -> text(copy.hours, "hours" to hours.toString())
         else -> text(copy.hoursMinutes, "hours" to hours.toString(), "minutes" to minutes.toString())
     }

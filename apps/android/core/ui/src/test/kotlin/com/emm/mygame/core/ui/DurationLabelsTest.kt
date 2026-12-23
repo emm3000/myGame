@@ -4,6 +4,7 @@ import com.emm.mygame.core.ui.test.R
 import java.time.LocalDateTime
 import java.time.ZoneId
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
@@ -21,6 +22,7 @@ class DurationLabelsTest {
     private val durations: DurationCopy = DurationCopy(
         minutesSeconds = R.string.core_ui_test_duration_minutes_seconds,
         hours = R.string.core_ui_test_duration_hours,
+        days = R.string.core_ui_test_duration_days,
         hoursMinutes = R.string.core_ui_test_duration_hours_minutes,
         minutes = R.string.core_ui_test_duration_minutes,
         finishWithClock = R.string.core_ui_test_finish_with_clock,
@@ -64,6 +66,22 @@ class DurationLabelsTest {
     }
 
     @Test
+    fun `a wait under 24 hours keeps hours and minutes`() {
+        assertEquals("23 h 59 min", durationOf(23.hours + 59.minutes))
+    }
+
+    @Test
+    fun `a wait of 24 hours or more is written in whole days`() {
+        assertEquals("1 day", durationOf(24.hours))
+        assertEquals("5 days", durationOf(5.days + 3.hours))
+    }
+
+    @Test
+    fun `a wait of 47 hours and 59 minutes reads one day, its second one not whole`() {
+        assertEquals("1 day · Nov 10 8:59 AM", finishOf(47.hours + 59.minutes, morning))
+    }
+
+    @Test
     fun `reads a time left under a minute in minutes and seconds`() {
         assertEquals("0:45", english.fixedCopy { timeLeftLabelOf(45.seconds, durations) })
     }
@@ -95,6 +113,6 @@ class DurationLabelsTest {
 
     @Test
     fun `carries the day and the clock on a longer time left that ends after tomorrow`() {
-        assertEquals("49 h · Nov 10 10:00 AM", finishOf(49.hours, morning))
+        assertEquals("2 days · Nov 10 10:00 AM", finishOf(49.hours, morning))
     }
 }

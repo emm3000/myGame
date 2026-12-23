@@ -4,8 +4,9 @@
     <string name="lessons_aloud_quiet">Ahora no puedo hablar</string>
     <string name="lessons_aloud_say">Di la frase entera</string>
     <string name="lessons_aloud_show">Ya la dije. Mostrarla</string>
-    <string name="lessons_caught_up">Estudiaste todas las lecciones.</string>
+    <string name="lessons_caught_up">No te queda ninguna lección por estudiar.</string>
     <string name="lessons_continue">Continuar</string>
+    <string name="lessons_duration_days">{days, plural, =1 {1 día} other {{days, number,0} días}}</string>
     <string name="lessons_duration_hours">{hours} h</string>
     <string name="lessons_duration_hours_minutes">{hours} h {minutes} min</string>
     <string name="lessons_duration_minutes">{minutes} min</string>
