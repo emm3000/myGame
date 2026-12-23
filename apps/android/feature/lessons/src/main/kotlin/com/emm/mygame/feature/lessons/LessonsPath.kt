@@ -38,14 +38,16 @@ internal fun LessonsPath(
     onTextOpen: (TextId) -> Unit,
     onReviewsOpen: () -> Unit,
     header: @Composable () -> Unit,
-    placement: @Composable () -> Unit,
+    placement: (@Composable () -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val isTopScrolled: Boolean = isShortOfRoom()
     val nodes: List<PathNode> = content.openPath.nodes
+    val firstItemShown: Int = if (placement == null) content.nowItem(isTopScrolled) else 0
     val list: LazyListState = key(content.place.topic, content.place.openedOn) {
-        rememberLazyListState(initialFirstVisibleItemIndex = content.firstItemShown(isTopScrolled))
+        rememberLazyListState(initialFirstVisibleItemIndex = firstItemShown)
     }
+    KeepUnscrolledPathOn(firstItemShown = firstItemShown, list = list)
     val openNode: BringIntoViewRequester = key(content.place.topic, content.place.openedOn) {
         rememberRevealOnTap(content.place.card)
     }
@@ -104,13 +106,10 @@ private fun PathStop(
     }
 }
 
-private fun LessonsUiState.Content.firstItemShown(isTopScrolled: Boolean): Int {
+private fun LessonsUiState.Content.nowItem(isTopScrolled: Boolean): Int {
     val nowIndex: Int = openPath.nodes.indexOfFirst { node: PathNode -> node.id == now }
-    return if (isTopScrolled && !isNowTheFirstLesson) nowIndex + 1 else nowIndex.coerceAtLeast(0)
+    return if (isTopScrolled) nowIndex + 1 else nowIndex.coerceAtLeast(0)
 }
-
-private val LessonsUiState.Content.isNowTheFirstLesson: Boolean
-    get() = openPath.nodes.any { node: PathNode -> node is PathNode.Lesson && node.number == 1 && node.id == now }
 
 private const val PATH_LEAD: String = "path_lead"
 
@@ -119,14 +118,14 @@ private fun PathLead(
     content: LessonsUiState.Content,
     onIntent: (LessonsIntent) -> Unit,
     onTextOpen: (TextId) -> Unit,
-    placement: @Composable () -> Unit,
+    placement: (@Composable () -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     Column(
         verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step4),
         modifier = modifier.gapBelowWhenDrawn(MyGameSpacing.step4).fillMaxWidth(),
     ) {
-        placement()
+        placement?.invoke()
         content.nowElsewhere?.let { now: PathNode -> WayToNow(now = now, onIntent = onIntent) }
         content.caughtUp?.let { caughtUp: LessonsUiState.CaughtUp ->
             CaughtUpCard(caughtUp = caughtUp, onTextOpen = onTextOpen)

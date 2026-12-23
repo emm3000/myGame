@@ -29,7 +29,7 @@ internal fun LessonsScreen(
     onTextOpen: (TextId) -> Unit,
     onReviewsOpen: () -> Unit,
     modifier: Modifier = Modifier,
-    placement: @Composable () -> Unit = {},
+    placement: (@Composable () -> Unit)? = null,
 ) {
     val isTopScrolled: Boolean = state is LessonsUiState.Content && isShortOfRoom()
     val header: @Composable () -> Unit = {

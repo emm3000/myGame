@@ -29,7 +29,15 @@ internal class PathScreenFixture(private val composeRule: ComposeContentTestRule
 
     private var state: LessonsUiState by mutableStateOf(LessonsUiState.Loading)
 
-    fun show(read: LearnerSnapshot, placement: @Composable () -> Unit = {}) {
+    private var placement: (@Composable () -> Unit)? by mutableStateOf(null)
+
+    fun offer(placement: (@Composable () -> Unit)?) {
+        this.placement = placement
+        composeRule.waitForIdle()
+    }
+
+    fun show(read: LearnerSnapshot, placement: (@Composable () -> Unit)? = null) {
+        this.placement = placement
         state = read.contentAt(readInstant, gap = Duration.ZERO, taps = LessonsTaps.none)
         composeRule.setContent {
             MyGameTheme {
@@ -39,7 +47,7 @@ internal class PathScreenFixture(private val composeRule: ComposeContentTestRule
                     onLessonOpen = { visit: LessonVisit.OfLesson -> visits += visit },
                     onTextOpen = { text: TextId -> opened += text.value },
                     onReviewsOpen = { opened += "reviews" },
-                    placement = placement,
+                    placement = this.placement,
                 )
             }
         }

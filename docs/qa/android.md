@@ -483,9 +483,9 @@ Setup: a fresh `none` account; the words at positions 1 to 4 stable and not due,
 1. Open Review. Verify *No reviews due now.*, over `android.learning.review_tab_to_work_on`, *Words to work on*, over three words, each with `android.learning.review_tab_missed`, *You missed it 3 of the last 6 times.*, then `android.learning.review_practice`, *Work on these words*, and `android.ui.ui_kept_words`, *2 more are close to their review*.
 2. Tap *Work on these words*. Verify *Out loud* opens on the meaning of the first word listed over its sentence with a gap, with a close button, a bar of one piece and no navigation bar.
 3. Tap *I said it. Show it*. Verify the whole sentence, with *Listen* and *Record*, and no `android.lessons.lessons_sentence_open`, *Write your own sentence*. Close it. Verify Review shows.
-4. Tap *Work on these words* again and walk to the fourth sentence. Verify its way on reads `android.lessons.lessons_go_home`, *Go home*. Tap it. Verify Home shows.
+4. Tap *Work on these words* again and walk to the fourth sentence. Verify its way on reads `android.lessons.lessons_go_back`, *Go back*. Tap it. Verify Review shows.
 5. Verify `cards` and `review_log` hold what they held at step 1 (*Recipe: what was rated*).
-6. Open Review and stay on it. Make the words at positions 1 to 4 kept, with a `last_review_at` of now − 9 days 20 hours, and tap *Work on these words*. Verify `android.lessons.lessons_practice_none`, *No words to work on now.*, over *6 more are close to their review*. Tap `android.lessons.lessons_go_back`, *Go back*. Verify Review reads *6 more are close to their review*, with no word, no title and no button.
+6. Stay on Review. Make the words at positions 1 to 4 kept, with a `last_review_at` of now − 9 days 20 hours, and tap *Work on these words*. Verify `android.lessons.lessons_practice_none`, *No words to work on now.*, over *6 more are close to their review*. Tap `android.lessons.lessons_go_back`, *Go back*. Verify Review reads `android.learning.review_tab_kept_to_work_on`, *6 words to work on are close to their review*, with no word, no title and no button.
 
 ### The network
 
