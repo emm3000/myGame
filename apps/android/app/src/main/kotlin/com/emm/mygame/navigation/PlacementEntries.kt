@@ -9,7 +9,7 @@ import com.emm.mygame.feature.shell.FrameKind
 internal fun EntryProviderScope<NavKey>.placementEntry(navigator: Navigator) {
     entry<Destination.Placement> {
         SignedInFrame(kind = FrameKind.Task, navigator = navigator) {
-            PlacementRoute(onDone = navigator::back)
+            PlacementRoute(onDone = { navigator.close(Destination.Placement) })
         }
     }
 }
