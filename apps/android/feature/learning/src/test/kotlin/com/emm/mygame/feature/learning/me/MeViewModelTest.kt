@@ -4,8 +4,11 @@ import androidx.lifecycle.viewModelScope
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot.WordStanding
 import com.emm.mygame.core.model.learning.words.LearnerWords
 import com.emm.mygame.core.model.learning.words.LearnerWordsResult
+import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakeLearnerWordsRepository
 import com.emm.mygame.core.testing.MainDispatcherRule
+import com.emm.mygame.core.testing.TestClock
+import com.emm.mygame.feature.learning.tab.readInstant
 import com.emm.mygame.feature.learning.words.LearnedWord
 import com.emm.mygame.feature.learning.words.WordGroup
 import kotlinx.coroutines.CoroutineStart
@@ -31,6 +34,8 @@ class MeViewModelTest {
     val mainDispatcher: MainDispatcherRule = MainDispatcherRule()
 
     private val words: FakeLearnerWordsRepository = FakeLearnerWordsRepository()
+
+    private val learner: FakeLearnerRepository = FakeLearnerRepository()
 
     @Test
     fun `for one word in each standing, Can read, Can name and Learned each count 1 and no other is counted`() =
@@ -182,6 +187,45 @@ class MeViewModelTest {
         assertEquals(1, words.readCount)
     }
 
+    @Test
+    fun `Me shown 8 hours after its read names no word that the bound now keeps back`() = runTest {
+        val viewModel: MeViewModel = reading(learnedExample)
+        words.answerWords(LearnerWordsResult.Read(exampleKept))
+
+        advanceTimeBy(8.hours)
+        runCurrent()
+
+        assertEquals(emptyList<LearnedWord>(), contentOf(viewModel).learnedLast)
+    }
+
+    @Test
+    fun `a read again that fails is told beside the counts, which name no word`() = runTest {
+        val viewModel: MeViewModel = reading(learnedExample)
+        words.answerWords(LearnerWordsResult.Unreachable)
+
+        advanceTimeBy(1.hours)
+        runCurrent()
+
+        assertEquals(learnedExample.toMe().copy(learnedLast = emptyList(), hasFailedRead = true), viewModel.state.value)
+    }
+
+    @Test
+    fun `a tap on try again reads the words at once`() = runTest {
+        val viewModel: MeViewModel = reading(learnedExample)
+        words.answerWords(LearnerWordsResult.Unreachable)
+        advanceTimeBy(1.hours)
+        runCurrent()
+        words.answerWords(LearnerWordsResult.Read(learnedExample))
+
+        viewModel.onIntent(MeIntent.RetryTapped)
+        runCurrent()
+
+        assertEquals(learnedExample.toMe(), viewModel.state.value)
+    }
+
+    private val exampleKept: LearnerWords =
+        wordsOf(keptCounts = LearnerWords.KeptCounts(recall = 0, hold = 0, retained = 1))
+
     private val learnedExample: LearnerWords = wordsOf(example, learnedLast = listOf(example))
 
     private val learnedOnce: Map<WordGroup, Int> = mapOf(WordGroup.Learned to 1)
@@ -197,7 +241,7 @@ class MeViewModelTest {
     }
 
     private fun TestScope.shown(): MeViewModel {
-        val viewModel = MeViewModel(words)
+        val viewModel = MeViewModel(words, learner, TestClock(testScheduler, readInstant))
         backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) {
             try {
                 awaitCancellation()

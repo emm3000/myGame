@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.emm.mygame.core.model.learning.KeepGoingSpan
 import com.emm.mygame.core.model.learning.WordId
+import com.emm.mygame.core.model.learning.overview.LearnerRepository
 import com.emm.mygame.core.model.learning.reads.ReadAnswer
 import com.emm.mygame.core.model.learning.reads.readUntilReached
 import com.emm.mygame.core.model.learning.words.LearnerWords
@@ -13,17 +14,22 @@ import com.emm.mygame.core.model.voice.PhoneSound
 import com.emm.mygame.core.model.voice.PhoneVoice
 import com.emm.mygame.core.ui.frameText
 import com.emm.mygame.feature.learning.words.WordGroup
+import com.emm.mygame.feature.learning.words.keepWordsCurrent
+import com.emm.mygame.feature.learning.words.wordsIn
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
+import kotlin.time.Clock
 
 class WordListViewModel(
     private val group: WordGroup,
     private val words: LearnerWordsRepository,
+    private val learner: LearnerRepository,
     private val voice: PhoneVoice,
+    private val clock: Clock,
 ) : ViewModel() {
 
     private val _state: MutableStateFlow<WordListUiState> = MutableStateFlow(WordListUiState.Loading)
@@ -62,14 +68,18 @@ class WordListViewModel(
 
     private fun read() {
         reading?.cancel()
-        reading = viewModelScope.launch {
-            val read: LearnerWords = readUntilReached(::readWords, onUnreachable = ::fail) ?: return@launch
-            _state.value = read.listOf(group, listen)
-        }
+        reading = viewModelScope.launch { keepWordsCurrent(learner.learner, clock, ::readShown) }
+    }
+
+    private suspend fun readShown() {
+        val read: LearnerWords = readUntilReached(::readWords, onUnreachable = ::fail) ?: return
+        if (read.wordsIn(group).none { word: LearnerWords.Word -> word.id == sounding }) silence()
+        _state.value = read.listOf(group, listen)
     }
 
     private fun fail() {
-        if (_state.value == WordListUiState.Loading) _state.value = WordListUiState.Failed
+        silence()
+        _state.value = WordListUiState.Failed
     }
 
     private fun hide() {

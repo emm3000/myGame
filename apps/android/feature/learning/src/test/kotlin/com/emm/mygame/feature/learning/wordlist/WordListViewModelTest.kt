@@ -1,16 +1,21 @@
 package com.emm.mygame.feature.learning.wordlist
 
 import androidx.lifecycle.viewModelScope
+import com.emm.mygame.core.model.learning.overview.LearnerNextStep
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot.WordStanding
 import com.emm.mygame.core.model.learning.words.LearnerWords
 import com.emm.mygame.core.model.learning.words.LearnerWordsResult
+import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakeLearnerWordsRepository
 import com.emm.mygame.core.testing.FakePhoneVoice
 import com.emm.mygame.core.testing.MainDispatcherRule
+import com.emm.mygame.core.testing.TestClock
 import com.emm.mygame.feature.learning.me.MeUiState
 import com.emm.mygame.feature.learning.me.toMe
 import com.emm.mygame.feature.learning.me.wordIn
 import com.emm.mygame.feature.learning.me.wordsOf
+import com.emm.mygame.feature.learning.tab.learnerOf
+import com.emm.mygame.feature.learning.tab.readInstant
 import com.emm.mygame.feature.learning.words.WordGroup
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -18,11 +23,14 @@ import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class WordListViewModelTest {
@@ -32,7 +40,11 @@ class WordListViewModelTest {
 
     private val words: FakeLearnerWordsRepository = FakeLearnerWordsRepository()
 
+    private val learner: FakeLearnerRepository = FakeLearnerRepository()
+
     private val voice: FakePhoneVoice = FakePhoneVoice(canSpeak = true)
+
+    private val caughtUp: LearnerNextStep = LearnerNextStep.CaughtUp(text = null)
 
     private val missedOften: LearnerWords.Word = wordIn(WordStanding.Recognize, "deadline", "We'll miss the ", ".")
 
@@ -78,16 +90,27 @@ class WordListViewModelTest {
     }
 
     @Test
-    fun `a list holds its words shown and its words kept, which Me counts together`() = runTest {
-        val sent: LearnerWords =
-            wordsOf(read, keptCounts = LearnerWords.KeptCounts(recall = 2, hold = 0, retained = 0))
+    fun `Me's count equals the list's count plus its kept count, in every group`() = runTest {
+        val sent: LearnerWords = wordsOf(
+            missedOften,
+            read,
+            named,
+            learned,
+            toWorkOn = listOf(missedOften, read),
+            toWorkOnKeptCount = 5,
+            keptCounts = LearnerWords.KeptCounts(recall = 2, hold = 3, retained = 4),
+        )
 
-        val viewModel: WordListViewModel = reading(sent, WordGroup.CanRead)
+        val inTheLists: Map<WordGroup, Int> = WordGroup.entries.associateWith { group: WordGroup ->
+            val list: WordListUiState.Content = contentOf(reading(sent, group))
+            list.words.size + list.keptCount
+        }
+        val onMe: Map<WordGroup, Int> =
+            sent.toMe().counts.associate { counted: MeUiState.WordCount -> counted.group to counted.count }
 
-        val onMe: List<MeUiState.WordCount> = sent.toMe().counts
-
-        assertEquals(listOf("bug") to 2, wordsShown(viewModel) to contentOf(viewModel).keptCount)
-        assertEquals(listOf(MeUiState.WordCount(WordGroup.CanRead, count = 3)), onMe)
+        val countOfEach: Map<WordGroup, Int> =
+            mapOf(WordGroup.ToWorkOn to 7, WordGroup.CanRead to 3, WordGroup.CanName to 4, WordGroup.Learned to 5)
+        assertEquals(countOfEach to countOfEach, onMe to inTheLists)
     }
 
     @Test
@@ -209,6 +232,86 @@ class WordListViewModelTest {
         assertEquals(listOf("example"), wordsShown(viewModel))
     }
 
+    @Test
+    fun `an open list reads the words again at the learner's next due instant`() = runTest {
+        learner.hold(learnerOf(caughtUp, nextDueAt = readInstant + 5.minutes))
+        reading(oneOfEach, WordGroup.ToWorkOn)
+
+        advanceTimeBy(5.minutes)
+        val readBeforeDue: Int = words.readCount
+        runCurrent()
+
+        assertEquals(1 to 2, readBeforeDue to words.readCount)
+    }
+
+    @Test
+    fun `a word to work on that came due is no longer drawn`() = runTest {
+        learner.hold(learnerOf(caughtUp, nextDueAt = readInstant + 5.minutes))
+        val viewModel: WordListViewModel = reading(oneOfEach, WordGroup.ToWorkOn)
+        words.answerWords(LearnerWordsResult.Read(wordsOf(read, named, learned, toWorkOnKeptCount = 1)))
+
+        advanceTimeBy(5.minutes)
+        runCurrent()
+
+        assertEquals(emptyList<String>() to 1, wordsShown(viewModel) to contentOf(viewModel).keptCount)
+    }
+
+    @Test
+    fun `an open list reads the words again when the learner is read again`() = runTest {
+        learner.hold(learnerOf(caughtUp, nextDueAt = readInstant + 5.minutes))
+        reading(oneOfEach, WordGroup.ToWorkOn)
+
+        learner.hold(learnerOf(caughtUp, nextDueAt = readInstant + 9.minutes))
+        runCurrent()
+
+        assertEquals(2, words.readCount)
+    }
+
+    @Test
+    fun `a read again that fails says so and draws no word that may have come due`() = runTest {
+        learner.hold(learnerOf(caughtUp, nextDueAt = readInstant + 5.minutes))
+        val viewModel: WordListViewModel = reading(oneOfEach, WordGroup.ToWorkOn)
+        words.answerWords(LearnerWordsResult.Unreachable)
+
+        advanceTimeBy(5.minutes)
+        runCurrent()
+
+        assertEquals(WordListUiState.Failed, viewModel.state.value)
+    }
+
+    @Test
+    fun `a read again that keeps the word being said stops the voice`() = runTest {
+        sayingTheLearnedSentence()
+        words.answerWords(LearnerWordsResult.Read(wordsOf(read)))
+
+        advanceTimeBy(1.hours)
+        runCurrent()
+
+        assertEquals(false, voice.isSpeaking)
+    }
+
+    @Test
+    fun `a read again that fails stops the voice`() = runTest {
+        sayingTheLearnedSentence()
+        words.answerWords(LearnerWordsResult.Unreachable)
+
+        advanceTimeBy(1.hours)
+        runCurrent()
+
+        assertEquals(false, voice.isSpeaking)
+    }
+
+    @Test
+    fun `a read again that still lists the word being said lets the voice go on`() = runTest {
+        sayingTheLearnedSentence()
+        words.answerWords(LearnerWordsResult.Read(oneOfEach))
+
+        advanceTimeBy(1.hours)
+        runCurrent()
+
+        assertEquals(true, voice.isSpeaking)
+    }
+
     private fun TestScope.sayingTheLearnedSentence(): WordListViewModel {
         val viewModel: WordListViewModel = reading(oneOfEach, WordGroup.Learned)
         viewModel.onIntent(WordListIntent.ListenTapped(learned.id))
@@ -229,7 +332,13 @@ class WordListViewModelTest {
     }
 
     private fun TestScope.shown(group: WordGroup): WordListViewModel {
-        val viewModel = WordListViewModel(group = group, words = words, voice = voice)
+        val viewModel = WordListViewModel(
+            group = group,
+            words = words,
+            learner = learner,
+            voice = voice,
+            clock = TestClock(testScheduler, readInstant),
+        )
         backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) {
             try {
                 awaitCancellation()

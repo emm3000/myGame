@@ -96,7 +96,7 @@
   "android.learning.me_can_read_line": "{count, plural, =1 {Sabes qué significa al oírla o leerla.} other {Sabes qué significan al oírlas o leerlas.}}",
   "android.learning.me_empty": "Tus palabras llegan aquí después de sus primeros repasos.",
   "android.learning.me_learned": "Aprendidas: {count}",
-  "android.learning.me_learned_last": "Aprendidas",
+  "android.learning.me_learned_last": "Palabras que aprendiste",
   "android.learning.me_learned_last_line": "Lo último que aprendiste.",
   "android.learning.me_learned_line": "{count, plural, =1 {La recordaste una semana o más después de un repaso.} other {Las recordaste una semana o más después de un repaso.}}",
   "android.learning.me_loading": "Estamos leyendo tus palabras…",

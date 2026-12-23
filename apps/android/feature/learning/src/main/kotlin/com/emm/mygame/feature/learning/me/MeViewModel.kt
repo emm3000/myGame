@@ -2,18 +2,25 @@ package com.emm.mygame.feature.learning.me
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.emm.mygame.core.model.learning.overview.LearnerRepository
 import com.emm.mygame.core.model.learning.reads.ReadAnswer
 import com.emm.mygame.core.model.learning.reads.readUntilReached
 import com.emm.mygame.core.model.learning.words.LearnerWords
 import com.emm.mygame.core.model.learning.words.LearnerWordsRepository
 import com.emm.mygame.core.model.learning.words.LearnerWordsResult
+import com.emm.mygame.feature.learning.words.keepWordsCurrent
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlin.time.Clock
 
-class MeViewModel(private val words: LearnerWordsRepository) : ViewModel() {
+class MeViewModel(
+    private val words: LearnerWordsRepository,
+    private val learner: LearnerRepository,
+    private val clock: Clock,
+) : ViewModel() {
 
     private val _state: MutableStateFlow<MeUiState> = MutableStateFlow(MeUiState.Loading)
     val state: StateFlow<MeUiState> = _state.asStateFlow()
@@ -29,27 +36,35 @@ class MeViewModel(private val words: LearnerWordsRepository) : ViewModel() {
     }
 
     private fun retry() {
-        if (_state.value != MeUiState.Failed) return
-        _state.value = MeUiState.Loading
+        _state.value = when (val shown: MeUiState = _state.value) {
+            MeUiState.Loading -> return
+            MeUiState.Failed -> MeUiState.Loading
+            is MeUiState.Content -> if (shown.hasFailedRead) shown.copy(hasFailedRead = false) else return
+        }
         read()
     }
 
     private fun read() {
         reading?.cancel()
-        reading = viewModelScope.launch {
-            val read: LearnerWords = readUntilReached(::readWords, onUnreachable = ::fail) ?: return@launch
-            _state.value = read.toMe()
-        }
+        reading = viewModelScope.launch { keepWordsCurrent(learner.learner, clock, ::readShown) }
+    }
+
+    private suspend fun readShown() {
+        val read: LearnerWords = readUntilReached(::readWords, onUnreachable = ::fail) ?: return
+        _state.value = read.toMe()
     }
 
     private fun fail() {
-        if (_state.value == MeUiState.Loading) _state.value = MeUiState.Failed
+        _state.value = when (val shown: MeUiState = _state.value) {
+            MeUiState.Loading, MeUiState.Failed -> MeUiState.Failed
+            is MeUiState.Content -> shown.copy(learnedLast = emptyList(), hasFailedRead = true)
+        }
     }
 
     private fun hide() {
         reading?.cancel()
         val held: MeUiState.Content = _state.value as? MeUiState.Content ?: return
-        _state.value = held.copy(learnedLast = emptyList())
+        _state.value = held.copy(learnedLast = emptyList(), hasFailedRead = false)
     }
 
     private suspend fun readWords(): ReadAnswer<LearnerWords> =

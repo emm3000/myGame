@@ -56,23 +56,35 @@ internal fun MeScreen(
         ) {
             when (state) {
                 MeUiState.Loading -> Unit
-                MeUiState.Failed -> MyGameErrorBanner(
-                    message = fixedCopyResource(R.string.review_unreachable),
-                    actionLabel = chromeResource(R.string.review_retry),
-                    onAction = { onIntent(MeIntent.RetryTapped) },
-                )
-                is MeUiState.Content -> MeContent(content = state, navigation = navigation)
+                MeUiState.Failed -> FailedRead(onIntent = onIntent)
+                is MeUiState.Content -> MeContent(content = state, onIntent = onIntent, navigation = navigation)
             }
         }
     }
 }
 
 @Composable
-private fun MeContent(content: MeUiState.Content, navigation: MeNavigation, modifier: Modifier = Modifier) {
+private fun MeContent(
+    content: MeUiState.Content,
+    onIntent: (MeIntent) -> Unit,
+    navigation: MeNavigation,
+    modifier: Modifier = Modifier,
+) {
     Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step6), modifier = modifier) {
+        if (content.hasFailedRead) FailedRead(onIntent = onIntent)
         if (content.learnedLast.isNotEmpty()) LearnedLast(content = content)
         YourWords(content = content, onHomeOpen = navigation.onHomeOpen, onListOpen = navigation.onListOpen)
     }
+}
+
+@Composable
+private fun FailedRead(onIntent: (MeIntent) -> Unit, modifier: Modifier = Modifier) {
+    MyGameErrorBanner(
+        message = fixedCopyResource(R.string.review_unreachable),
+        actionLabel = chromeResource(R.string.review_retry),
+        onAction = { onIntent(MeIntent.RetryTapped) },
+        modifier = modifier,
+    )
 }
 
 private val meBlocks: MyGameSkeletonBlocks =
