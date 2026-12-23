@@ -21,6 +21,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 class HomeNavigationTest : AppNavigationFixture() {
@@ -168,6 +169,15 @@ class HomeNavigationTest : AppNavigationFixture() {
         signedInReading()
 
         link("Hacer la prueba de nivel").assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = "+w360dp-h640dp", fontScale = 2.0f)
+    fun `Home at font scale 2 shows the placement's offer to a new learner with no scroll`() {
+        placements.answerRead(PlacementReadResult.Read(Placement.Offered))
+        signedInReading()
+
+        composeRule.onNode(hasText("Prueba de nivel")).assertIsDisplayed()
     }
 
     @Test

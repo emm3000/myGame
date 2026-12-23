@@ -23,7 +23,7 @@ fun LessonsRoute(
     onReviewsOpen: () -> Unit,
     isOpen: () -> Boolean,
     modifier: Modifier = Modifier,
-    placement: @Composable () -> Unit = {},
+    placement: (@Composable () -> Unit)? = null,
     viewModel: LessonsViewModel = koinViewModel(),
 ) {
     val state: LessonsUiState by viewModel.state.collectAsStateWithLifecycle()

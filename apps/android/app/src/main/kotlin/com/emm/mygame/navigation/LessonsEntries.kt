@@ -22,20 +22,20 @@ import com.emm.mygame.voice.rememberRecordAsk
 internal fun EntryProviderScope<NavKey>.homeEntry(navigator: Navigator) {
     entry<Destination.Home> {
         SignedInFrame(kind = FrameKind.Home, navigator = navigator) {
-            LessonsRoute(
-                onLessonOpen = navigator::openVisit,
-                onLessonStart = navigator::openLesson,
-                onTextOpen = { text: TextId ->
-                    navigator.openAbove(Destination.Home, Destination.LessonsText(text))
-                },
-                onReviewsOpen = navigator::openReviews,
-                isOpen = { navigator.shown == Destination.Home },
-                placement = {
-                    PlacementOfferRoute(
-                        onPlacementOpen = { navigator.openOnTab(Destination.Placement) },
-                    )
-                },
-            )
+            PlacementOfferRoute(
+                onPlacementOpen = { navigator.openOnTab(Destination.Placement) },
+            ) { offer: (@Composable () -> Unit)? ->
+                LessonsRoute(
+                    onLessonOpen = navigator::openVisit,
+                    onLessonStart = navigator::openLesson,
+                    onTextOpen = { text: TextId ->
+                        navigator.openAbove(Destination.Home, Destination.LessonsText(text))
+                    },
+                    onReviewsOpen = navigator::openReviews,
+                    isOpen = { navigator.shown == Destination.Home },
+                    placement = offer,
+                )
+            }
         }
     }
 }
