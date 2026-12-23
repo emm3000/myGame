@@ -29,6 +29,19 @@ class SentenceVerdictInViewTest {
 
     @Test
     fun `the frame drawn above a same sentence leaves its verdict in view at the largest font scale`() {
+        rateAsSame()
+
+        composeRule.assertWhollyInView("Correcto.")
+    }
+
+    @Test
+    fun `the verdict is revealed together with its button`() {
+        rateAsSame()
+
+        composeRule.assertWhollyInView("Siguiente")
+    }
+
+    private fun rateAsSame() {
         val shown: MutableState<ReviewUiState> = mutableStateOf(written)
         composeRule.setContent {
             MyGameTheme { ReviewScreen(state = shown.value, onIntent = {}, navigation = nowhere) }
@@ -40,8 +53,6 @@ class SentenceVerdictInViewTest {
                 written.copy(step = ReviewUiState.ReviewStep.Correct(retainedLesson = null, frame = LONG_FRAME))
         }
         composeRule.waitForIdle()
-
-        composeRule.assertWhollyInView("Correcto.")
     }
 
     private companion object {

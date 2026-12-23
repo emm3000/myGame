@@ -61,10 +61,7 @@ internal fun ReviewStepLine(
                 message = fixedCopyResource(R.string.review_unreachable),
                 modifier = modifier.revealedOnce(step),
             )
-        is ReviewUiState.ReviewStep.Correct -> CorrectLine(
-            step = step,
-            modifier = if (step.frame == null) modifier else modifier.revealedOnce(step),
-        )
+        is ReviewUiState.ReviewStep.Correct -> CorrectLine(step = step, modifier = modifier)
         ReviewUiState.ReviewStep.Close -> CloseLine(modifier = modifier)
         is ReviewUiState.ReviewStep.Wrong ->
             WrongLine(card = reviewing.card, correct = step.correct, modifier = modifier)
@@ -72,7 +69,7 @@ internal fun ReviewStepLine(
 }
 
 @Composable
-private fun Modifier.revealedOnce(step: ReviewUiState.ReviewStep): Modifier =
+internal fun Modifier.revealedOnce(step: ReviewUiState.ReviewStep): Modifier =
     bringIntoViewRequester(rememberRevealOnce(step))
 
 @Composable
