@@ -52,7 +52,7 @@ fun MyGameButton(
     isOutlined: Boolean = false,
 ) {
     MyGamePill(
-        look = if (isOutlined) goPillLookOutlined(MyGameTheme.colors) else goPillLook(MyGameTheme.colors),
+        look = if (isOutlined) goPillLookEmptied(MyGameTheme.colors) else goPillLook(MyGameTheme.colors),
         label = label,
         isBusy = isBusy,
         busyDescription = busyDescription,
@@ -79,7 +79,7 @@ internal fun goPillLook(colors: MyGameColors): MyGamePillLook = MyGamePillLook(
     hasForwardChevron = false,
 )
 
-private fun goPillLookOutlined(colors: MyGameColors): MyGamePillLook = goPillLook(colors).copy(
+private fun goPillLookEmptied(colors: MyGameColors): MyGamePillLook = goPillLook(colors).copy(
     tag = GO_OUTLINED_PILL,
     ground = Color.Transparent,
     ink = colors.ink,

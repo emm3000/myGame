@@ -257,6 +257,16 @@ class EndWayOnScreenTest {
     }
 
     @Test
+    fun `Go home does not move when a word comes due`() {
+        val end: MutableState<ReviewUiState.NothingDue> = draw(studyTwelve)
+        val whileNoneIsDue: Rect = boundsOf(goHomeBelow)
+
+        comeDue(end)
+
+        assertEquals(whileNoneIsDue, boundsOf(goHomeBelow))
+    }
+
+    @Test
     fun `a tap already begun on the lesson studies it when a word comes due under the finger`() {
         val end: MutableState<ReviewUiState.NothingDue> = draw(studyTwelve)
         composeRule.onNode(wayOn("Estudiar la lección 12")).performScrollTo().performTouchInput { down(center) }

@@ -55,10 +55,10 @@ internal fun EndWaysOn(
             )
             ReviewUiState.EndWayOn.Home -> GoHomeWayOn(onHomeOpen = navigation.onHomeOpen)
         }
-        if (end.isReviewDue) DueStart(wayOn = end.wayOn, onStart = onStart)
         if (end.wayOn != ReviewUiState.EndWayOn.Home) {
             MyGameOutlinedDoor(label = chromeResource(R.string.review_go_home), onClick = navigation.onHomeOpen)
         }
+        if (end.isReviewDue) DueStart(wayOn = end.wayOn, onStart = onStart)
     }
 }
 
