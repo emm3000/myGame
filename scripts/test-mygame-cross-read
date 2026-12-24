@@ -268,6 +268,7 @@ cat >"$sandbox/psql" <<'PSQL'
 #!/usr/bin/env bash
 set -euo pipefail
 echo "arguments: $* password: ${PGPASSWORD:-none} address: ${PGHOSTADDR:-none} service: ${PGSERVICE:-none}" >>"$PSQL_LOG"
+cat >>"$SEED_LOG"
 player=""
 for argument in "$@"; do
   [[ $argument != player=* ]] || player=${argument#player=}
@@ -277,7 +278,7 @@ address=${address#postgres://}
 curl -q -sS --fail --noproxy '*' --data "{\"player\":\"$player\"}" "http://${address%/*}/seed"
 PSQL
 chmod +x "$sandbox/psql"
-export PSQL_LOG="$sandbox/psql.log" PGPASSWORD=never-printed PGHOSTADDR=10.0.0.1 PGSERVICE=production
+export PSQL_LOG="$sandbox/psql.log" SEED_LOG="$sandbox/seed.log" PGPASSWORD=never-printed PGHOSTADDR=10.0.0.1 PGSERVICE=production
 
 start_the_stub() {
   /usr/bin/timeout -k 1 280 node "$sandbox/stub.mjs" "$request_log" "$sandbox/ports" \
@@ -292,6 +293,7 @@ start_the_stub() {
 run_the_script() {
   : >"$request_log"
   : >"$PSQL_LOG"
+  : >"$SEED_LOG"
   status=0
   PATH="$sandbox:$PATH" /usr/bin/timeout -k 1 50 "$scripts_dir/mygame-cross-read" "$@" \
     >"$sandbox/stdout" 2>"$sandbox/stderr" &
@@ -320,6 +322,8 @@ is_refused() {
   run_the_script "$@"
   [ "$status" -eq 2 ] || fail "$rule '$*'" "exit $status, not 2, stderr '$err'" || return 1
   [[ $err == *usage:* ]] || fail "$rule '$*'" "stderr names no usage: '$err'" || return 1
+  [[ $err == "refusing the run: "* && $err != *$'\n'* ]] ||
+    fail "$rule '$*'" "stderr holds more than the refusal: '$err'" || return 1
   for argument in "$@"; do
     [[ $out$err != *"$argument"* ]] || fail "$rule '$*'" "it printed '$argument'" || return 1
   done
@@ -394,6 +398,14 @@ gives_psql_the_password_and_no_other_address_by_the_environment() {
     fail "${FUNCNAME[0]}" "psql got '$seeds'" || return 1
   ! grep -q 'never-printed.* password:' "$PSQL_LOG" || fail "${FUNCNAME[0]}" "psql got '$seeds'" || return 1
   [[ $out$err != *never-printed* ]] || fail "${FUNCNAME[0]}" "it printed '$out$err'"
+}
+
+seeds_each_placement_at_a_whole_millisecond() {
+  local seeds
+  cross_read_with none
+  seeds=$(<"$SEED_LOG")
+  [ "$(grep -cF "'taken', date_trunc('milliseconds', now()))" "$SEED_LOG")" = 2 ] ||
+    fail "${FUNCNAME[0]}" "psql read '$seeds'"
 }
 
 passes_every_case_with_each_server_as_the_writer() {
@@ -514,5 +526,6 @@ run passes_every_case_with_each_server_as_the_writer
 run sends_each_request_to_its_server_in_order
 run names_the_case_a_server_fails
 run never_prints_a_search_answer_it_cannot_read
+run seeds_each_placement_at_a_whole_millisecond
 run gives_psql_the_password_and_no_other_address_by_the_environment
 [ "$failures" -eq 0 ]
