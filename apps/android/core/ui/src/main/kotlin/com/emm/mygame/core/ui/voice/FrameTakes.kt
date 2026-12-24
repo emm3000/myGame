@@ -13,6 +13,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+internal val longestFrameTake: Duration = 15.seconds
+
 internal class FrameTakes(
     private val recorder: PhoneRecorder,
     private val scope: CoroutineScope,
@@ -42,7 +44,8 @@ internal class FrameTakes(
         val started = Take(frame)
         take = started
         scope.launch(start = CoroutineStart.UNDISPATCHED) {
-            val isRecording: Boolean = recorder.record(frame, onEnded = { if (take === started) stop() })
+            val onEnded: () -> Unit = { if (take === started) stop() }
+            val isRecording: Boolean = recorder.record(frame, longestFrameTake, onEnded)
             if (take === started) answerStart(started, isRecording)
         }
     }
@@ -66,13 +69,13 @@ internal class FrameTakes(
     }
 
     private suspend fun countDown() {
-        val endsAt: Instant = clock.now() + PhoneRecorder.longestTake
-        var left: Duration = PhoneRecorder.longestTake
+        val endsAt: Instant = clock.now() + longestFrameTake
+        var left: Duration = longestFrameTake
         while (left > Duration.ZERO) {
             val drawn: Duration = wholeSecondsOf(left).seconds
             draw(Recorder.Recording(drawn))
             delay(left - drawn + 1.seconds)
-            left = (endsAt - clock.now()).coerceAtMost(PhoneRecorder.longestTake)
+            left = (endsAt - clock.now()).coerceAtMost(longestFrameTake)
         }
         draw(Recorder.Recording(Duration.ZERO))
     }

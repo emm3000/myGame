@@ -2,6 +2,7 @@ package com.emm.mygame.core.testing
 
 import com.emm.mygame.core.model.voice.PhoneRecorder
 import com.emm.mygame.core.model.voice.PhoneSound
+import kotlin.time.Duration
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -22,6 +23,8 @@ class FakePhoneRecorder(isAllowed: Boolean) : PhoneRecorder {
     private var playRequests: Int = 0
 
     private val _played: MutableList<Int> = mutableListOf()
+
+    private val _longests: MutableList<Duration> = mutableListOf()
 
     private val _isSounding: MutableStateFlow<Boolean> = MutableStateFlow(false)
 
@@ -44,6 +47,9 @@ class FakePhoneRecorder(isAllowed: Boolean) : PhoneRecorder {
 
     val played: List<Int>
         get() = _played.toList()
+
+    val longests: List<Duration>
+        get() = _longests.toList()
 
     fun allow(isAllowed: Boolean) {
         allowed = isAllowed
@@ -78,8 +84,9 @@ class FakePhoneRecorder(isAllowed: Boolean) : PhoneRecorder {
 
     override suspend fun holdsTake(frame: String): Boolean = queue.answerOf { frame in takes }
 
-    override suspend fun record(frame: String, onEnded: () -> Unit): Boolean = queue.answerOf {
+    override suspend fun record(frame: String, longest: Duration, onEnded: () -> Unit): Boolean = queue.answerOf {
         finishPlaying()
+        _longests += longest
         if (microphone == Microphone.Busy) return@answerOf false
         takeCount += 1
         recording = Recording(frame, takeCount, onEnded)

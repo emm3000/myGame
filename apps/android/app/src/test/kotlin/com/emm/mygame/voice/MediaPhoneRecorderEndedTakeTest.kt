@@ -4,6 +4,7 @@ import android.app.Application
 import android.media.MediaPlayer
 import android.media.MediaRecorder
 import java.io.File
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -41,7 +42,7 @@ class MediaPhoneRecorderEndedTakeTest {
     @Test
     fun `tells when the take recording reaches its longest`() = runTest {
         var longestCount: Int = 0
-        phoneRecorder().record(HOME_FRAME, onEnded = { longestCount += 1 })
+        phoneRecorder().record(HOME_FRAME, longest = 15.seconds, onEnded = { longestCount += 1 })
 
         reachLongest(recorders.single())
 
@@ -52,7 +53,7 @@ class MediaPhoneRecorderEndedTakeTest {
     fun `tells nothing when a take already stopped reaches its longest`() = runTest {
         var longestCount: Int = 0
         val phone: MediaPhoneRecorder = phoneRecorder()
-        phone.record(HOME_FRAME, onEnded = { longestCount += 1 })
+        phone.record(HOME_FRAME, longest = 15.seconds, onEnded = { longestCount += 1 })
         val stopped: MediaRecorder = recorders.single()
         val listener: MediaRecorder.OnInfoListener? = shadowOf(stopped).infoListener
         phone.stop()
@@ -65,7 +66,7 @@ class MediaPhoneRecorderEndedTakeTest {
     @Test
     fun `a recorder error ends the take, releases the microphone and puts Record back`() = runTest {
         var endedCount: Int = 0
-        phoneRecorder().record(HOME_FRAME, onEnded = { endedCount += 1 })
+        phoneRecorder().record(HOME_FRAME, longest = 15.seconds, onEnded = { endedCount += 1 })
 
         failRecording(recorders.single())
         runCurrent()
@@ -80,7 +81,7 @@ class MediaPhoneRecorderEndedTakeTest {
     fun `tells nothing when a take already stopped fails`() = runTest {
         var endedCount: Int = 0
         val phone: MediaPhoneRecorder = phoneRecorder()
-        phone.record(HOME_FRAME, onEnded = { endedCount += 1 })
+        phone.record(HOME_FRAME, longest = 15.seconds, onEnded = { endedCount += 1 })
         val stopped: MediaRecorder = recorders.single()
         val listener: MediaRecorder.OnErrorListener? = shadowOf(stopped).errorListener
         phone.stop()
@@ -93,9 +94,9 @@ class MediaPhoneRecorderEndedTakeTest {
     @Test
     fun `a take that fails while it stops leaves the next take recording`() = runTest {
         val phone: MediaPhoneRecorder = phoneRecorder()
-        phone.record(HOME_FRAME, onEnded = {})
+        phone.record(HOME_FRAME, longest = 15.seconds, onEnded = {})
         ask { phone.stop() }
-        ask { phone.record(WATER_FRAME, onEnded = {}) }
+        ask { phone.record(WATER_FRAME, longest = 15.seconds, onEnded = {}) }
 
         failRecording(recorders.single())
         runCurrent()
