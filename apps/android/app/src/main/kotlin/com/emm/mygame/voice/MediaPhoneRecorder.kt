@@ -11,6 +11,7 @@ import com.emm.mygame.core.model.voice.PhoneSound
 import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
+import kotlin.time.Duration
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -46,8 +47,8 @@ internal class MediaPhoneRecorder(
 
     override suspend fun holdsTake(frame: String): Boolean = answerOf { takeOf(frame).exists() }
 
-    override suspend fun record(frame: String, onEnded: () -> Unit): Boolean =
-        answerOf { hasStartedTake(frame, onEnded) }
+    override suspend fun record(frame: String, longest: Duration, onEnded: () -> Unit): Boolean =
+        answerOf { hasStartedTake(frame, longest, onEnded) }
 
     override suspend fun stop(): Boolean = answerOf(::hasKeptTake)
 
@@ -76,14 +77,14 @@ internal class MediaPhoneRecorder(
 
     private suspend fun <T> answerOf(work: () -> T): T = queue.async { work() }.await()
 
-    private fun hasStartedTake(frame: String, onEnded: () -> Unit): Boolean {
+    private fun hasStartedTake(frame: String, longest: Duration, onEnded: () -> Unit): Boolean {
         dropPlaying()
         takes.mkdirs()
         val started: MediaRecorder = newRecorder()
         val tellEnded: (MediaRecorder) -> Unit = { ended: MediaRecorder -> if (isRecordingWith(ended)) onEnded() }
         val dropFailed: (MediaRecorder) -> Unit = { failed: MediaRecorder -> dropFailedTake(failed, onEnded) }
         recording = Recording(started, takeOf(frame))
-        if (started.hasStartedInto(unfinishedTake, onLongestReached = tellEnded, onError = dropFailed)) return true
+        if (started.hasStartedInto(unfinishedTake, longest, tellEnded, dropFailed)) return true
         dropRecording()
         return false
     }
@@ -149,6 +150,7 @@ private fun sha256Of(frame: String): String =
 @Suppress("TooGenericExceptionCaught")
 private fun MediaRecorder.hasStartedInto(
     take: File,
+    longest: Duration,
     onLongestReached: (MediaRecorder) -> Unit,
     onError: (MediaRecorder) -> Unit,
 ): Boolean = try {
@@ -157,7 +159,7 @@ private fun MediaRecorder.hasStartedInto(
     setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
     setAudioSamplingRate(SAMPLES_PER_SECOND)
     setAudioEncodingBitRate(BITS_PER_SECOND)
-    setMaxDuration(PhoneRecorder.longestTake.inWholeMilliseconds.toInt())
+    setMaxDuration(longest.inWholeMilliseconds.toInt())
     setOnInfoListener { told: MediaRecorder, what: Int, _: Int ->
         if (what == MediaRecorder.MEDIA_RECORDER_INFO_MAX_DURATION_REACHED) onLongestReached(told)
     }

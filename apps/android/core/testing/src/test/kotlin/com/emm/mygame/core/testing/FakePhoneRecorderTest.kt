@@ -1,5 +1,6 @@
 package com.emm.mygame.core.testing
 
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -26,5 +27,15 @@ class FakePhoneRecorderTest {
         recorder.resumeQueue()
 
         assertEquals(listOf(2, 1), recorder.played)
+    }
+
+    @Test
+    fun `tells the longest of each take it was asked for`() = runTest {
+        val recorder: FakePhoneRecorder = FakePhoneRecorder(isAllowed = true)
+
+        recorder.record("first frame", longest = 60.seconds, onEnded = {})
+        recorder.record("second frame", longest = 45.seconds, onEnded = {})
+
+        assertEquals(listOf(60.seconds, 45.seconds), recorder.longests)
     }
 }

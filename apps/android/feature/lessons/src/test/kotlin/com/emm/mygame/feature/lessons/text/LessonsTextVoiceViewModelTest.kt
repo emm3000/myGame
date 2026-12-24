@@ -9,6 +9,7 @@ import com.emm.mygame.core.testing.MainDispatcherRule
 import com.emm.mygame.core.ui.voice.VoiceControlsState
 import com.emm.mygame.core.ui.voice.VoiceControlsState.Recorder
 import com.emm.mygame.core.ui.voice.VoiceControlsState.Sounding
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -119,6 +120,13 @@ class LessonsTextVoiceViewModelTest {
         runCurrent()
 
         assertEquals(0 to 1, saidBeforeItClosed to voice.said.size)
+    }
+
+    @Test
+    fun `a sentence's take states 15 seconds as its longest`() = runTest {
+        recordingOn(RIVER_SENTENCE)
+
+        assertEquals(listOf(15.seconds), recorder.longests)
     }
 
     @Test

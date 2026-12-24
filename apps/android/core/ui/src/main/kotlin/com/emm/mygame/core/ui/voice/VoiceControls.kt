@@ -9,7 +9,6 @@ import com.emm.mygame.core.designsystem.control.MyGameOutlinedButton
 import com.emm.mygame.core.designsystem.control.MyGameTextLink
 import com.emm.mygame.core.designsystem.text.MyGameLabel
 import com.emm.mygame.core.designsystem.theme.MyGameSpacing
-import com.emm.mygame.core.model.voice.PhoneRecorder
 import com.emm.mygame.core.ui.DurationCopy
 import com.emm.mygame.core.ui.R
 import com.emm.mygame.core.ui.durationLabelOf
@@ -84,7 +83,7 @@ private fun recordingSound(left: Duration?, durationCopy: DurationCopy): MyGameB
     isRunning = left != null,
     mark = MyGameButtonSound.Mark.Recording(
         timeLeft = rememberPlayerCopy().fixedCopy {
-            durationLabelOf(left ?: PhoneRecorder.longestTake, durationCopy)
+            durationLabelOf(left ?: longestFrameTake, durationCopy)
         },
     ),
 )

@@ -10,6 +10,7 @@ import com.emm.mygame.core.testing.MainDispatcherRule
 import com.emm.mygame.core.ui.voice.VoiceControlsState
 import com.emm.mygame.feature.lessons.learnerLessonOf
 import com.emm.mygame.feature.lessons.learnerOf
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
@@ -49,6 +50,15 @@ class LessonWordsRecordViewModelTest {
             listOf(true, VoiceControlsState.Recorder.Recording(left = 15.seconds)),
             listOf(recorder.isRecording, outLoudOf(viewModel).voice.recorder),
         )
+    }
+
+    @Test
+    fun `a frame's take states 15 seconds as its longest`() = runTest {
+        val recorder: FakePhoneRecorder = FakePhoneRecorder(isAllowed = true)
+
+        tap(readingWith(recorder), LessonWordsIntent.RecordTapped)
+
+        assertEquals(listOf(15.seconds), recorder.longests)
     }
 
     @Test
@@ -386,8 +396,8 @@ private class VoiceHearingRecorder(
     val voiceHeardAtStarts: List<Boolean>
         get() = _voiceHeardAtStarts.toList()
 
-    override suspend fun record(frame: String, onEnded: () -> Unit): Boolean {
+    override suspend fun record(frame: String, longest: Duration, onEnded: () -> Unit): Boolean {
         _voiceHeardAtStarts += voice.isSpeaking
-        return recorder.record(frame, onEnded)
+        return recorder.record(frame, longest, onEnded)
     }
 }
