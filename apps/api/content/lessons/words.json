@@ -11056,14 +11056,14 @@
     "source": "work",
     "frames": [
       {
-        "frame": "Do you have a minute? I'm having trouble with this bug.",
-        "gappedFrame": "Do you have a minute? I'm having ____ with this bug."
+        "frame": "Do you have a minute? I'm having so much trouble with this bug.",
+        "gappedFrame": "Do you have a minute? I'm having so much ____ with this bug."
       }
     ],
     "gloss": {
       "es": "dificultades (para hacer algo)"
     },
-    "definition": "used after have, with no a before it: when something is hard for you to do or to use"
+    "definition": "used after have: when something is hard for you to do or to deal with"
   },
   {
     "id": "word-483",
