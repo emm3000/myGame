@@ -7,6 +7,7 @@ refuse() {
 }
 
 unset CDPATH GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY
+unset GIT_CONFIG_COUNT GIT_CONFIG_PARAMETERS GIT_TEMPLATE_DIR
 
 repo_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P) || refuse "cd to the repository failed"
 android_changed="$repo_dir/.github/scripts/android-changed.sh"
@@ -30,13 +31,17 @@ web=apps/web-next
 android_file=apps/android/app/build.gradle.kts
 android_inputs=(
   "$android_file"
+  apps/android/core/network/build.gradle.kts
   apps/api/openapi.json
   "$web/android-export/tokens/kotlinColorsOf.ts"
+  "$web/android-export/places/farm.svg"
   "$web/src/design-system/numberBefore.ts"
   "$web/src/design-system/tokens.ts"
+  packages/catalog/src/generate.ts
   packages/catalog/en.json
   packages/domain/src/town/projection-cases.json
 )
+android_file_not_ascii=apps/android/app/src/main/res/raw/canción.txt
 outside_file="$web/src/design-system/Button.tsx"
 outside_file_sorting_first=CONTEXT.md
 outside_file_sorting_last=pnpm-lock.yaml
@@ -93,6 +98,12 @@ change() {
 
 runs_on_an_android_input() {
   change "$1"
+  decide "$base" HEAD
+  expect true
+}
+
+runs_on_an_android_input_whose_name_is_not_ascii() {
+  change "$android_file_not_ascii"
   decide "$base" HEAD
   expect true
 }
@@ -160,6 +171,7 @@ run() {
 for input in "${android_inputs[@]}"; do
   run runs_on_an_android_input "$input"
 done
+run runs_on_an_android_input_whose_name_is_not_ascii
 run runs_on_an_android_input_between_files_outside_the_list
 run runs_on_an_android_input_moved_outside_the_list
 run skips_a_file_outside_the_list
