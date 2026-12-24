@@ -9380,9 +9380,9 @@
       },
       {
         "fromLessonId": "lesson-83",
-        "frame": "She isn't answering her phone. Can we go over and see if she's okay?",
-        "gappedFrame": "She isn't answering her phone. Can we ____ ____ and see if she's okay?",
-        "noCardSense": ["answering"]
+        "frame": "I might go over to my friend's house after work. Do you want to come?",
+        "gappedFrame": "I might ____ ____ to my friend's house after work. Do you want to come?",
+        "noCardSense": ["work"]
       }
     ],
     "gloss": {
