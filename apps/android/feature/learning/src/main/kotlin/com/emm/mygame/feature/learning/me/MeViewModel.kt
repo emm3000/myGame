@@ -67,7 +67,11 @@ class MeViewModel(
     private fun hide() {
         reading?.cancel()
         val held: MeUiState.Content = _state.value as? MeUiState.Content ?: return
-        _state.value = held.copy(learnedLast = emptyList(), lastRead = MeUiState.LastRead.Answered)
+        val lastRead: MeUiState.LastRead = when (held.lastRead) {
+            MeUiState.LastRead.Reading -> MeUiState.LastRead.Reading
+            MeUiState.LastRead.Answered, MeUiState.LastRead.Failed -> MeUiState.LastRead.Answered
+        }
+        _state.value = held.copy(learnedLast = emptyList(), lastRead = lastRead)
     }
 
     private suspend fun readWords(): ReadAnswer<LearnerWords> =

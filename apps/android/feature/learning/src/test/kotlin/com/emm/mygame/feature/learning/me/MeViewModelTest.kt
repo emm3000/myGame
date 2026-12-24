@@ -158,8 +158,11 @@ class MeViewModelTest {
         viewModel.onIntent(MeIntent.ScreenShown)
         runCurrent()
 
-        assertEquals(2 to learnedOnce, words.readCount to countsOf(viewModel))
-        assertEquals(emptyList<LearnedWord>(), contentOf(viewModel).learnedLast)
+        assertEquals(2, words.readCount)
+        assertEquals(
+            learnedExample.toMe().copy(learnedLast = emptyList(), lastRead = MeUiState.LastRead.Answered),
+            viewModel.state.value,
+        )
     }
 
     @Test
@@ -260,6 +263,36 @@ class MeViewModelTest {
         )
     }
 
+    @Test
+    fun `Me left during Try again still says it is reading when it is shown again, until the answer`() = runTest {
+        val viewModel: MeViewModel = leftDuringTryAgain()
+
+        viewModel.onIntent(MeIntent.ScreenShown)
+        runCurrent()
+        val shownAgain: MeUiState = viewModel.state.value
+        words.answerWords(LearnerWordsResult.Read(learnedExample))
+        runCurrent()
+
+        val named: MeUiState.Content = learnedExample.toMe()
+        val reading: MeUiState = named.copy(learnedLast = emptyList(), lastRead = MeUiState.LastRead.Reading)
+        assertEquals(reading to named, shownAgain to viewModel.state.value)
+    }
+
+    @Test
+    fun `a read that fails after the return is told beside the counts, with Try again`() = runTest {
+        val viewModel: MeViewModel = leftDuringTryAgain()
+        viewModel.onIntent(MeIntent.ScreenShown)
+        runCurrent()
+
+        words.answerWords(LearnerWordsResult.Unreachable)
+        runCurrent()
+
+        assertEquals(
+            learnedExample.toMe().copy(learnedLast = emptyList(), lastRead = MeUiState.LastRead.Failed),
+            viewModel.state.value,
+        )
+    }
+
     private val exampleKept: LearnerWords =
         wordsOf(keptCounts = LearnerWords.KeptCounts(recall = 0, hold = 0, retained = 1))
 
@@ -271,6 +304,18 @@ class MeViewModelTest {
         contentOf(viewModel).counts.associate { counted: MeUiState.WordCount -> counted.group to counted.count }
 
     private fun contentOf(viewModel: MeViewModel): MeUiState.Content = viewModel.state.value as MeUiState.Content
+
+    private fun TestScope.leftDuringTryAgain(): MeViewModel {
+        val viewModel: MeViewModel = reading(learnedExample)
+        words.answerWords(LearnerWordsResult.Unreachable)
+        advanceTimeBy(1.hours)
+        runCurrent()
+        viewModel.onIntent(MeIntent.RetryTapped)
+        runCurrent()
+        viewModel.onIntent(MeIntent.ScreenHidden)
+        runCurrent()
+        return viewModel
+    }
 
     private fun TestScope.reading(read: LearnerWords): MeViewModel {
         words.answerWords(LearnerWordsResult.Read(read))
