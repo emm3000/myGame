@@ -11,7 +11,6 @@ import com.emm.mygame.core.testing.FakeSessionRepository
 import com.emm.mygame.core.testing.FakeStudyReminderSettings
 import com.emm.mygame.core.testing.MainDispatcherRule
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -237,18 +236,6 @@ class SettingsViewModelTest {
         assertEquals(listOf(PlayerScaffold.None, PlayerScaffold.Spanish), sessions.scaffoldChanges)
     }
 
-    @Test
-    fun `Me follows the reviews due of the learner it holds`() = runTest {
-        learners.hold(nothingDue)
-        val viewModel: SettingsViewModel = loaded(PlayerScaffold.Spanish)
-        runCurrent()
-
-        learners.hold(twoReviewsDue)
-        runCurrent()
-
-        assertEquals(false, isOffered(viewModel))
-    }
-
     private fun settings(): SettingsViewModel =
         SettingsViewModel(
             sessions,
@@ -265,9 +252,6 @@ class SettingsViewModelTest {
 
     private fun stored(scaffold: PlayerScaffold): SettingsUiState =
         settingsOf(scaffold)
-
-    private fun isOffered(viewModel: SettingsViewModel): Boolean =
-        viewModel.state.value.reminder.isOffered
 
     private fun playerWith(scaffold: PlayerScaffold?): SignedInPlayer =
         SignedInPlayer(email = "ines@sotoverde.es", isEmailVerified = true, scaffold = scaffold)

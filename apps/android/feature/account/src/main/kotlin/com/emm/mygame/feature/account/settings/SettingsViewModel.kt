@@ -26,8 +26,11 @@ class SettingsViewModel(
     private val languages: PlayerLanguageReader,
     private val reminders: StudyReminderSettings,
     private val notifications: ReminderNotifications,
-    private val learner: LearnerRepository,
+    learner: LearnerRepository,
 ) : ViewModel() {
+
+    private val isNothingDueAtOpening: Boolean =
+        learner.learner.value?.let { it.nextStep !is LearnerNextStep.Reviews } == true
 
     private val _state: MutableStateFlow<SettingsUiState> = MutableStateFlow(
         SettingsUiState(
@@ -44,13 +47,9 @@ class SettingsViewModel(
 
     val effects: Flow<SettingsEffect> = _effects.receiveAsFlow()
 
-    private val isNothingDue: Boolean
-        get() = learner.learner.value?.let { it.nextStep !is LearnerNextStep.Reviews } == true
-
     init {
         viewModelScope.launch { languages.scaffold.collect(::holdStored) }
         viewModelScope.launch { reminders.choice.collect { drawReminder(SettingsUiState.NotificationAsk.Untouched) } }
-        viewModelScope.launch { learner.learner.collect { drawReminder(shownAsk()) } }
     }
 
     fun onIntent(intent: SettingsIntent) {
@@ -85,7 +84,7 @@ class SettingsViewModel(
             isOn = isShownOn,
             time = choice.time,
             ask = kept,
-            isOffered = isNothingDue && !choice.isOn,
+            isOffered = isNothingDueAtOpening && !choice.isOn,
         )
     }
 
