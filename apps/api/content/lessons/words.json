@@ -3104,7 +3104,7 @@
     "gloss": {
       "es": "averiguar (preguntando)"
     },
-    "definition": "to get information that you did not have, by asking someone or by looking for it"
+    "definition": "to learn something that you did not know, by asking someone or by looking for it"
   },
   {
     "id": "word-129",
@@ -7190,7 +7190,7 @@
       }
     ],
     "gloss": {
-      "es": "elaborar (un plan o un trato; parecido a «figure out»)"
+      "es": "elaborar (un plan o un trato; parecido a «figure out» y «put together»)"
     },
     "definition": "to think with care about each part of something, such as a plan or a deal, until it is ready; it can mean the same as figure out"
   },
@@ -10291,9 +10291,10 @@
         "noCardSense": ["really"]
       },
       {
-        "frame": "Sorry, I could only make out half of what you said.",
-        "gappedFrame": "Sorry, I could only ____ ____ half of what you said.",
-        "fromLessonId": "lesson-92"
+        "frame": "There's somebody in that car, but I can't quite make out who it is.",
+        "gappedFrame": "There's somebody in that car, but I can't quite ____ ____ who it is.",
+        "fromLessonId": "lesson-92",
+        "noCardSense": ["there"]
       }
     ],
     "gloss": {
@@ -10564,7 +10565,7 @@
     "gloss": {
       "es": "llegar a entender (después de pensarlo)"
     },
-    "definition": "to come to understand something, or why it happens, after you think hard about it"
+    "definition": "to come to understand something, or why it happens, after you think hard about it; more common than work out"
   },
   {
     "id": "word-462",

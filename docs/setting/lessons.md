@@ -387,7 +387,7 @@ A **unit lesson** teaches 5 multi-word units under one theme, never a semantic s
 |---|---|---|---|---|---|---|
 | go on | phave | verb | Things like this go on in many towns. | Things like this ____ ____ in many towns. | pasar | to happen |
 | come back | phave | verb | When will the mayor come back from the city? | When will the mayor ____ ____ from the city? | volver (aquí) | to return to a place, said by someone who is there |
-| find out | phave | verb | Can you find out what time the office closes? | Can you ____ ____ what time the office closes? | averiguar | to learn something that you did not know |
+| find out | phave | verb | Can you find out what time the office closes? | Can you ____ ____ what time the office closes? | averiguar (preguntando) | to learn something that you did not know, by asking someone or by looking for it |
 | such as | phrase | phrase | The town needs workers for places such as the farm and the factory. | The town needs workers for places ____ ____ the farm and the factory. | como por ejemplo | for example |
 | I mean | phrase | phrase | She's at the school, I mean, at the office. | She's at the school, ____ ____, at the office. | quiero decir | said when you change what you just said, or say it in a clearer way |
 
@@ -863,7 +863,7 @@ Each of the 25 entries of lessons 58 to 62, `word-281` to `word-305`, gains one 
 | Unit | Source | Part of speech | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
 | get up | phave | verb | Come on, get up, or you'll be late for school! | Come on, ____ ____, or you'll be late for school! | levantarse | to stand up, or to leave your bed after you sleep |
-| work out | phave | verb | We can sit down and work out a plan. | We can sit down and ____ ____ a plan. | elaborar | to think about something with care and decide how to do it, such as a plan |
+| work out | phave | verb | We can sit down and work out a plan. | We can sit down and ____ ____ a plan. | elaborar (un plan o un trato; parecido a «figure out» y «put together») | to think with care about each part of something, such as a plan or a deal, until it is ready; it can mean the same as figure out |
 | show up | phave | verb | We waited for her, but she didn't show up at the office. | We waited for her, but she didn't ____ ____ at the office. | aparecer | to come to a place or an event, often when people are not sure you will come |
 | or whatever | phrase | phrase | You can bring some food or whatever. | You can bring some food ____ ____. | o lo que sea | or something like that, when it does not matter what |
 | to do with | phrase | phrase | What does that have to do with me? | What does that have ____ ____ ____ me? | que ver con | used after have, to say that one thing is about another thing or is part of it |
@@ -1386,6 +1386,64 @@ Round 8 of ADR 064 (#3311), drafted by Claude Opus 5.6: a work lesson, a band le
 | walk out | phave | verb | You can't just walk out of a meeting every time somebody doesn't agree with you. | You can't just ____ ____ of a meeting every time somebody doesn't agree with you. | salirse (por enojo) | to leave a place or a meeting suddenly, before it ends, because of something you do not like |
 | hold back | phave | verb | Tell me what you really think of my idea. Don't hold back. | Tell me what you really think of my idea. Don't ____ ____. | contenerse (de decir o hacer algo) | to decide not to say or do something that you want to say or do |
 | move up | phave | verb | How long did it take you to move up to manager? | How long did it take you to ____ ____ to manager? | ascender (en el trabajo) | to get a better or more important job in the same company |
+
+## Lessons 92 to 94
+
+Round 9 of ADR 064 (#3329), drafted by Claude Opus 5.6: a work lesson, a band lesson and a unit lesson, appended at positions 92 to 94, around explaining a change, a bug or yourself, for the tasks of ADR 071. No text: `text-12` closed round 8, and a text closes every second round. The owner signs the work words and the units by merging the pull request (ADR 064, section 5).
+
+- **Work words.** Lesson 92 teaches five words for explaining a change, each with `source: work`: the learner's work names them, and the owner's signature is their evidence. All five are headwords of band 1, so none is off-list: *almost* (NGSL 307), *expect* (314), *add* (414), *instead* (553) and *affect* (639). Each still counts in its band. *main* (453) stays out: it is as right as *top* in *top*'s shipped frame *My top goal this year is to read more.*, and *top*'s definition lets it in. *instead* takes its place. *finish*, *difficult*, *create* and *solve* stay out, since *end*, *hard*, *make* and *build*, and *fix* say them.
+- **Band lesson.** Lesson 93 holds *state*, the head of band 1's window in NGSL-Spoken 1.2 order (spoken 331), and four more of its 30: *teacher* (368), *figure* (400), *wonder* (402) and *usually* (404). *state* is taught as a part of a country, *figure* as the noun, a number in a report, and *wonder* as asking yourself. Passed over: *program* (347), *parent* (348) and *head* (378), which the round did not need, and those *Lessons 86 to 88* and *Lessons 89 to 91* list.
+- **Readiness.** *figure* is taught by lesson 93, *pick* by lesson 64, *take* by lesson 18, *down* by lesson 28, *move* by lesson 40 and *follow* by lesson 43. *out* and *up* are frame words admitted at lesson 1.
+- **Order of the units.** Lesson 94 takes PHaVE's *figure out* (21), *pick out* (125), *take down* (126), *move out* (131) and *follow up* (137). The ranks and the senses were read on 2026-12-24 in the list its authors publish, outside the repository. Passed over, with the reason:
+  - *get on* (127): *go on* and *move on* fit its frames, to continue with something.
+  - *hand over* (129): *give back*, *give up* and *put down* fit its frames.
+  - *come off* (132): *come out* fits its frames.
+  - *take in* (134): it shares its verb with *take down*.
+  - *set down* (135): *put down* fits its frames.
+  - *sort out* (136): *work out* fits its frames.
+  - *sum up* (130) and *pass on* (133) are not ready: no lesson teaches *sum* or *pass*.
+  - The verbs lessons 77 to 91 pass over stay out for the reasons given there.
+- **Senses.** Each unit is taught in its PHaVE sense of the highest share: *figure out*, come to understand (100 %); *pick out*, choose among several (71.5 %), not notice in a group (19 %); *take down*, remove what was put up (38.5 %), not destroy (27.5 %); *move out*, leave the home you live in for good (94.5 %); *follow up*, do something more about an earlier step (48.5 %), not look for more information (45.5 %).
+- **Two shipped cards changed with *figure out*.** It fits frames of *find out* (`word-128`) and *work out* (`word-302`), and neither cue ruled it out. *find out* is now *averiguar (preguntando)*, and its definition ends *by asking someone or by looking for it*. *work out* is now *elaborar (un plan o un trato; parecido a «figure out» y «put together»)*, and its definition ends *it can mean the same as figure out*. *figure out*'s definition names *work out* in turn. Their frames are unchanged.
+- **Pairs with earlier words and units.** *almost* against *already*, *probably* and *never*: only the gloss and the definition. *expect* against *want*, *need*, *hope* and *wait*: *hope* and *wait* do not go before *so many people to use*, and *want* and *need* are ruled out by the gloss and the definition. *add* against *include*, *write* and *put*: none goes before *another step to the process*. *instead* against *again*, *too* and *anyway*: only the gloss and the definition. *affect* against *change*, *help* and *cause*: a bug does not change a customer, and the gloss and the definition rule out the rest. *state* against *city*, *country* and *region*: the definition names a part of a country with its own government. *teacher* against *friend* and *manager*: only the gloss and the definition. *figure* against *number* and *estimate*: *number* is named in the gloss and in the definition. *wonder* against *know*, *ask* and *guess*: the question after it shuts *know* out. *usually* against *always*, *sometimes* and *probably*: *but today I'm driving*, and the definition says *most of the time*. *figure out* against *find out*, *work out* and *really understand*: the gloss and the definition name the thinking, the definition names *work out*, and *ever* takes the adverb's place. *pick out* against *pick up*, *take out* and *just buy*: *really* takes the adverb's place, and the definition says *choose*. *take down* against *put up*, *take out* and *take back*: the gloss is *descolgar*, and the definition names the wall. *move out* against *get out*, *go out*, *walk out* and *move away*: the *of* after it shuts *move away* out, and the gloss and the definition name the home. *follow up* against *sit down*, *talk again* and *check in*: none is said *on that email*.
+- **Later frames.** Each of the 15 entries of lessons 89 to 91 gains one later frame, written for lesson 92.
+- **Glosses.** *expect* is glossed *esperar (creer que algo pasará)*, since *wait* has *esperar* and *hope* *esperar (desear)*. *instead* is glossed *en vez de eso*. *state* is glossed *estado (parte de un país)*, and *figure* *cifra (menos común que «number»)*. *figure out* is glossed *llegar a entender (después de pensarlo)*, since *understand* has *entender*. *pick out* is glossed *escoger (entre varios)*, since *pick* has *elegir*. *take down* is glossed *descolgar*, as *put up* has *colgar*. *move out* is glossed *irse de la casa (para vivir en otra)*, since *leave* has *irse (de un lugar)*, and *follow up* *dar seguimiento (a algo)*.
+
+### Lesson 92
+
+**Theme:** *Explaining a change*, es *Explicar un cambio*. A work lesson.
+
+| Lemma | Part of speech | Source | NGSL 1.2 rank | Frame | Gapped form | es gloss | Definition |
+|---|---|---|---|---|---|---|---|
+| almost | adverb | work | 307 | I'm almost done with the report. Can you give me another hour? | I'm ____ done with the report. Can you give me another hour? | casi | not completely, but very close to it |
+| expect | verb | work | 314 | We didn't expect so many people to use the site on the first day. | We didn't ____ so many people to use the site on the first day. | esperar (creer que algo pasará) | to believe that something is going to happen, before it does |
+| add | verb | work | 414 | Why did you add another step to the process? | Why did you ____ another step to the process? | agregar | to put something new together with what is already there |
+| instead | adverb | work | 553 | The old system was hard to fix, so we built a new one instead. | The old system was hard to fix, so we built a new one ____. | en vez de eso | in the place of another thing, or in place of doing something else |
+| affect | verb | work | 639 | How many customers does this bug affect? | How many customers does this bug ____? | afectar | to cause a change in someone or something, often a bad one |
+
+### Lesson 93
+
+**Theme:** *Everyday questions*, es *Preguntas de todos los días*.
+
+| Lemma | Part of speech | NGSL 1.2 rank | NGSL-Spoken 1.2 rank | Frame | Gapped form | es gloss | Definition |
+|---|---|---|---|---|---|---|---|
+| state | noun | 199 | 331 | What state are you from? | What ____ are you from? | estado (parte de un país) | one of the parts that some countries are made of, each with its own government |
+| teacher | noun | 496 | 368 | Who's your kid's teacher this year? | Who's your kid's ____ this year? | maestro o maestra | someone who helps students learn, as a job |
+| figure | noun | 357 | 400 | Are you sure about this figure? The report says something different. | Are you sure about this ____? The report says something different. | cifra (menos común que «number») | a number that shows an amount, such as a cost in a report; less common than number when people talk |
+| wonder | verb | 665 | 402 | I wonder why she left so early. Did something happen? | I ____ why she left so early. Did something happen? | preguntarse | to think about something that you do not know and would like to know |
+| usually | adverb | 555 | 404 | I usually take the train, but today I'm driving. | I ____ take the train, but today I'm driving. | normalmente | most of the time, but not every time |
+
+### Lesson 94
+
+**Theme:** *What comes next*, es *Lo que sigue*. A unit lesson.
+
+| Unit | Source | Part of speech | Frame | Gapped form | es gloss | Definition |
+|---|---|---|---|---|---|---|
+| figure out | phave | verb | Did you ever figure out what was causing the bug? | Did you ever ____ ____ what was causing the bug? | llegar a entender (después de pensarlo) | to come to understand something, or why it happens, after you think hard about it; more common than work out |
+| pick out | phave | verb | Did your kid really pick out this book? It's great! | Did your kid really ____ ____ this book? It's great! | escoger (entre varios) | to choose one thing after you look at several of them |
+| take down | phave | verb | Did somebody already take down the map by the door? | Did somebody already ____ ____ the map by the door? | descolgar | to move something from the wall or the high place where it was put, so that it is not there any more |
+| move out | phave | verb | When did you move out of your old house? | When did you ____ ____ of your old house? | irse de la casa (para vivir en otra) | to leave the home you live in, with all your things, and go to live in another one |
+| follow up | phave | verb | Did you ever follow up on that email from the customer? | Did you ever ____ ____ on that email from the customer? | dar seguimiento (a algo) | to do the next thing that is needed after something, such as a call or a meeting |
 
 ## Frames replaced on 2026-12-24
 
