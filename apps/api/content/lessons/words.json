@@ -3260,9 +3260,8 @@
         "gappedFrame": "The power is ____ at the factory."
       },
       {
-        "frame": "The station is off, so we have no power.",
-        "gappedFrame": "The station is ____, so we have no power.",
-        "noCardSense": ["station"],
+        "frame": "Is the truck off? You can't clean it when it's on.",
+        "gappedFrame": "Is the truck ____? You can't clean it when it's on.",
         "fromLessonId": "lesson-29"
       },
       {

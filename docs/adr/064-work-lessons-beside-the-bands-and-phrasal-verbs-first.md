@@ -486,10 +486,10 @@ they differ, this amendment wins.
 - **A row the owner signed needs the owner's signature again** when its
   gloss, its definition or its anchor changes (section 5).
 
-The first eleven frames replaced belong to words of lessons 3 to 76:
-*full*, *station* (three), *try*, *well*, *down*, *something*, *turn
-out* (two) and *go in*, whose new anchor the owner signed on
-2026-12-24.
+The first twelve frames replaced belong to nine words of lessons 3 to
+76: *full*, *station* (three), *try*, *well*, *down*, *off*,
+*something*, *turn out* (two) and *go in*, whose new anchor the owner
+signed on 2026-12-24.
 
 ## References
 

@@ -1389,7 +1389,7 @@ Round 8 of ADR 064 (#3311), drafted by Claude Opus 5.6: a work lesson, a band le
 
 ## Frames replaced on 2026-12-24
 
-Eleven shipped frames of eight entries taught a false sense or failed a right answer, so each was replaced in its place (#3301; ADR 064, amendment of 2026-12-24). *station* changed its sense with them, from a place that makes power to a place for trains and buses.
+Twelve shipped frames of nine entries taught a false sense or failed a right answer, so each was replaced in its place (#3301; ADR 064, amendment of 2026-12-24). *station* changed its sense with them, from a place that makes power to a place for trains and buses.
 
 | Lemma | From | New frame |
 |---|---|---|
@@ -1400,6 +1400,7 @@ Eleven shipped frames of eight entries taught a false sense or failed a right an
 | try | lesson-25 | Can you try to find my report? |
 | well | lesson-44 | The lesson went very well today. |
 | down | lesson-29 | Can you take this down to the truck? |
+| off | lesson-29 | Is the truck off? You can't clean it when it's on. |
 | something | lesson-35 | I have something for you. |
 | turn out | lesson-51 | Did the new house turn out to be too small? |
 | turn out | lesson-53 | The course didn't turn out to be very good. |
