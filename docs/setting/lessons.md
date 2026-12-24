@@ -1327,6 +1327,66 @@ Round 7 of ADR 064 (#3305), drafted by Claude Opus 5.6: a work lesson, a band le
 | turn down | phave | verb | Why did you turn down the offer? It's a great company. | Why did you ____ ____ the offer? It's a great company. | rechazar | to say no to something that someone wants to give you, such as a job |
 | run out | phave | verb | Did we run out of paper again? | Did we ____ ____ of paper again? | quedarse sin (con «of») | (followed by of) to use all of something, so that you have no more of it |
 
+## Lessons 89 to 91
+
+Round 8 of ADR 064 (#3311), drafted by Claude Opus 5.6: a work lesson, a band lesson and a unit lesson, appended at positions 89 to 91, around telling what you did, in an interview, about a bug or in a daily, with `text-12`, the fourth text of the rounds, written for lesson 90. The owner signs the work words and the units by merging the pull request (ADR 064, section 5).
+
+- **Work words.** Lesson 89 teaches five words for telling what you did, each with `source: work`: the learner's work names them, and the owner's signature is their evidence. All five are headwords of band 1, so none is off-list: *result* (NGSL 233), *step* (477), *customer* (487), *improve* (508) and *yesterday* (703). Each still counts in its band. *step* and *result* are taught as nouns, *yesterday* as an adverb. *user* stays out, since *customer* says it, and so do *solve*, which *fix* says, and *background*, which *experience* says. *detail* (472) waits: *in more detail* is its natural frame, and nothing tells it from *information* elsewhere.
+- **Band lesson.** Lesson 90 holds *someone*, the head of band 1's window in NGSL-Spoken 1.2 order (spoken 328), and four more of its 30: *sell* (285), *story* (286), *past* (354) and *view* (373). *someone* was passed over from round 4 on because *somebody* fits its every frame; as head the order now requires it, so its gloss and its definition name *somebody*, as *sort*'s name *kind*. *past* is taught as the noun of *in the past*, and *view* as what you see from a place. Passed over, since a taught word says the same: *certain*, which *sure* says, and those *Lessons 86 to 88* lists. *lose* and *cut* wait for the reasons rounds 4 and 6 give. *along* would make *come along* (112) ready, but *come up* fits its frames.
+- **Readiness.** *make* is taught by lesson 20, *stand* and *hold* by lesson 75, *walk* by lesson 59, *move* by lesson 40 and *back* by lesson 11. *out* and *up* are frame words admitted at lesson 1.
+- **Order of the units.** Lesson 91 takes PHaVE's *make out* (104), *stand out* (111), *walk out* (116), *hold back* (118) and *move up* (124), the five most frequent ready verbs left that share no verb. The ranks and the senses were read on 2026-12-24 in the list its authors publish, outside the repository. Passed over, with the reason:
+  - *turn off* (106), *write down* (119) and *give back* (128): each already taught by a shipped frame.
+  - *bring down* (110): *take down* and *get down* fit its frames.
+  - *play out* (113): *turn out* and *work out* fit its frames.
+  - *go around* (115): *get around* fits its frames.
+  - *get through* (117): *go through* fits its frames.
+  - *move back* (120): *go back* fits its frames.
+  - *sit back* (122): *sit down* fits its frames.
+  - *bring about* (107): it is written more than said.
+  - *break out* (114): its sense needs a word such as *fire*, which no lesson teaches.
+  - *shut up* (105), *step back* (108), *lay down* (109), *come along* (112), *fill out* (121) and *rule out* (123) are not ready: no earlier lesson teaches *shut*, *lay*, *along*, *fill* or *rule*, and *step* only comes with lesson 89. Once it is taught, *move back* fits the frames of *step back*. Nor are the verbs lessons 77 to 88 list as not ready.
+  - The verbs lessons 77 to 88 pass over stay out for the reasons given there.
+- **Senses.** Each unit is taught in its PHaVE sense of the highest share: *make out*, see or hear with difficulty (60.5 %); *stand out*, be better than others (60.5 %), not be easy to see (38 %); *walk out*, leave suddenly or angrily (81.5 %); *hold back*, decide not to do or say something (23.5 %), not keep somebody from their full potential (21 %); *move up*, get a better position (47 %), not go to a higher place (22.5 %).
+- **Pairs with earlier words and units.** *yesterday* against *today* and *before*: *today* is in the frame, and the definition names the day before it. *step* against *task*, *round* and *part*: *task* is not said *after this interview*, and the definition names a part of a process. *result* against *problem* and *answer*: both fit, and the definition says what happens in the end. *customer* against *friend*, *manager* and *student*: only the gloss and the definition, a person who buys, tell them apart. *improve* against *fix*, *change* and *update*: the definition says *better, even when nothing is wrong with it*. *someone* against *somebody*: each says the same, so the gloss and the definition of *someone* name *somebody*; the entry of *somebody* is unchanged. *story* against *book*, *idea* and *news*: none is told again. *past* against *morning* and *summer*: only the gloss and the definition. *sell* against *use*, *keep* and *give*: the definition says *if they pay you*. *view* against *map* and *side*: neither goes before *of the river from our office*. *make out* against *find out*, *work out*, *read out* and an adverb with *see* or *hear*: *really* takes the adverb's place before the gap, and the gloss and the definition name the difficulty. *stand out* against *do well*, *show up* and *come out*: *They all did well* shuts *do well* out, and the definition says *better than the others*. *walk out* against *get out*, *go out* and *run out*: *just* takes the adverb's place, and the gloss and the definition give the reason for leaving. *hold back* against *hold on*, *go back* and *give up*: the gloss and the definition name what is not said or done. *move up* against *go up*, *move on* and *move in*: *go up* has *aumentar*, and *to manager* and the definition name the job.
+- **Later frames.** Each of the 15 entries of lessons 86 to 88 gains one later frame, written for lesson 89.
+- **Glosses.** *someone* is glossed *alguien (otra forma de decir «somebody»)*, since *somebody* has *alguien*. *make out* is glossed *distinguir (ver u oír con dificultad)*, since *see* has *ver* and *hear* has *oír*. *stand out* is glossed *destacarse*. *walk out* is glossed *salirse (por enojo)*, since *leave* has *irse (de un lugar)*. *hold back* is glossed *contenerse (de decir o hacer algo)*, and *move up* *ascender (en el trabajo)*, since *go up* has *aumentar*.
+
+### Lesson 89
+
+**Theme:** *Telling what you did*, es *Contar lo que hiciste*. A work lesson.
+
+| Lemma | Part of speech | Source | NGSL 1.2 rank | Frame | Gapped form | es gloss | Definition |
+|---|---|---|---|---|---|---|---|
+| yesterday | adverb | work | 703 | Yesterday I fixed the bug, and today I'm working on the report. | ____ I fixed the bug, and today I'm working on the report. | ayer | the day before today |
+| step | noun | work | 477 | What's the next step after this interview? | What's the next ____ after this interview? | paso | one part of a process, or one thing that you do to get to a goal |
+| result | noun | work | 233 | We tried a different solution, but the result was the same. | We tried a different solution, but the ____ was the same. | resultado | what happens in the end because of something that was done |
+| customer | noun | work | 487 | We got another email from a customer about the same bug. | We got another email from a ____ about the same bug. | cliente | a person who buys something from a company |
+| improve | verb | work | 508 | How did you improve the process at your last company? | How did you ____ the process at your last company? | mejorar | to make something better, even when nothing is wrong with it |
+
+### Lesson 90
+
+**Theme:** *People and stories*, es *Gente e historias*.
+
+| Lemma | Part of speech | NGSL 1.2 rank | NGSL-Spoken 1.2 rank | Frame | Gapped form | es gloss | Definition |
+|---|---|---|---|---|---|---|---|
+| someone | noun | 439 | 328 | I know someone who works at that company. | I know ____ who works at that company. | alguien (otra forma de decir «somebody») | a person, when you do not know or say who; it means the same as somebody |
+| story | noun | 306 | 396 | I love that story. Can you tell it again? | I love that ____. Can you tell it again? | historia | what you tell people about things that happened, which may be true or not |
+| past | noun | 330 | 363 | Have you done this kind of work in the past? | Have you done this kind of work in the ____? | pasado | the time before now |
+| sell | verb | 418 | 395 | Are you going to sell your old phone, or can I have it? | Are you going to ____ your old phone, or can I have it? | vender | to let someone have something that is yours if they pay you for it |
+| view | noun | 293 | 382 | There's a great view of the river from our office. | There's a great ____ of the river from our office. | vista | all that you can see when you look out from a place |
+
+### Lesson 91
+
+**Theme:** *A better job*, es *Un trabajo mejor*. A unit lesson.
+
+| Unit | Source | Part of speech | Frame | Gapped form | es gloss | Definition |
+|---|---|---|---|---|---|---|
+| make out | phave | verb | I can't really make out the words on the screen from here. | I can't really ____ ____ the words on the screen from here. | distinguir (ver u oír con dificultad) | to see or hear something that is hard to see or hear, such as words that are too small or too far away |
+| stand out | phave | verb | They all did well in the interview, but did any of them stand out? | They all did well in the interview, but did any of them ____ ____? | destacarse | to be better than the others in a group, in a way that people can see |
+| walk out | phave | verb | You can't just walk out of a meeting every time somebody doesn't agree with you. | You can't just ____ ____ of a meeting every time somebody doesn't agree with you. | salirse (por enojo) | to leave a place or a meeting suddenly, before it ends, because of something you do not like |
+| hold back | phave | verb | Tell me what you really think of my idea. Don't hold back. | Tell me what you really think of my idea. Don't ____ ____. | contenerse (de decir o hacer algo) | to decide not to say or do something that you want to say or do |
+| move up | phave | verb | How long did it take you to move up to manager? | How long did it take you to ____ ____ to manager? | ascender (en el trabajo) | to get a better or more important job in the same company |
+
 ## Texts
 
 One text closes each run of four band lessons from lesson 31 through lesson 66 (ADR 049, #1273, #1276), and from lesson 68 one closes every second round, written for its band lesson (ADR 064). It holds every card word of the last four lessons that are no unit lesson, up to and including its `fromLessonId`: four band lessons through lesson 66, two work lessons and two band lessons from lesson 68, in any form the grammar admits, and no token unknown at its lesson. The gate checks both. Its length, 80 to 150 tokens in band 1 as `tokensOf` counts the title and the sentences, is checked by the review of check 7. Each text is told in the first person and names no one: through `text-8` by someone who lives in the town, and from `text-9` by someone at the workplace of `workplace.md`.
@@ -1396,3 +1456,9 @@ One text closes each run of four band lessons from lesson 31 through lesson 66 (
 **Title:** *A Late Start*. **Lessons:** 80, 81, 83 and 84, two work lessons and two band lessons. **Tokens:** 148. **In no card sense:** *there*, *late*, *pick*, *opened*, *got*, *take*, *meeting*, *work*.
 
 > Today we had to discuss a request from another company. It's our top priority, so I wanted to be at the office early. But there was a delay at the station, and my train was an hour late. A woman on my team had to drive over and pick me up. When I opened the office door, everybody was already talking. I got some water and said I was sorry. My manager said it didn't matter. She wanted my opinion. I had to explain each task in the plan and give the team an estimate. The work would certainly take more than a month, and that was too long. Then somebody suggested a solution. Perhaps we could build a small part first and show it to the company next week. That sounded good, but we didn't decide today. After the meeting, we ordered some food.
+
+### text-12, lesson 90
+
+**Title:** *A Good Story*. **Lessons:** 86, 87, 89 and 90, two work lessons and two band lessons. **Tokens:** 150. **In no card sense:** *site*, *anything*, *called*, *asked*, *working*, *like*, *took*, *time*, *going*, *first*.
+
+> Yesterday was hard, but it's a good story now. We sell books on our site, and people love our service. In the morning, someone wrote to us. She was a young customer, and she couldn't buy anything. I called her and asked her to share her screen. When she started to type her name, the site stopped working. I didn't have access to that system, so I had to check with my manager. Then I got a link from my manager, and I was in. I wrote each step on paper. In the past, a bug like that took days. This time, the result was better: we fixed it in an hour. My phone was under all that paper, with a new email: the customer said thank you. Today we're going to improve the process. But first, I want to look at the view from our office.
