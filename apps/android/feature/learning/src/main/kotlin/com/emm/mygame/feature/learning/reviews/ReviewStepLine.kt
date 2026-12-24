@@ -21,6 +21,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import com.emm.mygame.core.designsystem.art.MyGameIcon
 import com.emm.mygame.core.designsystem.art.MyGameIcons
 import com.emm.mygame.core.designsystem.control.MyGameErrorBanner
@@ -35,6 +36,7 @@ import com.emm.mygame.core.designsystem.theme.MyGameTypography
 import com.emm.mygame.core.model.learning.ReviewRefusal
 import com.emm.mygame.core.ui.chromeResource
 import com.emm.mygame.core.ui.fixedCopyResource
+import com.emm.mygame.core.ui.glossText
 import com.emm.mygame.core.ui.rememberRevealOnce
 import com.emm.mygame.feature.learning.R
 
@@ -166,13 +168,17 @@ private fun WrongLine(card: ReviewUiState.ReviewCard, correct: String, modifier:
         VerdictLine(icon = MyGameIcons.cross, tag = WRONG_ICON, text = fixedCopyResource(wrongLineOf(card)))
         card.shownAnswer?.let { answer: String ->
             MyGameText(
-                text = fixedCopyResource(R.string.review_yours, "answer" to answer),
+                text = withAnswer(fixedCopyResource(R.string.review_yours, "answer" to answer), card.spoken(answer)),
                 style = MyGameTypography.body,
                 color = MyGameTheme.colors.ink,
             )
         }
         MyGameText(
-            text = withBoldForm(fixedCopyResource(R.string.review_correct_form, "answer" to correct), correct),
+            text = withAnswer(
+                line = fixedCopyResource(R.string.review_correct_form, "answer" to correct),
+                answer = card.spoken(correct),
+                weight = FontWeight.Bold,
+            ),
             style = MyGameTypography.body,
             color = MyGameTheme.colors.ink,
         )
@@ -196,11 +202,19 @@ internal fun withEnglishWords(label: String, words: List<String>): AnnotatedStri
     append(englishTextOf(words.joinToString(", ")))
 }
 
-private fun withBoldForm(line: String, form: String): AnnotatedString = buildAnnotatedString {
-    append(line)
-    val start: Int = line.lastIndexOf(form)
-    addStyle(SpanStyle(fontWeight = FontWeight.Bold), start, start + form.length)
+@Composable
+private fun ReviewUiState.ReviewCard.spoken(answer: String): AnnotatedString = when (this) {
+    is ReviewUiState.ReviewCard.Recognition -> glossText(answer)
+    is ReviewUiState.ReviewCard.Recall, is ReviewUiState.ReviewCard.Sentence -> AnnotatedString(answer)
 }
+
+private fun withAnswer(line: String, answer: AnnotatedString, weight: FontWeight? = null): AnnotatedString =
+    buildAnnotatedString {
+        val start: Int = line.lastIndexOf(answer.text)
+        append(line.substring(0, start))
+        withStyle(SpanStyle(fontWeight = weight)) { append(answer) }
+        append(line.substring(start + answer.length))
+    }
 
 private fun ReviewRefusal.asksForAReread(): Boolean = when (this) {
     ReviewRefusal.ReviewNotDue,

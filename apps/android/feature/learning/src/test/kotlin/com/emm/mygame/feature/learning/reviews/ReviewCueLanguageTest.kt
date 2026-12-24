@@ -100,6 +100,57 @@ class ReviewCueLanguageTest {
         assertEquals(glosses.map { emptyList<LocaleList>() }, glosses.map(::localesOf))
     }
 
+    @Test
+    fun `the line of a wrong choice carries the language of both glosses under none`() {
+        show(noScaffold, wrongChoiceOf(chosen = "coins and bills", correct = "the place where children learn"))
+
+        assertEquals(
+            listOf("coins and bills" to LocaleList("en"), "the place where children learn" to LocaleList("en")),
+            taggedIn("Your answer: coins and bills") + taggedIn("The right answer: the place where children learn"),
+        )
+    }
+
+    @Test
+    fun `the line of a wrong choice carries the language of both glosses under es`() {
+        show(spanishScaffold, wrongChoiceOf(chosen = "dinero", correct = "escuela"))
+
+        assertEquals(
+            listOf("dinero" to LocaleList("es"), "escuela" to LocaleList("es")),
+            taggedIn("Tu respuesta: dinero") + taggedIn("La correcta: escuela"),
+        )
+    }
+
+    @Test
+    fun `the line of a wrong choice carries no language while the scaffold is unknown`() {
+        show(language = null, wrongChoiceOf(chosen = "dinero", correct = "escuela"))
+
+        assertEquals(
+            emptyList<Pair<String, LocaleList>>(),
+            taggedIn("Tu respuesta: dinero") + taggedIn("La correcta: escuela"),
+        )
+    }
+
+    @Test
+    fun `the line of a wrong recall is not read as a gloss under es`() {
+        val recall: ReviewUiState.ReviewCard =
+            (reviewing(homeRecall).card as ReviewUiState.ReviewCard.Recall).copy(typed = "house")
+        val wrong = ReviewUiState.ReviewStep.Wrong(correct = "home")
+
+        show(spanishScaffold, reviewing(homeRecall).copy(card = recall, step = wrong))
+
+        val spanish: List<Pair<String, LocaleList>> =
+            (taggedIn("Tu respuesta: house") + taggedIn("La correcta: home"))
+                .filter { (_, locales: LocaleList) -> locales == LocaleList("es") }
+        assertEquals(emptyList<Pair<String, LocaleList>>(), spanish)
+    }
+
+    private fun wrongChoiceOf(chosen: String, correct: String): ReviewUiState.Reviewing {
+        val recognizing: ReviewUiState.Reviewing = reviewing(recognitionOf(listOf(chosen, correct)))
+        val answered: ReviewUiState.ReviewCard =
+            (recognizing.card as ReviewUiState.ReviewCard.Recognition).copy(chosen = ChoiceId(chosen), isShown = true)
+        return recognizing.copy(card = answered, step = ReviewUiState.ReviewStep.Wrong(correct = correct))
+    }
+
     private fun recognitionOf(glosses: List<String>): DueReview.Recognition = schoolRecognition.copy(
         choices = glosses.map { gloss: String -> ReviewChoice(id = ChoiceId(gloss), gloss = gloss) },
     )
@@ -120,11 +171,15 @@ class ReviewCueLanguageTest {
         }
     }
 
-    private fun localesOf(cue: String): List<LocaleList> {
-        val drawn: AnnotatedString = composeRule.onNode(hasText(cue), useUnmergedTree = true)
+    private fun localesOf(cue: String): List<LocaleList> = taggedIn(cue).map { (_, locales: LocaleList) -> locales }
+
+    private fun taggedIn(line: String): List<Pair<String, LocaleList>> {
+        val drawn: AnnotatedString = composeRule.onNode(hasText(line), useUnmergedTree = true)
             .fetchSemanticsNode()
             .config[SemanticsProperties.Text]
             .single()
-        return drawn.spanStyles.mapNotNull { span: AnnotatedString.Range<SpanStyle> -> span.item.localeList }
+        return drawn.spanStyles.mapNotNull { span: AnnotatedString.Range<SpanStyle> ->
+            span.item.localeList?.let { locales: LocaleList -> drawn.text.substring(span.start, span.end) to locales }
+        }
     }
 }

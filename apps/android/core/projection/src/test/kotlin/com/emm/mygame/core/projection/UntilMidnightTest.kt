@@ -25,4 +25,9 @@ class UntilMidnightTest {
     fun `waits an hour more on the day the clocks go back`() {
         assertEquals(25.hours, untilMidnight(Instant.parse("2026-10-24T22:00:00Z"), madrid))
     }
+
+    @Test
+    fun `waits an hour less on the day the clocks go forward`() {
+        assertEquals(23.hours, untilMidnight(Instant.parse("2026-03-28T23:00:00Z"), madrid))
+    }
 }

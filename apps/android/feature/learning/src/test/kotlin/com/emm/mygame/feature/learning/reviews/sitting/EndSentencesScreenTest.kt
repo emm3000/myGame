@@ -32,6 +32,7 @@ import com.emm.mygame.feature.learning.reviews.firstReadAt
 import com.emm.mygame.feature.learning.reviews.nowhere
 import com.emm.mygame.feature.learning.words.LearnedWord
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -68,6 +69,7 @@ class EndSentencesScreenTest {
         word: String? = "coffee",
         gloss: String = "café",
         language: CopyLanguage? = null,
+        rowCount: Int = 1,
     ): MutableState<ReviewUiState.NothingDue> {
         val coffee = ReviewUiState.MissedWord(
             id = coffeeRecall.wordId,
@@ -77,14 +79,16 @@ class EndSentencesScreenTest {
             remaining = 10.minutes,
             dueAt = firstReadAt + 10.minutes,
         )
-        return draw(endWithNoneMissed(wordCount = 1).copy(firstTryCount = 0, missed = listOf(coffee)), language)
+        val missed: List<ReviewUiState.MissedWord> = List(rowCount) { coffee }
+        return draw(endWithNoneMissed(wordCount = rowCount).copy(firstTryCount = 0, missed = missed), language)
     }
 
     private fun withholdCoffee(end: MutableState<ReviewUiState.NothingDue>) {
         composeRule.runOnIdle {
             val sitting: ReviewUiState.SittingEnd = checkNotNull(end.value.sitting)
-            val withheld: ReviewUiState.MissedWord = sitting.missed.single().copy(word = null, shown = null)
-            end.value = end.value.copy(sitting = sitting.copy(missed = listOf(withheld)))
+            val withheld: List<ReviewUiState.MissedWord> =
+                sitting.missed.map { missed -> missed.copy(word = null, shown = null) }
+            end.value = end.value.copy(sitting = sitting.copy(missed = withheld))
         }
         composeRule.onAllNodes(hasText("coffee", substring = true), useUnmergedTree = true).assertCountEquals(0)
     }
@@ -239,6 +243,21 @@ class EndSentencesScreenTest {
 
         composeRule.onAllNodes(hasText("mañana", substring = true), useUnmergedTree = true).assertCountEquals(0)
         assertEquals(beforeMidnight, missedRowSize() to goHomePosition())
+    }
+
+    @Test
+    @Config(qualifiers = "+w360dp-h640dp", fontScale = 1.0f)
+    fun `nothing moves at the foot of the end when its missed words come due`() {
+        val both = CopyLanguage(ScaffoldLanguage.Spanish, ChromePhase.Both)
+        val end: MutableState<ReviewUiState.NothingDue> = drawMissedCoffee(shownCoffee, language = both, rowCount = 6)
+        val unscrolled: Offset = goHomePosition()
+        composeRule.onNode(hasText("Ir a Inicio", substring = true)).performScrollTo()
+        val atTheFoot: Offset = goHomePosition()
+        assertNotEquals(unscrolled, atTheFoot)
+
+        withholdCoffee(end)
+
+        assertEquals(atTheFoot, goHomePosition())
     }
 
     @Test
