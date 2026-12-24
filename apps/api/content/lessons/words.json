@@ -9379,9 +9379,8 @@
       },
       {
         "fromLessonId": "lesson-83",
-        "frame": "Let's go over to the market in my car. I don't want to walk.",
-        "gappedFrame": "Let's ____ ____ to the market in my car. I don't want to walk.",
-        "noCardSense": ["let"]
+        "frame": "When you go over to the other side of the river, do you walk or drive?",
+        "gappedFrame": "When you ____ ____ to the other side of the river, do you walk or drive?"
       }
     ],
     "gloss": {
@@ -9577,15 +9576,15 @@
     "source": "phave",
     "frames": [
       {
-        "frame": "We all go through hard times. It's okay to ask for help.",
-        "gappedFrame": "We all ____ ____ hard times. It's okay to ask for help.",
-        "noCardSense": ["times"]
+        "frame": "Did you go through a hard time when you moved here?",
+        "gappedFrame": "Did you ____ ____ a hard time when you moved here?",
+        "noCardSense": ["time"]
       }
     ],
     "gloss": {
       "es": "pasar por (algo difícil)"
     },
-    "definition": "to have something hard or bad happen in your life for some time"
+    "definition": "to have something hard or bad happen to you for some time"
   },
   {
     "id": "word-417",
@@ -9594,14 +9593,15 @@
     "source": "phave",
     "frames": [
       {
-        "frame": "Do you think people can break up and still be friends?",
-        "gappedFrame": "Do you think people can ____ ____ and still be friends?"
+        "frame": "People break up all the time. It's hard, but you'll be okay.",
+        "gappedFrame": "People ____ ____ all the time. It's hard, but you'll be okay.",
+        "noCardSense": ["time"]
       }
     ],
     "gloss": {
       "es": "separarse (una pareja)"
     },
-    "definition": "to end a love relationship and stop being together"
+    "definition": "to stop being together, said of people who were in love"
   },
   {
     "id": "word-418",
