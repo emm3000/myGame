@@ -618,7 +618,7 @@ A later frame puts its word in new company: no two frames of one entry share the
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
-| seem | verb | 173 | It doesn't seem right. | It doesn't ____ right. | parecer (dar la impresión) | to give you the idea that something is true, not only from how it looks |
+| seem | verb | 173 | It doesn't seem right. | It doesn't ____ right. | parecer (no solo por cómo se ve) | to give you the idea that something is true, not only from how it looks |
 | fact | noun | 202 | The fact is, we need more workers. | The ____ is, we need more workers. | hecho | something that is true |
 | information | noun | 213 | We need more information about the job. | We need more ____ about the job. | información | facts about something |
 | happen | verb | 236 | What will happen to the farm? | What will ____ to the farm? | ocurrir | to take place |
@@ -935,7 +935,7 @@ Part 4 of the second content batch (ADR 049, its amendment of 2026-11-25, #2043)
 | pick up | phave | verb | Can you pick up the kids from school? | Can you ____ ____ the kids from school? | pasar a recoger | to stop at a place and take someone or something with you |
 | come down | phave | verb | Come down here and help me. | ____ ____ here and help me. | bajar (aquí) | to move from a higher place to a lower one, said by someone who is at the lower one |
 | look back | phave | verb | When I look back, I think we had a good life here. | When I ____ ____, I think we had a good life here. | mirar atrás | to remember a time in the past and what it was like |
-| that sort of thing | phrase | phrase | We talked about money, school, that sort of thing. | We talked about money, school, ____ ____ ____ ____. | ese tipo de cosas (con «sort») | used at the end of a list, to say there are more like these; kind can take the place of one of the words |
+| that sort of thing | phrase | phrase | We talked about money, school, that sort of thing. | We talked about money, school, ____ ____ ____ ____. | ese tipo de cosas (con «sort») | used at the end of a list, to say there are more like these; less common than the same words with kind |
 | go for | phrase | phrase | A day at the river? Yeah, I could go for that. | A day at the river? Yeah, I could ____ ____ that. | tener ganas de | to want something, such as food or a thing to do |
 
 ## Lessons 68 to 70
