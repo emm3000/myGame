@@ -6734,8 +6734,8 @@
       },
       {
         "fromLessonId": "lesson-59",
-        "frame": "Who do we play in the first round? Is it a good team?",
-        "gappedFrame": "Who do we play in the first ____? Is it a good team?"
+        "frame": "Who do we play in the first round? Are they good?",
+        "gappedFrame": "Who do we play in the first ____? Are they good?"
       }
     ],
     "gloss": {
@@ -6983,7 +6983,8 @@
       {
         "fromLessonId": "lesson-61",
         "frame": "Do you have to leave tomorrow? You can stay a few more days.",
-        "gappedFrame": "Do you have to leave tomorrow? You can ____ a few more days."
+        "gappedFrame": "Do you have to leave tomorrow? You can ____ a few more days.",
+        "noCardSense": ["few"]
       }
     ],
     "gloss": {
@@ -7146,8 +7147,8 @@
       },
       {
         "fromLessonId": "lesson-63",
-        "frame": "Please don't get up. I can sit over here.",
-        "gappedFrame": "Please don't ____ ____. I can sit over here."
+        "frame": "I'm not working tomorrow, so I don't have to get up early.",
+        "gappedFrame": "I'm not working tomorrow, so I don't have to ____ ____ early."
       }
     ],
     "gloss": {
@@ -7189,9 +7190,9 @@
       },
       {
         "fromLessonId": "lesson-63",
-        "frame": "You can't just show up at his office. You have to call first.",
-        "gappedFrame": "You can't just ____ ____ at his office. You have to call first.",
-        "noCardSense": ["just", "call"]
+        "frame": "You can't just show up at her house and ask for money.",
+        "gappedFrame": "You can't just ____ ____ at her house and ask for money.",
+        "noCardSense": ["just", "ask"]
       }
     ],
     "gloss": {
@@ -7211,8 +7212,8 @@
       },
       {
         "fromLessonId": "lesson-63",
-        "frame": "We can go out or stay home or whatever. I don't mind.",
-        "gappedFrame": "We can go out or stay home ____ ____. I don't mind.",
+        "frame": "We can go out or stay home or whatever. It's up to you.",
+        "gappedFrame": "We can go out or stay home ____ ____. It's up to you.",
         "noCardSense": ["go"]
       }
     ],
