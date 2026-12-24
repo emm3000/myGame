@@ -19,6 +19,7 @@ import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.Dependency;
 import com.tngtech.archunit.core.domain.JavaCall;
 import com.tngtech.archunit.core.domain.JavaClass;
+import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.domain.JavaMethod;
 import com.tngtech.archunit.core.domain.JavaModifier;
 import com.tngtech.archunit.core.domain.PackageMatcher;
@@ -36,6 +37,7 @@ import java.time.OffsetDateTime;
 import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -57,7 +59,9 @@ final class ArchitectureRules {
       describe("belong to a feature", type -> featureOf(type).isPresent());
 
   private static final DescribedPredicate<JavaClass> USE_CASES =
-      resideInAPackage("..application..").and(annotatedWith(Service.class)).as("are use cases");
+      resideInAPackage(BackendPackage.APPLICATION.pattern())
+          .and(annotatedWith(Service.class))
+          .as("are use cases");
 
   private static final DescribedPredicate<JavaClass> SPRING_TYPES_BUT_SERVICE_AND_TRANSACTIONAL =
       resideInAPackage("org.springframework..")
@@ -127,7 +131,8 @@ final class ArchitectureRules {
           for (Dependency dependency : origin.getDirectDependenciesFromSelf()) {
             JavaClass read = dependency.getTargetClass();
             boolean readsToItsRight =
-                resideInAPackage("..application..").test(read) && positionOf(read) > ownPosition;
+                resideInAPackage(BackendPackage.APPLICATION.pattern()).test(read)
+                    && positionOf(read) > ownPosition;
             events.add(
                 new SimpleConditionEvent(origin, !readsToItsRight, dependency.getDescription()));
           }
@@ -137,16 +142,16 @@ final class ArchitectureRules {
   static final ArchRule DOMAIN_IS_PLAIN_JAVA =
       classes()
           .that()
-          .resideInAPackage("..domain..")
+          .resideInAPackage(BackendPackage.DOMAIN.pattern())
           .should()
           .onlyDependOnClassesThat()
-          .resideInAnyPackage("java..", "..domain..")
+          .resideInAnyPackage("java..", BackendPackage.DOMAIN.pattern())
           .allowEmptyShould(true);
 
   static final ArchRule APPLICATION_TAKES_ONLY_SERVICE_AND_TRANSACTIONAL_FROM_SPRING =
       noClasses()
           .that()
-          .resideInAPackage("..application..")
+          .resideInAPackage(BackendPackage.APPLICATION.pattern())
           .should()
           .dependOnClassesThat(SPRING_TYPES_BUT_SERVICE_AND_TRANSACTIONAL)
           .allowEmptyShould(true);
@@ -168,7 +173,7 @@ final class ArchitectureRules {
   static final ArchRule A_USE_CASE_CALLS_NO_OTHER_USE_CASE =
       noClasses()
           .that()
-          .resideInAPackage("..application..")
+          .resideInAPackage(BackendPackage.APPLICATION.pattern())
           .should(REACH_ANOTHER_USE_CASE)
           .allowEmptyShould(true);
 
@@ -178,7 +183,7 @@ final class ArchitectureRules {
   static final ArchRule CORE_NEVER_READS_THE_SYSTEM_CLOCK =
       noClasses()
           .that()
-          .resideInAnyPackage("..domain..", "..application..")
+          .resideInAnyPackage(BackendPackage.DOMAIN.pattern(), BackendPackage.APPLICATION.pattern())
           .should()
           .callMethodWhere(SYSTEM_CLOCK_READS)
           .allowEmptyShould(true);
@@ -194,10 +199,10 @@ final class ArchitectureRules {
   static final ArchRule THE_OVERVIEW_DOMAIN_NEVER_DEPENDS_ON_FRAMES =
       noClasses()
           .that()
-          .resideInAPackage("..learning.overview.domain..")
+          .resideInAPackage(BackendPackage.OVERVIEW_DOMAIN.pattern())
           .should()
           .dependOnClassesThat()
-          .resideInAPackage("..learning.frames..")
+          .resideInAPackage(BackendPackage.FRAMES.pattern())
           .allowEmptyShould(true);
 
   static final ArchRule EVERY_RULE =
@@ -215,6 +220,21 @@ final class ArchitectureRules {
 
   private ArchitectureRules() {}
 
+  static List<String> findPackagesWithoutClasses(JavaClasses backend) {
+    return Stream.of(BackendPackage.values())
+        .map(BackendPackage::pattern)
+        .filter(pattern -> backend.stream().noneMatch(resideInAPackage(pattern)))
+        .toList();
+  }
+
+  static List<String> findFeaturesWithoutClasses(JavaClasses backend) {
+    List<String> featuresWithClasses =
+        backend.stream().map(ArchitectureRules::featureOf).flatMap(Optional::stream).toList();
+    return FEATURE_ORDER.stream()
+        .filter(feature -> !featuresWithClasses.contains(feature))
+        .toList();
+  }
+
   private static int positionOf(JavaClass type) {
     return featureOf(type).map(FEATURE_ORDER::indexOf).orElse(-1);
   }
@@ -230,5 +250,22 @@ final class ArchitectureRules {
     return USE_CASES.test(type)
         ? Optional.of(type)
         : type.getEnclosingClass().flatMap(ArchitectureRules::useCaseAround);
+  }
+
+  private enum BackendPackage {
+    DOMAIN("..domain.."),
+    APPLICATION("..application.."),
+    OVERVIEW_DOMAIN("..learning.overview.domain.."),
+    FRAMES("..learning.frames..");
+
+    private final String pattern;
+
+    BackendPackage(String pattern) {
+      this.pattern = pattern;
+    }
+
+    private String pattern() {
+      return pattern;
+    }
   }
 }
