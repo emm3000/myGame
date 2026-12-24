@@ -8305,8 +8305,8 @@
         "gappedFrame": "You can't ____ ____ yet. They're doing an interview in there."
       },
       {
-        "frame": "I'm already at your house. Should I go in, or wait for you here?",
-        "gappedFrame": "I'm already at your house. Should I ____ ____, or wait for you here?",
+        "frame": "I'm already at your house. Can I go in and wait for you?",
+        "gappedFrame": "I'm already at your house. Can I ____ ____ and wait for you?",
         "fromLessonId": "lesson-77"
       }
     ],
