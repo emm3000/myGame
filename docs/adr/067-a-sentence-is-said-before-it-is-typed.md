@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: accepted, option G and *an answer to a question, said as practice* of its *Not decided* taken by ADR 071, on Android, with no judge
 date: 2026-12-16
 ---
 # A sentence is said before it is typed
