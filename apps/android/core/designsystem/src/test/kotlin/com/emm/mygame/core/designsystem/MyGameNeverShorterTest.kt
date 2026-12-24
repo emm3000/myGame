@@ -56,6 +56,17 @@ class MyGameNeverShorterTest {
     }
 
     @Test
+    fun `a height reached by growing is kept once the block gets shorter again`() {
+        drawBlockOf(short)
+        blockHeight = tall
+        composeRule.waitForIdle()
+
+        blockHeight = short
+
+        composeRule.onNodeWithTag(HOLDER).assertHeightIsEqualTo(tall)
+    }
+
+    @Test
     fun `the shorter block is drawn at its own height inside the held one`() {
         drawBlockOf(tall)
 
