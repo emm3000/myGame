@@ -15,8 +15,13 @@ class ServletErrorController implements ErrorController {
   @RequestMapping("/error")
   ResponseEntity<String> error(HttpServletRequest request, HttpServletResponse response) {
     response.setHeader(HttpHeaders.ALLOW, null);
-    Object status = request.getAttribute(RequestDispatcher.ERROR_STATUS_CODE);
-    return status instanceof Integer code && code >= 500
+    if (!(request.getAttribute(RequestDispatcher.ERROR_STATUS_CODE) instanceof Integer status)) {
+      return HonoAnswers.notFound();
+    }
+    if (status == HttpServletResponse.SC_BAD_REQUEST) {
+      return HonoAnswers.malformedRequest();
+    }
+    return status >= HttpServletResponse.SC_INTERNAL_SERVER_ERROR
         ? HonoAnswers.serverFailure()
         : HonoAnswers.notFound();
   }

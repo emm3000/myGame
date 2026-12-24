@@ -123,6 +123,8 @@ A path refused before Spring MVC's routes is answered with no knowledge of the r
 
 Production's entry, `apps/api/src/index.ts`, differs for two characters: it reads `%5C` as `/`, so `/auth%5Csession` answers as `/auth/session`, and a route's variable does not take `%0A`, so that path gets the 404 text. `//` is refused by the firewall too, and answers as Hono does. `SecurityConfigurationTest` holds paths of both layers on a real port.
 
+A body whose chunked framing is broken gets Hono's empty 400 from every route that reads it; `ServletErrorControllerTest` holds it for `POST /auth/verify-email` on a real port. A body the client cuts short, chunked or with a `Content-Length`, gets the same empty 400. Java notices the framing only when a route reads the body, so a request answered without reading it keeps that answer: the 401 with no session, the 404 text of an unknown path, or the answer of a route that takes no body. Hono's Node parser reads every body, so it answers most of those with the empty 400 too. No client sends such a body.
+
 ## The tests
 
 | Where | What it holds |
