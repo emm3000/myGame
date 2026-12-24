@@ -241,7 +241,7 @@ class WordListScreenTest {
             "3 palabras de aquí están cerca de su repaso. Las verás después del repaso."
         const val ONE_KEPT_IN_SPANISH: String =
             "1 palabra de aquí está cerca de su repaso. La verás después del repaso."
-        const val ONE_KEPT_IN_ENGLISH: String = "1 word here is close to its review. You see it after the review."
+        const val ONE_KEPT_IN_ENGLISH: String = "1 word here is close to its review. You'll see it after the review."
         const val NO_VOICE: String = "no puede usar una voz de inglés"
     }
 }

@@ -5,7 +5,7 @@ import { placeShapesOf } from './placeShapesOf'
 
 const sampleStep = 2
 
-export type ArtFraming = {
+type ArtFraming = {
   readonly widthShare: number
   readonly heightShare: number
   readonly baseLine: number
