@@ -654,6 +654,8 @@ Part 1 of the second content batch (ADR 049, its amendment of 2026-11-25, #2040)
 
 The part also gives each of the 30 entries of lessons 42 to 47, `word-201` to `word-230`, one later frame, written for one of lessons 48 to 51 (ADR 044).
 
+Each of the 25 entries of lessons 48 to 52, `word-231` to `word-255`, gains one later frame in #3276, drafted by Claude Opus 5.6: lesson 48's are written for lesson 49, lesson 49's for lesson 50, lesson 50's for lesson 51, and those of lessons 51 and 52 for lesson 53 (ADR 044, ADR 049).
+
 - **Readiness.** *end*, *get*, *look*, *see* and *like* are taught by lessons 13, 18, 19, 22 and 20, and *something* by lesson 34. *back* is taught by lesson 11. *up*, *you* and *that* are frame words admitted at lesson 1.
 - **Order of the units.** Among the ready untaught PHRASE units marked `* * *` in speech and `X` in writing, *sort of* comes first, and *sort*'s anchor frame already teaches it (lesson 49). So lesson 52 takes the next two, *you see* and *something like that*.
 - **Senses.** *end up* is taught in its PHaVE sense, 'finally be in a place or state', *get back* as 'return to a place', and *look up* as 'raise one's eyes', each its list's sense of the highest share. *sort* is taught in *sort of*, the spoken hedge, and *bit* in *a bit of*, 'a small amount'. *quite* is taught with *not*, 'completely'.
