@@ -1,0 +1,107 @@
+name: measure-native-memory
+
+on:
+  pull_request:
+
+concurrency:
+  group: measure-native-memory-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  native-memory:
+    name: native-memory (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: dockerfile-default
+            limits: ""
+          - name: heap-5632m
+            limits: "-J-Xmx5632m --parallelism=2"
+          - name: young-1g
+            limits: "-J-Xmx5g -J-XX:MaxNewSize=1g --parallelism=2"
+          - name: heap-5632m-young-1g
+            limits: "-J-Xmx5632m -J-XX:MaxNewSize=1g --parallelism=2"
+    env:
+      LIMITS: ${{ matrix.limits }}
+      BUILDER_MEMORY: 8g
+      BUILDER_CPUS: 0-1
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - name: start a builder bounded at the size of Vercel's
+        run: |
+          free -m
+          nproc
+          docker buildx create --name bounded --driver docker-container \
+            --driver-opt "image=mirror.gcr.io/moby/buildkit:buildx-stable-1" \
+            --driver-opt "memory=$BUILDER_MEMORY" \
+            --driver-opt "memory-swap=$BUILDER_MEMORY" \
+            --driver-opt "cpuset-cpus=$BUILDER_CPUS" \
+            --driver-opt "env.BUILDKIT_STEP_LOG_MAX_SIZE=20971520"
+          docker buildx inspect --bootstrap bounded
+      - name: build the image and sample its memory
+        timeout-minutes: 30
+        run: |
+          if [ -z "$LIMITS" ]; then
+            LIMITS="$(sed -n 's/^ARG NATIVE_BUILD_LIMITS="\(.*\)"$/\1/p' apps/backend/Dockerfile)"
+          fi
+          echo "limits: $LIMITS"
+          bash .github/scripts/native-inputs.sh "$RUNNER_TEMP/native-inputs" "$LIMITS"
+          id="$(docker inspect --format '{{.Id}}' buildx_buildkit_bounded0)"
+          group="$(find /sys/fs/cgroup -type d -name "*$id*" | head -n 1)"
+          echo "cgroup: $group"
+          for file in memory.max memory.swap.max cpuset.cpus.effective; do
+            echo "$file: $(cat "$group/$file")"
+          done
+          (
+            peak=0
+            anon_peak=0
+            while true; do
+              for pid in $(pgrep -f svm_image_heap\|NativeImageGeneratorRunner || true); do
+                rss="$(awk '/^VmHWM:/ {print $2}' "/proc/$pid/status" 2>/dev/null || true)"
+                if [ "${rss:-0}" -gt "$peak" ]; then
+                  peak="$rss"
+                  cut -d: -f3 "/proc/$pid/cgroup" > "$RUNNER_TEMP/builder-cgroup" 2>/dev/null || true
+                fi
+              done
+              anon="$(awk '/^anon / {print int($2 / 1024)}' "$group/memory.stat")"
+              if [ "$anon" -gt "$anon_peak" ]; then anon_peak="$anon"; fi
+              echo "$peak $anon_peak" > "$RUNNER_TEMP/peaks"
+              sleep 1
+            done
+          ) &
+          sampler=$!
+          started=$(date +%s)
+          status=0
+          docker buildx build --builder bounded --progress plain \
+            --build-arg "NATIVE_BUILD_LIMITS=$LIMITS -J-Xlog:gc,gc+init" \
+            "$RUNNER_TEMP/native-inputs/apps/backend" > "$RUNNER_TEMP/build.log" 2>&1 || status=$?
+          kill "$sampler"
+          read -r peak anon_peak < "$RUNNER_TEMP/peaks"
+          log="$RUNNER_TEMP/build.log"
+          grep -vE '\[gc *\]|Download' "$log" | tail -n 260
+          {
+            echo "### $LIMITS"
+            echo '```'
+            echo "docker build exit: $status, wall clock: $(( $(date +%s) - started )) s"
+            echo "native-image peak resident memory (VmHWM, sampled each second): $((peak / 1024)) MiB"
+            echo "native-image ran in the cgroup: $(cat "$RUNNER_TEMP/builder-cgroup" 2>/dev/null || echo unknown)"
+            echo "bounded builder, peak anonymous memory: $((anon_peak / 1024)) MiB"
+            echo "bounded builder, memory.max: $(cat "$group/memory.max") memory.peak: $(cat "$group/memory.peak")"
+            echo "bounded builder, memory.events: $(tr '\n' ' ' < "$group/memory.events")"
+            grep -E 'Pause' "$log" | awk '
+              { count++; if (match($0, /[0-9.]+ms/)) total += substr($0, RSTART, RLENGTH - 2) / 1000 }
+              /Pause Full/ { full++ }
+              match($0, /\[[0-9.]+s\]/) { last = substr($0, RSTART + 1, RLENGTH - 3) }
+              END { if (last > 0) printf "gc log: %d pauses, %d full, %.1f s of %.1f s, %.1f%%\n", count, full, total, last, 100 * total / last }'
+            grep -E 'Peak RSS|GC warning|OutOfMemoryError|Finished generating|Failed generating|\[gc,init *\]' "$log" || true
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          exit "$status"
