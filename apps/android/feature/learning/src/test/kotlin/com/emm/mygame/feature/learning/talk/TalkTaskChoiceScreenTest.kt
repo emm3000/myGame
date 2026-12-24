@@ -49,6 +49,7 @@ class TalkTaskChoiceScreenTest {
         lost = null,
         isAskingToLeave = false,
         isPickingTask = false,
+        last = null,
     )
 
     private val picking: TalkUiState.Taking = ready.copy(isPickingTask = true)
@@ -113,6 +114,16 @@ class TalkTaskChoiceScreenTest {
         composeRule.runOnIdle { state = ready.copy(task = TalkTask.Yourself) }
 
         assertEquals(true, composeRule.onNode(hasText("Háblame de ti")).isDisplayed())
+    }
+
+    @Test
+    fun `the open task picked again is shown from the top of its page too`() {
+        draw(picking)
+        composeRule.onNode(hasText("Pedir ayuda") and isSelectable()).performScrollTo().performClick()
+
+        composeRule.runOnIdle { state = ready }
+
+        assertEquals(true, composeRule.onNode(hasText("Pedir ayuda")).isDisplayed())
     }
 
     @Test

@@ -21,7 +21,7 @@ import org.koin.dsl.module
 val accountBindings: Module
     get() = module {
         viewModel { (isSessionEnded: Boolean) ->
-            SignInViewModel(sessions = get(), isSessionEnded = isSessionEnded)
+            SignInViewModel(sessions = get(), recorder = get(), isSessionEnded = isSessionEnded)
         }
         viewModel { (phoneScaffold: PlayerScaffold) ->
             SignUpViewModel(sessions = get(), savedState = get(), phoneScaffold = phoneScaffold)

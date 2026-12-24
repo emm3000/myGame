@@ -17,6 +17,7 @@ import com.emm.mygame.core.model.theme.ThemePick
 import com.emm.mygame.core.model.theme.ThemeSettings
 import com.emm.mygame.core.model.voice.PhoneRecorder
 import com.emm.mygame.core.model.voice.PhoneVoice
+import com.emm.mygame.core.model.voice.TalkTakes
 import com.emm.mygame.core.network.platform.SessionEnds
 import com.emm.mygame.core.testing.FakeFinishedTalks
 import com.emm.mygame.core.testing.FakeLearnerRepository
@@ -31,6 +32,7 @@ import com.emm.mygame.core.testing.FakeReminderNotifications
 import com.emm.mygame.core.testing.FakeSentenceFeedbackRepository
 import com.emm.mygame.core.testing.FakeSessionRepository
 import com.emm.mygame.core.testing.FakeStudyReminderSettings
+import com.emm.mygame.core.testing.FakeTalkTakes
 import com.emm.mygame.core.testing.FakeTextRepository
 import com.emm.mygame.core.testing.FakeThemeSettings
 import kotlin.time.Clock
@@ -53,8 +55,9 @@ fun fakePortBindings(
     reminderNotifications: ReminderNotifications = FakeReminderNotifications(areAllowed = true, canAsk = true),
     themes: ThemeSettings = FakeThemeSettings(ThemePick.System),
     voice: PhoneVoice = FakePhoneVoice(canSpeak = true),
-    recorder: PhoneRecorder = FakePhoneRecorder(isAllowed = true),
+    recorder: FakePhoneRecorder = FakePhoneRecorder(isAllowed = true),
     talks: FinishedTalks = FakeFinishedTalks(),
+    talkTakes: TalkTakes = FakeTalkTakes(recorder),
 ): Module = module {
     single<Clock> { clock }
     single { sessionEnds }
@@ -71,6 +74,7 @@ fun fakePortBindings(
     single { reminderNotifications }
     single { themes }
     single { voice }
-    single { recorder }
+    single<PhoneRecorder> { recorder }
     single { talks }
+    single { talkTakes }
 }

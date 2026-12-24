@@ -52,6 +52,7 @@ class TalkScreenTest {
         lost = null,
         isAskingToLeave = false,
         isPickingTask = false,
+        last = null,
     )
 
     private val ended: TalkUiState.Ended = TalkUiState.Ended(
@@ -60,6 +61,7 @@ class TalkScreenTest {
         lastLength = 30.seconds,
         asked = null,
         isSounding = false,
+        isAskingToDelete = false,
     )
 
     private val questions: List<String> =
@@ -237,7 +239,10 @@ class TalkScreenTest {
                 "Escuchar la primera, 0:58",
                 "Escuchar la última, 0:30",
                 "Al repetir suele sonar más fluido. Aquí nadie revisa tu inglés.",
+                "Estas dos se quedan en este teléfono hasta que termines esta charla otra vez, " +
+                    "las borres o salgas de tu cuenta.",
                 "Listo",
+                "Borrar las dos",
             ),
             linesInOrder(),
         )

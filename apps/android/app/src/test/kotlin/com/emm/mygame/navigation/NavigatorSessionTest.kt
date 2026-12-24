@@ -2,8 +2,12 @@ package com.emm.mygame.navigation
 
 import androidx.navigation3.runtime.NavKey
 import com.emm.mygame.Destination
+import com.emm.mygame.core.model.learning.talk.TalkTask
+import com.emm.mygame.core.model.voice.TakeName
 import com.emm.mygame.core.testing.FakePhoneRecorder
+import com.emm.mygame.core.testing.FakeTalkTakes
 import com.emm.mygame.feature.shell.bar.Tab
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -18,6 +22,7 @@ class NavigatorSessionTest : NavigatorFixture() {
     private fun recorderHoldingTakes(): FakePhoneRecorder {
         val recorder: FakePhoneRecorder = FakePhoneRecorder(isAllowed = true)
         recordedFrames.forEach(recorder::holdTake)
+        FakeTalkTakes(recorder).holdKept(TalkTask.Bug, Instant.parse("2026-12-24T09:00:00Z"))
         return recorder
     }
 
@@ -193,7 +198,7 @@ class NavigatorSessionTest : NavigatorFixture() {
 
         navigatorOf(mutableListOf(Destination.Home), recorder).signedOut(isSessionEnded = false)
 
-        assertEquals(emptySet<String>(), recorder.heldFrames)
+        assertEquals(emptySet<String>() to emptySet<TakeName>(), recorder.heldFrames to recorder.heldKeptTakes)
     }
 
     @Test
@@ -202,7 +207,7 @@ class NavigatorSessionTest : NavigatorFixture() {
 
         navigatorOf(mutableListOf(Destination.Home), recorder).followSessionEnds(flowOf(Unit))
 
-        assertEquals(emptySet<String>(), recorder.heldFrames)
+        assertEquals(emptySet<String>() to emptySet<TakeName>(), recorder.heldFrames to recorder.heldKeptTakes)
     }
 
     @Test

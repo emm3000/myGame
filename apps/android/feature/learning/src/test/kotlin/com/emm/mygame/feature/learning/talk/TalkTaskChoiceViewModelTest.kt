@@ -6,6 +6,7 @@ import com.emm.mygame.core.model.learning.talk.TalkTask
 import com.emm.mygame.core.model.voice.TakeName
 import com.emm.mygame.core.testing.FakeFinishedTalks
 import com.emm.mygame.core.testing.FakePhoneRecorder
+import com.emm.mygame.core.testing.FakeTalkTakes
 import com.emm.mygame.core.testing.MainDispatcherRule
 import com.emm.mygame.core.testing.TestClock
 import com.emm.mygame.core.ui.voice.VoiceControlsState.Recorder
@@ -25,6 +26,8 @@ class TalkTaskChoiceViewModelTest {
     val mainDispatcher: MainDispatcherRule = MainDispatcherRule()
 
     private val recorder: FakePhoneRecorder = FakePhoneRecorder(isAllowed = true)
+
+    private val takes: FakeTalkTakes = FakeTalkTakes(recorder)
 
     private val talks: FakeFinishedTalks = FakeFinishedTalks()
 
@@ -139,7 +142,7 @@ class TalkTaskChoiceViewModelTest {
     }
 
     private fun TestScope.opened(): TalkViewModel {
-        val viewModel = TalkViewModel(talks, recorder, TestClock(testScheduler, openedAt))
+        val viewModel = TalkViewModel(talks, recorder, takes, TestClock(testScheduler, openedAt))
         screen.put("talk", viewModel)
         viewModel.onIntent(TalkIntent.ScreenShown)
         return viewModel

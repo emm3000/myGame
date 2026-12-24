@@ -13,7 +13,7 @@ interface PhoneRecorder {
 
     suspend fun holdsTake(take: TakeName): Boolean
 
-    suspend fun record(take: TakeName, longest: Duration, onEnded: () -> Unit): Boolean
+    suspend fun record(take: TakeName, longest: Duration, onEnded: () -> Unit): TakeStart
 
     suspend fun stop(): TakeEnd
 
@@ -22,8 +22,6 @@ interface PhoneRecorder {
     fun play(take: TakeName): PhoneSound
 
     fun stopPlaying()
-
-    fun delete(takes: Set<TakeName>)
 
     fun deleteTakes()
 }

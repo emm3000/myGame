@@ -131,7 +131,12 @@
     <string name="talk_daily_question_3">Is anything blocking you?</string>
     <string name="talk_daily_situation">Your team is on the call, and it\'s your turn.</string>
     <string name="talk_daily_title">Your daily update</string>
+    <string name="talk_delete_confirm">You can\'t get them back.</string>
+    <string name="talk_delete_no">Keep them</string>
+    <string name="talk_delete_yes">Delete</string>
+    <string name="talk_end_delete">Delete both</string>
     <string name="talk_end_done">Done</string>
+    <string name="talk_end_kept">These two stay on this phone until you finish this one again, delete them or sign out.</string>
     <string name="talk_end_line">Saying it again usually sounds smoother. Nobody is checking your English here.</string>
     <string name="talk_end_play_first">Play the first one, {length}</string>
     <string name="talk_end_play_last">Play the last one, {length}</string>
@@ -145,6 +150,7 @@
     <string name="talk_help_situation">You\'re stuck, and someone on your team has five minutes.</string>
     <string name="talk_help_title">Asking for help</string>
     <string name="talk_help_word">Missing a word? Say it in your language and keep going.</string>
+    <string name="talk_kept_open">Listen to your last one, from {day}</string>
     <string name="talk_leave">Leave? What you recorded will be deleted.</string>
     <string name="talk_leave_no">Stay</string>
     <string name="talk_leave_yes">Leave</string>

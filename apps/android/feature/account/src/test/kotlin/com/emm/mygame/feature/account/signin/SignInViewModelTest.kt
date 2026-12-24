@@ -7,7 +7,11 @@ import com.emm.mygame.core.model.account.RestoreResult
 import com.emm.mygame.core.model.account.SignInRefusal
 import com.emm.mygame.core.model.account.SignInResult
 import com.emm.mygame.core.model.account.SignedInPlayer
+import com.emm.mygame.core.model.learning.talk.TalkTask
+import com.emm.mygame.core.model.voice.TakeName
+import com.emm.mygame.core.testing.FakePhoneRecorder
 import com.emm.mygame.core.testing.FakeSessionRepository
+import com.emm.mygame.core.testing.FakeTalkTakes
 import com.emm.mygame.core.testing.MainDispatcherRule
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -15,18 +19,21 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import kotlin.time.Instant
 
 class SignInViewModelTest {
 
     @get:Rule
     val mainDispatcher: MainDispatcherRule = MainDispatcherRule()
 
+    private val recorder: FakePhoneRecorder = FakePhoneRecorder(isAllowed = true)
+
     private val ines: SignedInPlayer =
         SignedInPlayer(email = "ines@sotoverde.es", isEmailVerified = true, scaffold = PlayerScaffold.Spanish)
 
     @Test
     fun `checks the stored session at launch`() = runTest {
-        val viewModel: SignInViewModel = SignInViewModel(FakeSessionRepository(), isSessionEnded = false)
+        val viewModel: SignInViewModel = SignInViewModel(FakeSessionRepository(), recorder, isSessionEnded = false)
 
         assertEquals(SignInUiState.CheckingSession, viewModel.state.value)
     }
@@ -34,7 +41,7 @@ class SignInViewModelTest {
     @Test
     fun `opens Home when the stored token's session answers`() = runTest {
         val sessions: FakeSessionRepository = FakeSessionRepository()
-        val viewModel: SignInViewModel = SignInViewModel(sessions, isSessionEnded = false)
+        val viewModel: SignInViewModel = SignInViewModel(sessions, recorder, isSessionEnded = false)
 
         viewModel.effects.test {
             sessions.answerRestore(RestoreResult.SignedIn(ines))
@@ -45,7 +52,7 @@ class SignInViewModelTest {
     @Test
     fun `returns to sign-in when the api refuses the stored token`() = runTest {
         val sessions: FakeSessionRepository = FakeSessionRepository()
-        val viewModel: SignInViewModel = SignInViewModel(sessions, isSessionEnded = false)
+        val viewModel: SignInViewModel = SignInViewModel(sessions, recorder, isSessionEnded = false)
 
         viewModel.state.test {
             assertEquals(SignInUiState.CheckingSession, awaitItem())
@@ -55,9 +62,34 @@ class SignInViewModelTest {
     }
 
     @Test
+    fun `an app opened with no session deletes the takes an earlier one left`() = runTest {
+        recorder.holdTake("This is my home.")
+        FakeTalkTakes(recorder).holdKept(TalkTask.Bug, Instant.parse("2026-12-24T09:00:00Z"))
+        val sessions: FakeSessionRepository = FakeSessionRepository()
+        SignInViewModel(sessions, recorder, isSessionEnded = false)
+
+        sessions.answerRestore(RestoreResult.SignedOut)
+
+        assertEquals(emptySet<String>() to emptySet<TakeName>(), recorder.heldFrames to recorder.heldKeptTakes)
+    }
+
+    @Test
+    fun `an app opened with a session, or with no answer about it, keeps the takes`() = runTest {
+        FakeTalkTakes(recorder).holdKept(TalkTask.Bug, Instant.parse("2026-12-24T09:00:00Z"))
+        val sessions: FakeSessionRepository = FakeSessionRepository()
+        val viewModel = SignInViewModel(sessions, recorder, isSessionEnded = false)
+
+        sessions.answerRestore(RestoreResult.Unreachable)
+        viewModel.onIntent(SignInIntent.RetryTapped)
+        sessions.answerRestore(RestoreResult.SignedIn(ines))
+
+        assertEquals(2, recorder.heldKeptTakes.size)
+    }
+
+    @Test
     fun `a session check that cannot reach the api shows no form`() = runTest {
         val sessions: FakeSessionRepository = FakeSessionRepository()
-        val viewModel: SignInViewModel = SignInViewModel(sessions, isSessionEnded = false)
+        val viewModel: SignInViewModel = SignInViewModel(sessions, recorder, isSessionEnded = false)
 
         sessions.answerRestore(RestoreResult.Unreachable)
 
@@ -67,7 +99,7 @@ class SignInViewModelTest {
     @Test
     fun `checks the stored session again on retry`() = runTest {
         val sessions: FakeSessionRepository = FakeSessionRepository()
-        val viewModel: SignInViewModel = SignInViewModel(sessions, isSessionEnded = false)
+        val viewModel: SignInViewModel = SignInViewModel(sessions, recorder, isSessionEnded = false)
         sessions.answerRestore(RestoreResult.Unreachable)
 
         viewModel.state.test {
@@ -84,7 +116,7 @@ class SignInViewModelTest {
     @Test
     fun `sends one session check for two taps on retry`() = runTest {
         val sessions: FakeSessionRepository = FakeSessionRepository()
-        val viewModel: SignInViewModel = SignInViewModel(sessions, isSessionEnded = false)
+        val viewModel: SignInViewModel = SignInViewModel(sessions, recorder, isSessionEnded = false)
         sessions.answerRestore(RestoreResult.Unreachable)
 
         viewModel.onIntent(SignInIntent.RetryTapped)
@@ -216,7 +248,7 @@ class SignInViewModelTest {
         val sessions: FakeSessionRepository = FakeSessionRepository()
         sessions.answerRestore(RestoreResult.SignedOut)
 
-        val viewModel: SignInViewModel = SignInViewModel(sessions, isSessionEnded = true)
+        val viewModel: SignInViewModel = SignInViewModel(sessions, recorder, isSessionEnded = true)
 
         assertTrue((viewModel.state.value as SignInUiState.Form).isSessionEnded)
     }
@@ -232,7 +264,7 @@ class SignInViewModelTest {
     fun `drops the session-ended line once the player submits`() = runTest {
         val sessions: FakeSessionRepository = FakeSessionRepository()
         sessions.answerRestore(RestoreResult.SignedOut)
-        val viewModel: SignInViewModel = SignInViewModel(sessions, isSessionEnded = true)
+        val viewModel: SignInViewModel = SignInViewModel(sessions, recorder, isSessionEnded = true)
 
         fillAndSubmit(viewModel)
         sessions.answerSignIn(SignInResult.Refused(SignInRefusal.InvalidCredentials))
@@ -242,7 +274,7 @@ class SignInViewModelTest {
 
     private fun signedOutViewModel(sessions: FakeSessionRepository): SignInViewModel {
         sessions.answerRestore(RestoreResult.SignedOut)
-        return SignInViewModel(sessions, isSessionEnded = false)
+        return SignInViewModel(sessions, recorder, isSessionEnded = false)
     }
 
     private fun fillAndSubmit(viewModel: SignInViewModel) {

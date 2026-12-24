@@ -8,6 +8,8 @@ import androidx.compose.ui.test.onNodeWithText
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.account.RestoreResult
 import com.emm.mygame.core.model.account.SessionRepository
+import com.emm.mygame.core.model.voice.PhoneRecorder
+import com.emm.mygame.core.testing.FakePhoneRecorder
 import com.emm.mygame.core.testing.FakeSessionRepository
 import com.emm.mygame.feature.account.accountBindings
 import org.junit.Rule
@@ -35,6 +37,7 @@ class SignInRouteTest {
             accountBindings,
             module {
                 single<SessionRepository> { sessions }
+                single<PhoneRecorder> { FakePhoneRecorder(isAllowed = true) }
             },
         )
     }

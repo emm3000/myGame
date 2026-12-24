@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.keepScreenOn
@@ -17,8 +18,13 @@ import com.emm.mygame.core.designsystem.theme.MyGameSpacing
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.designsystem.theme.isLargeType
 import com.emm.mygame.core.model.learning.talk.TalkPlace
+import com.emm.mygame.core.model.learning.talk.TalkTask
+import com.emm.mygame.core.model.voice.KeptTalk
 import com.emm.mygame.core.ui.fixedCopyResource
 import com.emm.mygame.core.ui.voice.VoiceControlsState.Recorder
+import com.emm.mygame.feature.learning.R
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import com.emm.mygame.core.ui.R as CoreUiR
 
 @Composable
@@ -41,7 +47,16 @@ internal fun TalkScreen(state: TalkUiState, onIntent: (TalkIntent) -> Unit, modi
             onClose = { onIntent(TalkIntent.CloseTapped) },
             modifier = Modifier.padding(horizontal = MyGameSpacing.step4),
         )
-        if (taking?.isAskingToLeave == true) LeaveQuestion(onIntent = onIntent)
+        if (taking?.isAskingToLeave == true) {
+            QuestionInPlace(
+                question = R.string.talk_leave,
+                yes = R.string.talk_leave_yes,
+                no = R.string.talk_leave_no,
+                onYes = { onIntent(TalkIntent.LeaveTapped) },
+                onNo = { onIntent(TalkIntent.StayTapped) },
+                modifier = Modifier.padding(horizontal = MyGameSpacing.step4),
+            )
+        }
         TalkStep(
             state = state,
             isTakeLineScrolled = isTakeLineScrolled,
@@ -84,11 +99,27 @@ private fun TalkStep(
             is TalkUiState.Taking -> {
                 if (isTakeLineScrolled) TakeLine(place = state.place)
                 TalkPage(taking = state)
-                if (state.isBeforeFirstTake) TaskChoice(taking = state, onIntent = onIntent)
+                if (state.isBeforeFirstTake) OtherTalks(taking = state, scroll = scroll, onIntent = onIntent)
             }
             is TalkUiState.Ended -> TalkEnd(ended = state, onIntent = onIntent)
         }
     }
+}
+
+@Composable
+private fun OtherTalks(taking: TalkUiState.Taking, scroll: ScrollState, onIntent: (TalkIntent) -> Unit) {
+    val scope: CoroutineScope = rememberCoroutineScope()
+    taking.last?.let { last: KeptTalk ->
+        LastTalkLink(last = last, onOpen = { onIntent(TalkIntent.LastTalkTapped) })
+    }
+    TaskChoice(
+        taking = taking,
+        onOpen = { onIntent(TalkIntent.SomethingElseTapped) },
+        onPick = { task: TalkTask ->
+            onIntent(TalkIntent.TaskTapped(task))
+            scope.launch { scroll.scrollTo(0) }
+        },
+    )
 }
 
 private fun openPartOf(state: TalkUiState): Int = when (state) {

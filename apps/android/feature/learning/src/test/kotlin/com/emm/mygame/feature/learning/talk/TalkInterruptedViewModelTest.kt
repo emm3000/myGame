@@ -5,11 +5,13 @@ import com.emm.mygame.core.model.learning.talk.TalkTask
 import com.emm.mygame.core.model.voice.TakeName
 import com.emm.mygame.core.testing.FakeFinishedTalks
 import com.emm.mygame.core.testing.FakePhoneRecorder
+import com.emm.mygame.core.testing.FakeTalkTakes
 import com.emm.mygame.core.testing.MainDispatcherRule
 import com.emm.mygame.core.testing.TestClock
 import com.emm.mygame.core.ui.voice.VoiceControlsState.Recorder
 import com.emm.mygame.feature.learning.talk.TalkUiState.LostTake
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -24,6 +26,8 @@ class TalkInterruptedViewModelTest {
     val mainDispatcher: MainDispatcherRule = MainDispatcherRule()
 
     private val recorder: FakePhoneRecorder = FakePhoneRecorder(isAllowed = true)
+
+    private val takes: FakeTalkTakes = FakeTalkTakes(recorder)
 
     private val firstOfDaily: TakeName.OfTalk = TakeName.OfTalk(TalkTask.DailyUpdate, TalkPlace.First)
 
@@ -101,6 +105,64 @@ class TalkInterruptedViewModelTest {
     }
 
     @Test
+    fun `a take whose file cannot be written blames no other app`() = runTest {
+        val viewModel: TalkViewModel = opened()
+        recorder.hold(FakePhoneRecorder.Microphone.Unwritable)
+
+        viewModel.onIntent(TalkIntent.RecordTapped)
+
+        assertEquals(LostTake.Cut to Recorder.Ready, takingOf(viewModel).let { it.lost to it.recorder })
+    }
+
+    @Test
+    fun `a second take whose file finds no room says that there is none`() = runTest {
+        val viewModel: TalkViewModel = opened()
+        keepTake(viewModel)
+        recorder.bytesLeft = 4_999_999
+        recorder.hold(FakePhoneRecorder.Microphone.Unwritable)
+
+        viewModel.onIntent(TalkIntent.RecordTapped)
+
+        assertEquals(TalkPlace.Second to LostTake.NoRoom, takingOf(viewModel).let { it.place to it.lost })
+    }
+
+    @Test
+    fun `a task tapped before a take silenced as it starts is over changes nothing`() = runTest {
+        val viewModel: TalkViewModel = opened()
+        recorder.endsWhileStarting = true
+        viewModel.onIntent(TalkIntent.RecordTapped)
+
+        viewModel.onIntent(TalkIntent.TaskTapped(TalkTask.Yourself))
+        recorder.resumeQueue()
+        runCurrent()
+
+        assertEquals(TalkTask.DailyUpdate to LostTake.Cut, takingOf(viewModel).let { it.task to it.lost })
+    }
+
+    @Test
+    fun `a take whose screen is rebuilt and never comes back in sight is cut`() = runTest {
+        val viewModel: TalkViewModel = opened()
+        viewModel.onIntent(TalkIntent.RecordTapped)
+
+        viewModel.onIntent(TalkIntent.ScreenRebuilding)
+        advanceTimeBy(3.seconds)
+
+        assertEquals(false to LostTake.Cut, recorder.isRecording to takingOf(viewModel).lost)
+    }
+
+    @Test
+    fun `a take whose screen is rebuilt in sight goes on`() = runTest {
+        val viewModel: TalkViewModel = opened()
+        viewModel.onIntent(TalkIntent.RecordTapped)
+
+        viewModel.onIntent(TalkIntent.ScreenRebuilding)
+        viewModel.onIntent(TalkIntent.ScreenShown)
+        advanceTimeBy(3.seconds)
+
+        assertEquals(true, recorder.isRecording)
+    }
+
+    @Test
     fun `a talk with less than 5 MB free does not start and says that there is no room`() = runTest {
         val viewModel: TalkViewModel = opened()
         recorder.bytesLeft = 4_999_999
@@ -138,7 +200,7 @@ class TalkInterruptedViewModelTest {
 
     private fun TestScope.opened(): TalkViewModel {
         val clock = TestClock(testScheduler, Instant.parse("2026-12-28T09:00:00Z"))
-        val viewModel = TalkViewModel(FakeFinishedTalks(), recorder, clock)
+        val viewModel = TalkViewModel(FakeFinishedTalks(), recorder, takes, clock)
         viewModel.onIntent(TalkIntent.ScreenShown)
         return viewModel
     }

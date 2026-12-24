@@ -9,9 +9,13 @@ sealed interface TalkIntent {
 
     data object ScreenHidden : TalkIntent
 
+    data object ScreenRebuilding : TalkIntent
+
     data object SomethingElseTapped : TalkIntent
 
     data class TaskTapped(val task: TalkTask) : TalkIntent
+
+    data object LastTalkTapped : TalkIntent
 
     data object RecordTapped : TalkIntent
 
@@ -30,4 +34,10 @@ sealed interface TalkIntent {
     data class PlayTapped(val place: TalkPlace) : TalkIntent
 
     data object DoneTapped : TalkIntent
+
+    data object DeleteTapped : TalkIntent
+
+    data object DeleteConfirmed : TalkIntent
+
+    data object KeepTapped : TalkIntent
 }

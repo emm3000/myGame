@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.emm.mygame.core.model.account.RestoreResult
 import com.emm.mygame.core.model.account.SessionRepository
 import com.emm.mygame.core.model.account.SignInResult
+import com.emm.mygame.core.model.voice.PhoneRecorder
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,7 +15,11 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class SignInViewModel(private val sessions: SessionRepository, private val isSessionEnded: Boolean) : ViewModel() {
+class SignInViewModel(
+    private val sessions: SessionRepository,
+    private val recorder: PhoneRecorder,
+    private val isSessionEnded: Boolean,
+) : ViewModel() {
 
     private val _state: MutableStateFlow<SignInUiState> = MutableStateFlow(SignInUiState.CheckingSession)
 
@@ -42,10 +47,15 @@ class SignInViewModel(private val sessions: SessionRepository, private val isSes
         viewModelScope.launch {
             when (sessions.restore()) {
                 is RestoreResult.SignedIn -> _effects.send(SignInEffect.SignedIn)
-                RestoreResult.SignedOut -> _state.value = blankForm()
+                RestoreResult.SignedOut -> openForm()
                 RestoreResult.Unreachable -> _state.value = SignInUiState.SessionUnreachable
             }
         }
+    }
+
+    private fun openForm() {
+        recorder.deleteTakes()
+        _state.value = blankForm()
     }
 
     private fun submit() {

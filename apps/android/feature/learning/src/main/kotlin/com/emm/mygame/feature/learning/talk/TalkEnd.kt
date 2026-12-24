@@ -3,12 +3,14 @@ package com.emm.mygame.feature.learning.talk
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.emm.mygame.core.designsystem.control.MyGameButton
 import com.emm.mygame.core.designsystem.control.MyGameOutlinedButton
+import com.emm.mygame.core.designsystem.control.MyGameTextLink
 import com.emm.mygame.core.designsystem.text.MyGameLabel
 import com.emm.mygame.core.designsystem.text.MyGameText
 import com.emm.mygame.core.designsystem.theme.MyGameSpacing
@@ -19,6 +21,7 @@ import com.emm.mygame.core.ui.durationLabelOf
 import com.emm.mygame.core.ui.fixedCopyResource
 import com.emm.mygame.core.ui.fixedLabel
 import com.emm.mygame.core.ui.rememberPlayerCopy
+import com.emm.mygame.core.ui.rememberRevealOnce
 import com.emm.mygame.core.ui.voice.stoppableSound
 import com.emm.mygame.feature.learning.R
 import com.emm.mygame.feature.learning.learningDurationCopy
@@ -56,6 +59,11 @@ internal fun TalkEnd(ended: TalkUiState.Ended, onIntent: (TalkIntent) -> Unit, m
             style = MyGameTypography.body,
             color = MyGameTheme.colors.inkMuted,
         )
+        MyGameText(
+            text = fixedCopyResource(R.string.talk_end_kept),
+            style = MyGameTypography.body,
+            color = MyGameTheme.colors.inkMuted,
+        )
         val done: MyGameLabel = fixedLabel(R.string.talk_end_done)
         MyGameButton(
             label = done,
@@ -63,7 +71,27 @@ internal fun TalkEnd(ended: TalkUiState.Ended, onIntent: (TalkIntent) -> Unit, m
             busyDescription = done,
             onClick = { onIntent(TalkIntent.DoneTapped) },
         )
+        Deletion(isAsking = ended.isAskingToDelete, onIntent = onIntent)
     }
+}
+
+@Composable
+private fun Deletion(isAsking: Boolean, onIntent: (TalkIntent) -> Unit) {
+    if (!isAsking) {
+        MyGameTextLink(
+            label = fixedCopyResource(R.string.talk_end_delete),
+            onClick = { onIntent(TalkIntent.DeleteTapped) },
+        )
+        return
+    }
+    QuestionInPlace(
+        question = R.string.talk_delete_confirm,
+        yes = R.string.talk_delete_yes,
+        no = R.string.talk_delete_no,
+        onYes = { onIntent(TalkIntent.DeleteConfirmed) },
+        onNo = { onIntent(TalkIntent.KeepTapped) },
+        modifier = Modifier.bringIntoViewRequester(rememberRevealOnce(Unit)),
+    )
 }
 
 @Composable

@@ -9,25 +9,32 @@ internal class TakeFiles(private val privateDirectory: File) {
 
     private val directory: File = File(privateDirectory, "takes")
 
+    val talks: TalkFiles = TalkFiles(directory)
+
     val unfinished: File = File(directory, "unfinished.m4a")
 
     val freeBytes: Long
         get() = StatFs(privateDirectory.path).availableBytes
 
-    fun of(take: TakeName): File = File(directory, "${fileNameOf(take)}.m4a")
+    fun of(take: TakeName): File = when (take) {
+        is TakeName.OfFrame -> File(directory, "${sha256Of(take.frame)}.m4a")
+        is TakeName.OfTalk -> talks.unfinishedTakeOf(take.task, take.place)
+        is TakeName.OfKeptTalk -> talks.keptTakeOf(take.task, take.place)
+    }
 
     fun prepare() {
         directory.mkdirs()
     }
 
-    fun deleteAll() {
-        directory.listFiles().orEmpty().forEach(File::delete)
+    fun nameUnfinished(take: TakeName): Boolean {
+        val named: File = of(take)
+        named.parentFile?.mkdirs()
+        return unfinished.renameTo(named)
     }
-}
 
-private fun fileNameOf(take: TakeName): String = when (take) {
-    is TakeName.OfFrame -> sha256Of(take.frame)
-    is TakeName.OfTalk -> "talk-${take.task.name}-${take.place.name}"
+    fun deleteAll() {
+        directory.listFiles().orEmpty().forEach(File::deleteRecursively)
+    }
 }
 
 private fun sha256Of(frame: String): String =

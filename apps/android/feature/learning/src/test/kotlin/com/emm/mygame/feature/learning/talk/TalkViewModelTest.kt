@@ -7,6 +7,7 @@ import com.emm.mygame.core.model.learning.talk.TalkTask
 import com.emm.mygame.core.model.voice.TakeName
 import com.emm.mygame.core.testing.FakeFinishedTalks
 import com.emm.mygame.core.testing.FakePhoneRecorder
+import com.emm.mygame.core.testing.FakeTalkTakes
 import com.emm.mygame.core.testing.MainDispatcherRule
 import com.emm.mygame.core.testing.TestClock
 import com.emm.mygame.core.ui.voice.VoiceControlsState.Recorder
@@ -32,6 +33,8 @@ class TalkViewModelTest {
 
     private val recorder: FakePhoneRecorder = FakePhoneRecorder(isAllowed = true)
 
+    private val takes: FakeTalkTakes = FakeTalkTakes(recorder)
+
     private val talks: FakeFinishedTalks = FakeFinishedTalks()
 
     private val openedAt: Instant = Instant.parse("2026-12-28T09:00:00Z")
@@ -39,8 +42,6 @@ class TalkViewModelTest {
     private val screen: ViewModelStore = ViewModelStore()
 
     private val firstOfDaily: TakeName.OfTalk = TakeName.OfTalk(TalkTask.DailyUpdate, TalkPlace.First)
-
-    private val lastOfDaily: TakeName.OfTalk = TakeName.OfTalk(TalkTask.DailyUpdate, TalkPlace.Last)
 
     @Test
     fun `a talk opens on the task after the last finished one, ready to record`() = runTest {
@@ -317,26 +318,6 @@ class TalkViewModelTest {
     }
 
     @Test
-    fun `the end holds the first take and the last, and no second`() = runTest {
-        finished()
-
-        assertEquals(setOf(firstOfDaily, lastOfDaily), recorder.heldTalkTakes)
-    }
-
-    @Test
-    fun `leaving the end deletes its takes and keeps the count`() = runTest {
-        val viewModel: TalkViewModel = finished()
-        viewModel.effects.test {
-            viewModel.onIntent(TalkIntent.CloseTapped)
-            assertEquals(TalkEffect.Left, awaitItem())
-        }
-
-        screen.clear()
-
-        assertEquals(emptySet<TakeName.OfTalk>() to 1, recorder.heldTalkTakes to talks.finished.size)
-    }
-
-    @Test
     fun `the end plays one take at a time`() = runTest {
         val viewModel: TalkViewModel = finished()
 
@@ -367,7 +348,7 @@ class TalkViewModelTest {
     }
 
     private fun TestScope.opened(): TalkViewModel {
-        val viewModel = TalkViewModel(talks, recorder, TestClock(testScheduler, openedAt))
+        val viewModel = TalkViewModel(talks, recorder, takes, TestClock(testScheduler, openedAt))
         screen.put("talk", viewModel)
         viewModel.onIntent(TalkIntent.ScreenShown)
         return viewModel
