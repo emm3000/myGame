@@ -9,17 +9,19 @@ interface PhoneRecorder {
 
     val isSounding: StateFlow<Boolean>
 
-    suspend fun holdsTake(frame: String): Boolean
+    suspend fun holdsTake(take: TakeName): Boolean
 
-    suspend fun record(frame: String, longest: Duration, onEnded: () -> Unit): Boolean
+    suspend fun record(take: TakeName, longest: Duration, onEnded: () -> Unit): Boolean
 
-    suspend fun stop(): Boolean
+    suspend fun stop(): TakeEnd
 
     suspend fun dropTake()
 
-    fun play(frame: String): PhoneSound
+    fun play(take: TakeName): PhoneSound
 
     fun stopPlaying()
+
+    fun delete(takes: Set<TakeName>)
 
     fun deleteTakes()
 }

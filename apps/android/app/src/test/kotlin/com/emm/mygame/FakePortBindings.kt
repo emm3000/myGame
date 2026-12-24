@@ -6,6 +6,7 @@ import com.emm.mygame.core.model.learning.LearningRepository
 import com.emm.mygame.core.model.learning.SentenceFeedbackRepository
 import com.emm.mygame.core.model.learning.lessons.LessonReadingRepository
 import com.emm.mygame.core.model.learning.overview.LearnerRepository
+import com.emm.mygame.core.model.learning.talk.FinishedTalks
 import com.emm.mygame.core.model.learning.texts.TextRepository
 import com.emm.mygame.core.model.learning.words.LearnerWordsRepository
 import com.emm.mygame.core.model.placement.PlacementRepository
@@ -17,6 +18,7 @@ import com.emm.mygame.core.model.theme.ThemeSettings
 import com.emm.mygame.core.model.voice.PhoneRecorder
 import com.emm.mygame.core.model.voice.PhoneVoice
 import com.emm.mygame.core.network.platform.SessionEnds
+import com.emm.mygame.core.testing.FakeFinishedTalks
 import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakeLearnerWordsRepository
 import com.emm.mygame.core.testing.FakeLearningRepository
@@ -52,6 +54,7 @@ fun fakePortBindings(
     themes: ThemeSettings = FakeThemeSettings(ThemePick.System),
     voice: PhoneVoice = FakePhoneVoice(canSpeak = true),
     recorder: PhoneRecorder = FakePhoneRecorder(isAllowed = true),
+    talks: FinishedTalks = FakeFinishedTalks(),
 ): Module = module {
     single<Clock> { clock }
     single { sessionEnds }
@@ -69,4 +72,5 @@ fun fakePortBindings(
     single { themes }
     single { voice }
     single { recorder }
+    single { talks }
 }
