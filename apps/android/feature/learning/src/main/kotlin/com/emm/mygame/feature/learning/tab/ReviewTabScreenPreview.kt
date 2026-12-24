@@ -36,7 +36,14 @@ private val previewToWorkOn: ReviewTabUiState.ToWorkOn.Listed = ReviewTabUiState
 )
 
 private val previewNavigation: ReviewTabNavigation =
-    ReviewTabNavigation(onReviewsOpen = {}, onPracticeOpen = {}, onLessonOpen = {}, onTextOpen = {}, onHomeOpen = {})
+    ReviewTabNavigation(
+        onReviewsOpen = {},
+        onTalkOpen = {},
+        onPracticeOpen = {},
+        onLessonOpen = {},
+        onTextOpen = {},
+        onHomeOpen = {},
+    )
 
 private class ReviewTabStates : PreviewParameterProvider<ReviewTabUiState> {
     override val values: Sequence<ReviewTabUiState> = sequenceOf(

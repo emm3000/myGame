@@ -16,10 +16,12 @@ import com.emm.mygame.core.model.learning.DueReviews
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
+import com.emm.mygame.core.testing.FakeFinishedTalks
 import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakeLearnerWordsRepository
 import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.FakeLessonReadingRepository
+import com.emm.mygame.core.testing.FakePhoneRecorder
 import com.emm.mygame.core.testing.FakePlacementRepository
 import com.emm.mygame.core.testing.FakeSessionRepository
 import com.emm.mygame.navigation.AppNavigation
@@ -47,6 +49,10 @@ abstract class SignedInScreenFixture {
 
     protected val learnerWords: FakeLearnerWordsRepository = FakeLearnerWordsRepository()
 
+    protected val recorder: FakePhoneRecorder = FakePhoneRecorder(isAllowed = true)
+
+    protected val talks: FakeFinishedTalks = FakeFinishedTalks()
+
     protected var shownStack: NavBackStack<NavKey>? = null
         private set
 
@@ -58,6 +64,8 @@ abstract class SignedInScreenFixture {
             learner = learner,
             learning = learning,
             placements = placements,
+            recorder = recorder,
+            talks = talks,
         ),
     )
 

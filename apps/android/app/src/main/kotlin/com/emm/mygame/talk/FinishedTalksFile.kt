@@ -27,7 +27,9 @@ internal class FinishedTalksFile(private val file: File, dispatcher: CoroutineDi
         queue.launch { append("$FINISHED ${task.name} $finishedAt") }
     }
 
-    override suspend fun nextTask(): TalkTask = queue.async { taskAfter(lines().mapNotNull(::taskOf).lastOrNull()) }.await()
+    override suspend fun nextTask(): TalkTask = queue.async {
+        taskAfter(lastFinished = lines().mapNotNull(::taskOf).lastOrNull())
+    }.await()
 
     private fun lines(): List<String> = try {
         if (file.exists()) file.readLines() else emptyList()
@@ -52,10 +54,13 @@ private fun startOf(line: String): Instant? {
 
 private fun taskOf(line: String): TalkTask? {
     val words: List<String> = line.split(' ')
-    if (words.size != 3 || words.first() != FINISHED || Instant.parseOrNull(words.last()) == null) return null
+    if (words.size != FINISHED_WORD_COUNT || words.first() != FINISHED) return null
+    if (Instant.parseOrNull(words.last()) == null) return null
     return TalkTask.entries.firstOrNull { task: TalkTask -> task.name == words[1] }
 }
 
 private const val STARTED: String = "started"
 
 private const val FINISHED: String = "finished"
+
+private const val FINISHED_WORD_COUNT: Int = 3

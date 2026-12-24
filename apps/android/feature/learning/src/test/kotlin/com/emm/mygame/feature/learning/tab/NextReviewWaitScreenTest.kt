@@ -33,6 +33,7 @@ class NextReviewWaitScreenTest {
 
     private val nowhere: ReviewTabNavigation = ReviewTabNavigation(
         onReviewsOpen = {},
+        onTalkOpen = {},
         onPracticeOpen = {},
         onLessonOpen = {},
         onTextOpen = {},

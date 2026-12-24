@@ -15,8 +15,6 @@ class FakePhoneRecorder(isAllowed: Boolean) : PhoneRecorder {
 
     private val queue: PausableQueue = PausableQueue()
 
-    private var allowed: Boolean = isAllowed
-
     private var microphone: Microphone = Microphone.Hearing
 
     private var recording: Recording? = null
@@ -33,8 +31,8 @@ class FakePhoneRecorder(isAllowed: Boolean) : PhoneRecorder {
 
     private val _isSounding: MutableStateFlow<Boolean> = MutableStateFlow(false)
 
-    override val isAllowed: Boolean
-        get() = allowed
+    override var isAllowed: Boolean = isAllowed
+        private set
 
     override val isSounding: StateFlow<Boolean> = _isSounding.asStateFlow()
 
@@ -60,7 +58,7 @@ class FakePhoneRecorder(isAllowed: Boolean) : PhoneRecorder {
         get() = _longests.toList()
 
     fun allow(isAllowed: Boolean) {
-        allowed = isAllowed
+        this.isAllowed = isAllowed
     }
 
     fun hold(microphone: Microphone) {

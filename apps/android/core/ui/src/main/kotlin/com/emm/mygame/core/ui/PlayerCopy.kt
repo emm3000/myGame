@@ -30,6 +30,9 @@ class PlayerCopy(context: Context, private val language: CopyLanguage?) {
 
     fun fixedCopy(@StringRes id: Int, vararg arguments: Pair<String, Any>): String =
         fixedCopy { text(id, *arguments) }
+
+    fun englishWithMeaning(@StringRes id: Int): MyGameLabel =
+        bilingualLabelOf(english = english.text(id), scaffolded = scaffold.text(id))
 }
 
 private fun bilingualLabelOf(english: String, scaffolded: String): MyGameLabel =
