@@ -8262,10 +8262,9 @@
         "noCardSense": ["time"]
       },
       {
-        "frame": "We have a decision. Let's move on to the next question.",
-        "gappedFrame": "We have a decision. Let's ____ ____ to the next question.",
-        "fromLessonId": "lesson-78",
-        "noCardSense": ["let"]
+        "frame": "Why do you want to move on? You have a good salary here.",
+        "gappedFrame": "Why do you want to ____ ____? You have a good salary here.",
+        "fromLessonId": "lesson-78"
       }
     ],
     "gloss": {
@@ -8284,8 +8283,8 @@
         "gappedFrame": "Does your company ____ ____ a report every year?"
       },
       {
-        "frame": "Did they put out any news about the new manager?",
-        "gappedFrame": "Did they ____ ____ any news about the new manager?",
+        "frame": "They should put out an update about the new manager.",
+        "gappedFrame": "They should ____ ____ an update about the new manager.",
         "fromLessonId": "lesson-78"
       }
     ],
@@ -8305,8 +8304,8 @@
         "gappedFrame": "You can't ____ ____ yet. They're doing an interview in there."
       },
       {
-        "frame": "I'm already at your house. Can I go in and wait for you?",
-        "gappedFrame": "I'm already at your house. Can I ____ ____ and wait for you?",
+        "frame": "I'm already at your house. Can I go in and wait until you come back?",
+        "gappedFrame": "I'm already at your house. Can I ____ ____ and wait until you come back?",
         "fromLessonId": "lesson-77"
       }
     ],
@@ -8329,7 +8328,7 @@
         "frame": "Old cars break down all the time. You should look for a new one.",
         "gappedFrame": "Old cars ____ ____ all the time. You should look for a new one.",
         "fromLessonId": "lesson-77",
-        "noCardSense": ["time", "look"]
+        "noCardSense": ["time", "look", "one"]
       }
     ],
     "gloss": {
@@ -8351,7 +8350,7 @@
     "gloss": {
       "es": "rol"
     },
-    "definition": "what someone does in a team or in a piece of work"
+    "definition": "what someone does on a team or in a piece of work"
   },
   {
     "id": "word-377",
@@ -8412,7 +8411,7 @@
       {
         "frame": "I haven't made a decision yet. Can I call you tomorrow?",
         "gappedFrame": "I haven't made a ____ yet. Can I call you tomorrow?",
-        "noCardSense": ["made"]
+        "noCardSense": ["made", "call"]
       }
     ],
     "gloss": {
@@ -8458,7 +8457,7 @@
       {
         "frame": "I don't care about the salary. I just want to like my job.",
         "gappedFrame": "I don't ____ about the salary. I just want to like my job.",
-        "noCardSense": ["just", "like"]
+        "noCardSense": ["just"]
       }
     ],
     "gloss": {
@@ -8504,7 +8503,8 @@
     "frames": [
       {
         "frame": "Which station do I get off at for the office?",
-        "gappedFrame": "Which station do I ____ ____ at for the office?"
+        "gappedFrame": "Which station do I ____ ____ at for the office?",
+        "noCardSense": ["station"]
       }
     ],
     "gloss": {

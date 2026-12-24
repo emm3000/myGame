@@ -196,6 +196,6 @@
       "I don't want to cause problems for my team, and work won't be the same without them.",
       "I have to give the new company an answer tomorrow."
     ],
-    "noCardSense": ["last", "like", "take", "took"]
+    "noCardSense": ["last", "took", "one", "take", "work"]
   }
 ]

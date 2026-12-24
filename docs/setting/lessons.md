@@ -1122,7 +1122,7 @@ Round 4 of ADR 064 (#3275), drafted by Claude Opus 5.6: a work lesson, a band le
 
 | Lemma | Part of speech | Source | NGSL 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|---|
-| role | noun | work | 468 | What was your role in that project? | What was your ____ in that project? | rol | what someone does in a team or in a piece of work |
+| role | noun | work | 468 | What was your role in that project? | What was your ____ in that project? | rol | what someone does on a team or in a piece of work |
 | manager | noun | work | 661 | I can't approve that. You'll have to ask my manager. | I can't approve that. You'll have to ask my ____. | gerente | the person at work who tells a team what to do and helps them do it |
 | offer | noun | work | 237 | They made me an offer, but I need a day to think about it. | They made me an ____, but I need a day to think about it. | oferta | what a company says it will give you if you work for them |
 | salary | noun | work | 1816 | They pay a good salary, but the hours are long. | They pay a good ____, but the hours are long. | sueldo | the money that a company gives you every month or every year for your work |
@@ -1212,6 +1212,6 @@ One text closes each run of four band lessons from lesson 31 through lesson 66 (
 
 ### text-10, lesson 78
 
-**Title:** *Stay or Go?* **Lessons:** 74, 75, 77 and 78, two work lessons and two band lessons. **Tokens:** 149. **In no card sense:** *last*, *like*, *take*, *took*.
+**Title:** *Stay or Go?* **Lessons:** 74, 75, 77 and 78, two work lessons and two band lessons. **Tokens:** 149. **In no card sense:** *last*, *took*, *one*, *take*, *work*.
 
 > I like my team, but we haven't had a new project since last year, and I like a challenge. A month ago, I applied for a job at another company. I didn't think I had enough experience, but the interview was easy. The process took a few weeks. This morning, I was standing in the office, holding my phone, when I saw the email. It was an offer! The salary is good, but I care more about the role, and it's bigger than the one I have now. I talked to my manager, and she was nice about it. She said it's my decision, and I should take at least a day to think about it. Would I rather stay or go? I don't want to cause problems for my team, and work won't be the same without them. I have to give the new company an answer tomorrow.
