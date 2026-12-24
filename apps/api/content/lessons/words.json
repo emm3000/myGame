@@ -5723,7 +5723,7 @@
         "fromLessonId": "lesson-49",
         "frame": "He's just a kid. You can't ask him to do that.",
         "gappedFrame": "He's just a ____. You can't ask him to do that.",
-        "noCardSense": ["just"]
+        "noCardSense": ["just", "ask"]
       }
     ],
     "gloss": {
@@ -5889,7 +5889,7 @@
         "fromLessonId": "lesson-50",
         "frame": "You can call me any time, day or night.",
         "gappedFrame": "You can call me any time, day or ____.",
-        "noCardSense": ["call", "time", "day"]
+        "noCardSense": ["call", "time"]
       }
     ],
     "gloss": {
