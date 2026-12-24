@@ -19,14 +19,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: dockerfile-default
+          - name: new-default
             limits: ""
-          - name: heap-5632m
-            limits: "-J-Xmx5632m --parallelism=2"
+          - name: old-default
+            limits: "-J-Xmx5g --parallelism=2"
           - name: young-1g
             limits: "-J-Xmx5g -J-XX:MaxNewSize=1g --parallelism=2"
-          - name: heap-5632m-young-1g
-            limits: "-J-Xmx5632m -J-XX:MaxNewSize=1g --parallelism=2"
     env:
       LIMITS: ${{ matrix.limits }}
       BUILDER_MEMORY: 8g
@@ -81,12 +79,12 @@ jobs:
           started=$(date +%s)
           status=0
           docker buildx build --builder bounded --progress plain \
-            --build-arg "NATIVE_BUILD_LIMITS=$LIMITS -J-Xlog:gc,gc+init" \
+            --build-arg "NATIVE_BUILD_LIMITS=$LIMITS -J-Xlog:gc,gc+init,gc+heap" \
             "$RUNNER_TEMP/native-inputs/apps/backend" > "$RUNNER_TEMP/build.log" 2>&1 || status=$?
           kill "$sampler"
           read -r peak anon_peak < "$RUNNER_TEMP/peaks"
           log="$RUNNER_TEMP/build.log"
-          grep -vE '\[gc *\]|Download' "$log" | tail -n 260
+          grep -vE '\[gc[ ,]|Download' "$log" | tail -n 260
           {
             echo "### $LIMITS"
             echo '```'
@@ -101,6 +99,10 @@ jobs:
               /Pause Full/ { full++ }
               match($0, /\[[0-9.]+s\]/) { last = substr($0, RSTART + 1, RLENGTH - 3) }
               END { if (last > 0) printf "gc log: %d pauses, %d full, %.1f s of %.1f s, %.1f%%\n", count, full, total, last, 100 * total / last }'
+            echo "old generation after each full collection, the five fullest:"
+            grep -A8 'Pause Full' "$log" | grep -oE '(ParOldGen|PSOldGen).*' | sort -t'>' -k2 -n -u | tail -n 5 || true
+            grep -E 'Pause Full' "$log" | sort -t'>' -k2 -n | tail -n 5 || true
+            grep -B8 'Pause Full' "$log" | grep -E 'ParOldGen|PSYoungGen' | sort -t'>' -k2 -n | tail -n 10 || true
             grep -E 'Peak RSS|GC warning|OutOfMemoryError|Finished generating|Failed generating|\[gc,init *\]' "$log" || true
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
