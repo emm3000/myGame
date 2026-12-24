@@ -155,7 +155,7 @@ Each frame follows the frame rule as lesson 1's does: its lemma once, in its own
 | earn | verb | 926 | I earn money at the farm. | I ____ money at the farm. | ganar (más formal) |
 | river | noun | 1176 | Our town is on a river. | Our town is on a ____. | río |
 | ready | adjective | 774 | Is the food ready? | Is the food ____? | listo |
-| station | noun | 709 | They'll build a station in our city. | They'll build a ____ in our city. | estación |
+| station | noun | 709 | Many people work at the station. | Many people work at the ____. | estación |
 
 ### Lesson 10
 
@@ -1394,7 +1394,7 @@ Twelve shipped frames of nine entries taught a false sense or failed a right ans
 | Lemma | From | New frame |
 |---|---|---|
 | full | lesson-18 | The city is full of people in the summer. |
-| station | anchor | They'll build a station in our city. |
+| station | anchor | Many people work at the station. |
 | station | lesson-18 | I'll wait for you in the station. |
 | station | lesson-21 | What time does the station close? |
 | try | lesson-25 | Can you try to find my report? |

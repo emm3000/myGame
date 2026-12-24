@@ -1121,8 +1121,8 @@
     "partOfSpeech": "noun",
     "frames": [
       {
-        "frame": "They'll build a station in our city.",
-        "gappedFrame": "They'll build a ____ in our city."
+        "frame": "Many people work at the station.",
+        "gappedFrame": "Many people work at the ____."
       },
       {
         "frame": "I'll wait for you in the station.",
