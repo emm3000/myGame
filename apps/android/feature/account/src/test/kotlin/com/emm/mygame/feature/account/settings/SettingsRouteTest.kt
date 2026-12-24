@@ -218,6 +218,29 @@ class SettingsRouteTest {
     }
 
     @Test
+    fun `no row of Settings moves when a review falls due while it is open`() {
+        learners.hold(nothingDue)
+        shownSettings()
+        val beforeTheReview: Map<String, Dp> = rowTops()
+
+        learners.hold(twoReviewsDue)
+        composeRule.waitForIdle()
+
+        assertEquals(beforeTheReview, rowTops())
+    }
+
+    @Test
+    fun `no row of Settings moves when the learner is first read while it is open`() {
+        shownSettings()
+        val beforeTheLearner: Map<String, Dp> = rowTops()
+
+        learners.hold(nothingDue)
+        composeRule.waitForIdle()
+
+        assertEquals(beforeTheLearner, rowTops())
+    }
+
+    @Test
     @Config(qualifiers = "es-w360dp-h640dp")
     fun `no row moves at the foot of Settings when the session read answers a confirmed email`() {
         assertRowsStayAtTheFootWhen(verifiedSession)
