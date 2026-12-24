@@ -43,7 +43,7 @@ A feature's word is its directory under `apps/api/src`, the same in every column
 | Feature | `core:model` and `core:network` | Drawn in |
 |---|---|---|
 | `account` | `account` | `feature:account`; the player's language in `app`'s `account` |
-| `learning` | `learning`, with the port `FinishedTalks` and a talk's six tasks in `core:model`'s `learning/talk` only | `feature:learning`; the lessons in `feature:lessons` |
+| `learning` | `learning`, with the port `FinishedTalks`, a talk's six tasks and the 30 days its count covers (`talkPeriodOf`) in `core:model`'s `learning/talk` only | `feature:learning`; the lessons in `feature:lessons`; the count of finished talks in `feature:account`'s settings |
 | `placement` | `placement` | `feature:placement` |
 | `platform` | `core:network` only | `app`: the composition root and `navigation` |
 | `shell` | none: no api directory | `feature:shell` |
@@ -97,6 +97,7 @@ Starting a lesson:
 - The practice of a sitting's missed words is the destination `PracticeMissed`, which carries their ids, drawn by the same route with `LessonVisit.PracticeMissed`. The end of the reviews opens it above itself, and its last sentence goes back there. `Practice` keeps its name and no field, so a back stack saved before this destination existed still opens.
 - A talk is the destination `Talk`, with no field: which task it opens on is read from `FinishedTalks`. The Review tab opens it above itself, and it follows no learner read, since it sends nothing and changes no word.
 - The end of the reviews gives its place to the next step: `Navigator.openInPlaceOf` puts `LessonWords` or `Review` where `Review` or `LessonReviews` stood, so back never returns to an ended sitting.
+- Settings draws nothing until `FinishedTalks` has answered, so its line of the finished talks moves no row.
 - Settings is a screen off the Me tab: Me opens it through `Navigator.openAbove`, so the bar stays, back returns to Me and a tab change closes it. A back stack saved while Settings was the tab's root is restored with Me under it (`SavedBackStackSerializer`).
 - The header's back link returns to the root of the tab underneath (`ShellNavigation.tabUnder`), and is gone on a tab's root.
 - `app`'s `apps/android/app/src/main/kotlin/com/emm/mygame/navigation/SignedInFrame.kt` wraps the frame in the player's language and builds its `ShellNavigation` from `Navigator`.

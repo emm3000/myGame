@@ -45,6 +45,8 @@
     <string name="settings_saved">Guardado.</string>
     <string name="settings_saving">Guardando…</string>
     <string name="settings_sign_out">Salir</string>
+    <string name="settings_talks">Charlas terminadas del {start} al {end}: {count}. La última: {day}.</string>
+    <string name="settings_talks_none">Charlas terminadas del {start} al {end}: 0.</string>
     <string name="settings_theme_dark">Oscuro</string>
     <string name="settings_theme_light">Claro</string>
     <string name="settings_theme_system">Sistema</string>
