@@ -9,9 +9,7 @@ import com.emm.mygame.core.model.account.PlayerScaffold
 import com.emm.mygame.core.model.account.RestoreResult
 import com.emm.mygame.core.model.account.ScaffoldChangeResult
 import com.emm.mygame.core.model.account.SessionRepository
-import com.emm.mygame.core.model.account.SignInRefusal
 import com.emm.mygame.core.model.account.SignInResult
-import com.emm.mygame.core.model.account.SignUpRefusal
 import com.emm.mygame.core.model.account.SignUpResult
 import com.emm.mygame.core.model.account.SignedInPlayer
 import com.emm.mygame.core.model.account.VerificationResendResult
@@ -25,6 +23,7 @@ import com.emm.mygame.core.network.generated.models.ScaffoldChange
 import com.emm.mygame.core.network.generated.models.SignInRequest
 import com.emm.mygame.core.network.generated.models.SignUpRequest
 import com.emm.mygame.core.network.generated.models.VerifyEmailRequest
+import com.emm.mygame.core.network.platform.StoredToken
 import com.emm.mygame.core.network.platform.TokenStore
 import com.emm.mygame.core.network.platform.WireRefusal
 import com.emm.mygame.core.network.platform.bareKind
@@ -78,18 +77,20 @@ internal class ApiSessionRepository(
         }
 
     override suspend fun restore(): RestoreResult = withContext(ioDispatcher) {
-        if (tokenStore.read() == null) {
-            RestoreResult.SignedOut
-        } else {
-            try {
-                val read: LanguageRead = languages.sending()
-                restoredOrSignedOut(api.authSessionGet(), read)
-            } catch (expectedOutage: IOException) {
-                RestoreResult.Unreachable
-            } catch (expectedMalformedBody: SerializationException) {
-                RestoreResult.Unreachable
-            }
+        when (tokenStore.stored()) {
+            StoredToken.Absent -> RestoreResult.SignedOut
+            StoredToken.Unreadable -> RestoreResult.Unreadable
+            is StoredToken.Held -> askedSession()
         }
+    }
+
+    private suspend fun askedSession(): RestoreResult = try {
+        val read: LanguageRead = languages.sending()
+        restoredOrSignedOut(api.authSessionGet(), read)
+    } catch (expectedOutage: IOException) {
+        RestoreResult.Unreachable
+    } catch (expectedMalformedBody: SerializationException) {
+        RestoreResult.Unreachable
     }
 
     override suspend fun resendVerification(): VerificationResendResult = withContext(ioDispatcher) {
@@ -185,12 +186,6 @@ internal class ApiSessionRepository(
         return if (isTokenRefused) EmailVerificationResult.LinkRefused else EmailVerificationResult.Unreachable
     }
 
-    private fun sentOrNotSent(response: Response<Unit>): VerificationResendResult = when (response.code()) {
-        HttpURLConnection.HTTP_NO_CONTENT -> VerificationResendResult.Sent
-        HttpURLConnection.HTTP_UNAVAILABLE -> VerificationResendResult.MailNotSent
-        else -> VerificationResendResult.Unreachable
-    }
-
     private fun changedOrRefused(response: Response<Player>, read: LanguageRead): ScaffoldChangeResult {
         val player: Player? = response.body()
         if (response.isSuccessful && player != null) {
@@ -208,29 +203,22 @@ internal class ApiSessionRepository(
                 languages.answered(read, player)
                 RestoreResult.SignedIn(player.toSignedInPlayer())
             }
-            response.code() == HttpURLConnection.HTTP_UNAUTHORIZED -> RestoreResult.SignedOut
+            response.code() == HttpURLConnection.HTTP_UNAUTHORIZED -> tokenStore.answerAfterRefusal()
             else -> RestoreResult.Unreachable
         }
     }
 }
 
-private fun BareApiError.Kind?.toSignInRefusal(): SignInRefusal =
-    if (this == BareApiError.Kind.InvalidCredentials) SignInRefusal.InvalidCredentials else SignInRefusal.Unrecognized
+private fun TokenStore.answerAfterRefusal(): RestoreResult =
+    if (stored() == StoredToken.Absent) RestoreResult.SignedOut else RestoreResult.Unreadable
+
+private fun sentOrNotSent(response: Response<Unit>): VerificationResendResult = when (response.code()) {
+    HttpURLConnection.HTTP_NO_CONTENT -> VerificationResendResult.Sent
+    HttpURLConnection.HTTP_UNAVAILABLE -> VerificationResendResult.MailNotSent
+    else -> VerificationResendResult.Unreachable
+}
 
 private val clientErrorCodes: IntRange = HttpURLConnection.HTTP_BAD_REQUEST until HttpURLConnection.HTTP_INTERNAL_ERROR
-
-private fun BareApiError.Kind?.toSignUpRefusal(): SignUpRefusal = when (this) {
-    BareApiError.Kind.WeakPassword -> SignUpRefusal.WeakPassword
-    BareApiError.Kind.EmailTaken -> SignUpRefusal.EmailTaken
-    BareApiError.Kind.MalformedEmail -> SignUpRefusal.MalformedEmail
-    else -> SignUpRefusal.Unrecognized
-}
-
-private fun BareApiError.Kind?.toPasswordResetRefusal(): PasswordResetResult = when (this) {
-    BareApiError.Kind.TokenInvalid -> PasswordResetResult.LinkRefused
-    BareApiError.Kind.WeakPassword -> PasswordResetResult.WeakPassword
-    else -> PasswordResetResult.Unreachable
-}
 
 private fun PlayerLanguages.answered(read: LanguageRead, player: Player) {
     answered(

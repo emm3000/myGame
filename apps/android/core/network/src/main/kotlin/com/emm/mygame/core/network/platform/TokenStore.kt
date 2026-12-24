@@ -23,22 +23,21 @@ class TokenStore(private val file: File, private val cipher: TokenCipher) {
         sessionChanges += listener
     }
 
-    internal fun read(): String? = synchronized(lock) {
-        if (isErased || !file.exists()) return null
-        try {
-            cipher.decrypt(file.readBytes()).decodeToString()
-        } catch (expectedLostKey: GeneralSecurityException) {
-            forgotten()
-        } catch (expectedShortCiphertext: IllegalArgumentException) {
-            forgotten()
-        } catch (expectedProviderFailure: ProviderException) {
-            forgotten()
-        }
-    }
+    internal fun read(): String? = (stored() as? StoredToken.Held)?.token
 
-    private fun forgotten(): String? {
-        erase()
-        return null
+    internal fun stored(): StoredToken = synchronized(lock) {
+        if (isErased || !file.exists()) return StoredToken.Absent
+        val sealed: ByteArray = file.readBytes()
+        if (sealed.isEmpty()) return StoredToken.Absent
+        try {
+            StoredToken.Held(cipher.decrypt(sealed).decodeToString())
+        } catch (expectedLostKey: GeneralSecurityException) {
+            StoredToken.Unreadable
+        } catch (expectedRefusedCiphertext: IllegalArgumentException) {
+            StoredToken.Unreadable
+        } catch (expectedProviderFailure: ProviderException) {
+            StoredToken.Unreadable
+        }
     }
 
     internal fun write(token: String) {

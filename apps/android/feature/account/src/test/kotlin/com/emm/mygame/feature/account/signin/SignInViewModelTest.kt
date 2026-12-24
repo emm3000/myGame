@@ -74,6 +74,19 @@ class SignInViewModelTest {
     }
 
     @Test
+    fun `an app whose token cannot be read opens the form and keeps the takes`() = runTest {
+        recorder.holdTake("This is my home.")
+        FakeTalkTakes(recorder).holdKept(TalkTask.Bug, Instant.parse("2026-12-24T09:00:00Z"))
+        val sessions: FakeSessionRepository = FakeSessionRepository()
+        val viewModel = SignInViewModel(sessions, recorder, isSessionEnded = false)
+
+        sessions.answerRestore(RestoreResult.Unreadable)
+
+        assertEquals(blankForm(SignInUiState.FormStatus.Idle), viewModel.state.value)
+        assertEquals(1 to 2, recorder.heldFrames.size to recorder.heldKeptTakes.size)
+    }
+
+    @Test
     fun `an app opened with a session, or with no answer about it, keeps the takes`() = runTest {
         FakeTalkTakes(recorder).holdKept(TalkTask.Bug, Instant.parse("2026-12-24T09:00:00Z"))
         val sessions: FakeSessionRepository = FakeSessionRepository()

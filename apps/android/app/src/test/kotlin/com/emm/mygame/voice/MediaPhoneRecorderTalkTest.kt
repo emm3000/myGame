@@ -179,16 +179,6 @@ class MediaPhoneRecorderTalkTest {
     }
 
     @Test
-    fun `deleting a talk's take that plays stops it`() = runTest {
-        val phone: MediaPhoneRecorder = playing(firstOfDaily, "talk-DailyUpdate/First.m4a")
-
-        phone.deleteUnfinished()
-        runCurrent()
-
-        assertEquals(ShadowMediaPlayer.State.END, shadowOf(players.single()).state)
-    }
-
-    @Test
     fun `deleting the takes of the talks leaves a frame's take playing`() = runTest {
         val phone: MediaPhoneRecorder =
             playing(frame, "51e396085ae62ea1dd90979d21148c5f8cad7a1a9c5697bfe5a879d4a3dbfd7d.m4a")

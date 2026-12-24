@@ -1,10 +1,12 @@
 package com.emm.mygame.core.network.platform
 
+import java.security.ProviderException
 import kotlin.experimental.xor
 
 class FakeTokenCipher(
     private val encryptFailure: Exception? = null,
-    private val decryptFailure: Exception? = null,
+    var decryptFailure: Exception? = null,
+    private var readsBeforeFailure: Int = Int.MAX_VALUE,
 ) : TokenCipher {
 
     override fun encrypt(plain: ByteArray): ByteArray {
@@ -13,7 +15,8 @@ class FakeTokenCipher(
     }
 
     override fun decrypt(sealed: ByteArray): ByteArray {
-        if (decryptFailure != null) throw decryptFailure
+        if (readsBeforeFailure-- <= 0) throw ProviderException("The keystore stopped answering")
+        decryptFailure?.let { failure: Exception -> throw failure }
         return sealed.copyOfRange(NONCE_BYTES, sealed.size).map { it xor MASK }.toByteArray()
     }
 

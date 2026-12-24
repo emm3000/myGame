@@ -100,7 +100,6 @@ internal class MediaPhoneRecorder(
     override fun deleteUnfinished() {
         queue.launch {
             val recorded: TakeName? = microphone.current?.take
-            if (player.take is TakeName.OfTalk) player.drop()
             if (recorded == null || recorded is TakeName.OfTalk) microphone.dropUnfinishedTake()
             files.talks.deleteUnfinished()
         }

@@ -15,9 +15,9 @@ class FakeTalkTakes(private val recorder: FakePhoneRecorder) : TalkTakes {
 
     var canKeep: Boolean = true
 
-    fun holdKept(task: TalkTask, finishedAt: Instant) {
+    fun holdKept(task: TalkTask, finishedAt: Instant, places: List<TalkPlace> = keptPlaces) {
         finishes[task] = finishedAt
-        keptPlaces.forEach { place: TalkPlace -> recorder.holdTake(TakeName.OfKeptTalk(task, place)) }
+        places.forEach { place: TalkPlace -> recorder.holdTake(TakeName.OfKeptTalk(task, place)) }
     }
 
     override suspend fun keep(task: TalkTask, finishedAt: Instant): Boolean = recorder.queue.answerOf {
