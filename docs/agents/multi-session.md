@@ -11,7 +11,7 @@ One GitHub issue labelled `ready-for-agent`. The label vocabulary is `docs/agent
 ```
 1. Orchestrator SCOPES the issue (inline, cheap) and picks the model table row
 2. scripts/mygame-wave boots one peer per ticket → WRITER   ── own worktree, branch, commits, PR that closes the issue
-3. CI runs `pnpm gate` on the PR
+3. CI runs `pnpm gate` on the PR, but for Java alone `backend` and `backend-native`
 4. Orchestrator delegates → pr-reviewer                     ── MERGE or FIX FIRST, on every PR
 5. scripts/mygame-merge rebase-merges, writes the dispatch-log row, closes the cycle
 ```
@@ -46,7 +46,7 @@ Every dispatch to a peer carries:
 - Read first: `docs/agents/peer.md`, then the ADRs, rules, package `CLAUDE.md` and lore pages the ticket turns on. Never this file.
 - The file list (`fd -e ts`) and their tests, plus the pre-scoped blockers. For a move or refactor, a dependency-closure directive: transitive imports mapped from the consuming layer, non-platform dependencies co-moved.
 - Whether the ticket owes red runs (it adds or changes behavior) and screenshots (it draws a screen); `peer.md` says how.
-- The reply it expects: the PR URL and the gate's exit code.
+- The reply it expects: the PR URL and the gate's exit code. A change `.github/scripts/code-changed.sh` prints `false` for, such as one of Java alone under `apps/backend` other than `MailMessages.java`, owes no gate: its reply says `no gate owed`, with the exit code of each leg it owes (`docs/agents/peer.md`, The reply).
 
 Peers boot through `/wave <issue numbers>`, whose steps are `.claude/skills/wave/SKILL.md`.
 
