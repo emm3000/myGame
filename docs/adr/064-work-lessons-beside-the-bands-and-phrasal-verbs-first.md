@@ -1,5 +1,5 @@
 ---
-status: proposed, section 6 amended 2026-12-24: a shipped frame that is wrong is replaced
+status: proposed, section 1 amended 2026-12-24 to admit *stuck*, a form of *stick*, as a work word, and section 6 amended the same day, so a shipped frame that is wrong is replaced
 date: 2026-12-11
 ---
 # Work lessons beside the bands, and phrasal verbs first
@@ -169,6 +169,14 @@ ADR 037's and ADR 044's meaning.
   it does a headword's. They are never typed answers: `acceptedForms`
   stays what ADR 036's rule 4 made it. Only an off-list entry carries
   the field.
+- **An adjective the list holds only as a form of a headword may be a
+  work word of its own** (the owner, 2026-12-24): *stuck*, in *I'm
+  stuck*, which the NGSL files under *stick*. *stick* cannot teach it,
+  since a frame holds its lemma uninflected. The entry is off-list,
+  `isOffList: true` and `source: work`, and carries
+  `homographs: {"stuck": "stuck"}`, so its frames read as *stuck* and
+  not as *stick*. *stuck* is the only one: another needs the owner's
+  yes.
 - **An NGSL work word stays a word of its band.** It counts in that
   band's progress and placement may sample it, as `bandLinesOf.ts` and
   the placement already count a headword by its rank whatever lesson
