@@ -18,6 +18,10 @@ public record OpenTexts(List<Text> newestFirst) {
             .toList());
   }
 
+  public Optional<Text> newestText() {
+    return newestFirst.stream().findFirst();
+  }
+
   public Optional<Text> find(String textId) {
     return newestFirst.stream().filter(text -> text.id().equals(textId)).findFirst();
   }

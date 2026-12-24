@@ -40,6 +40,21 @@ class OpenTextsTest {
   }
 
   @Test
+  void the_newest_text_is_the_one_of_the_newest_lesson_of_the_stage() {
+    var stage = new Stage(List.of("lesson-1", "lesson-2", "lesson-3"));
+
+    assertThat(OpenTexts.of(List.of(OF_LESSON_2, OF_LESSON_3), stage).newestText())
+        .contains(OF_LESSON_3);
+  }
+
+  @Test
+  void there_is_no_newest_text_when_no_text_is_open() {
+    var stage = new Stage(List.of("lesson-1"));
+
+    assertThat(OpenTexts.of(List.of(OF_LESSON_2, OF_LESSON_3), stage).newestText()).isEmpty();
+  }
+
+  @Test
   void a_placed_out_band_opens_the_text_of_its_lesson() {
     var bands = new InMemoryBandCatalog();
     bands.addLesson(Band.ONE, "lesson-2");

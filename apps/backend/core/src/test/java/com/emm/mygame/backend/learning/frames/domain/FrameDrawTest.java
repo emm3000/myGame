@@ -55,7 +55,14 @@ class FrameDrawTest {
   }
 
   @Test
-  void a_frame_past_the_stage_is_never_drawn_while_the_others_keep_their_index() {
+  void a_frame_past_the_stage_is_never_drawn() {
+    LessonWord home = homeWith(FROM_LESSON_4, FROM_LESSON_2, FROM_LESSON_3);
+
+    assertThat(framesOfSixReviews(home)).doesNotContain(KITCHEN);
+  }
+
+  @Test
+  void the_index_of_a_frame_counts_the_ones_past_the_stage() {
     LessonWord home = homeWith(FROM_LESSON_4, FROM_LESSON_2, FROM_LESSON_3);
 
     assertThat(framesOfSixReviews(home)).containsExactly(WORK, SCHOOL, SCHOOL, WORK, WORK, SCHOOL);

@@ -2,12 +2,10 @@ package com.emm.mygame.backend.learning.frames.domain;
 
 import com.emm.mygame.backend.learning.curriculum.domain.BandCatalog;
 import com.emm.mygame.backend.learning.curriculum.domain.LessonCatalog;
-import com.emm.mygame.backend.learning.curriculum.domain.PlacedOutBands;
 import com.emm.mygame.backend.learning.curriculum.domain.Stage;
 import com.emm.mygame.backend.learning.domain.TextNotFoundException;
 import com.emm.mygame.backend.learning.overview.domain.LearnerSnapshot;
 import com.emm.mygame.backend.learning.overview.domain.StoredLearner;
-import com.emm.mygame.backend.learning.scaffold.domain.WordSupportRule;
 import java.util.List;
 
 public class TextReadings {
@@ -25,26 +23,20 @@ public class TextReadings {
 
   public TextReading readText(String textId, LearnerSnapshot snapshot) {
     StoredLearner learner = snapshot.learner();
-    PlacedOutBands placedOutBands = PlacedOutBands.of(learner.placementScores());
-    Stage stage =
-        Stage.of(lessonCatalog.lessons(), learner.heldWordIds(), placedOutBands, bandCatalog);
+    Stage stage = learner.findStage(lessonCatalog, bandCatalog);
     Text text =
         OpenTexts.of(textCatalog.texts(), stage)
             .find(textId)
             .orElseThrow(TextNotFoundException::new);
-    var supportRule =
-        new WordSupportRule(
-            learner.cards(),
-            lesson -> placedOutBands.cover(lesson, bandCatalog),
-            learner.scaffold());
-    return readSentences(text, new FrameSupport(lessonCatalog, supportRule));
+    var frameSupport = new FrameSupport(lessonCatalog, learner.buildSupportRule(bandCatalog));
+    return readSentences(text, frameSupport);
   }
 
   private TextReading readSentences(Text text, FrameSupport frameSupport) {
     List<List<FrameSpan>> sentences =
         text.sentences().stream()
             .map(sentence -> textCatalog.findTokensOrWholeSentence(text.id(), sentence))
-            .map(tokens -> frameSupport.buildSpans(tokens, (_, _) -> false))
+            .map(tokens -> frameSupport.buildSpans(tokens, Withholding.NOTHING))
             .toList();
     return new TextReading(text.id(), text.title(), sentences);
   }

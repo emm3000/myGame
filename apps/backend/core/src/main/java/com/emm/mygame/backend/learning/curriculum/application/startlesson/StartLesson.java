@@ -63,7 +63,7 @@ public class StartLesson {
       throw new LessonAlreadyStudiedException();
     }
     enterCards(command.playerId(), entering, now);
-    startBand(command.playerId(), lesson, PlacedOutBands.of(learner.placementScores()), now);
+    startBand(command.playerId(), lesson, learner.placedOutBands(), now);
     return new LearnerSnapshot(learners.find(command.playerId()).orElseThrow(), now);
   }
 

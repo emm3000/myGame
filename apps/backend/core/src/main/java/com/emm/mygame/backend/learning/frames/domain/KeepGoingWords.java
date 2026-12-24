@@ -3,8 +3,6 @@ package com.emm.mygame.backend.learning.frames.domain;
 import com.emm.mygame.backend.learning.curriculum.domain.BandCatalog;
 import com.emm.mygame.backend.learning.curriculum.domain.LessonCatalog;
 import com.emm.mygame.backend.learning.curriculum.domain.LessonWord;
-import com.emm.mygame.backend.learning.curriculum.domain.PlacedOutBands;
-import com.emm.mygame.backend.learning.curriculum.domain.Stage;
 import com.emm.mygame.backend.learning.domain.HeldCard;
 import com.emm.mygame.backend.learning.memory.domain.CardSchedule;
 import com.emm.mygame.backend.learning.memory.domain.EnteredCard;
@@ -39,17 +37,12 @@ public class KeepGoingWords {
   public List<KeepGoingWord> offerWords(LearnerSnapshot snapshot) {
     StoredLearner learner = snapshot.learner();
     var wordHelp = new WordHelp(learner, lessonCatalog, bandCatalog, frameCatalog);
-    var frameDraw = new FrameDraw(findStage(learner));
+    var frameDraw = new FrameDraw(learner.findStage(lessonCatalog, bandCatalog));
     return findReadableCards(snapshot).stream()
         .flatMap(held -> findTaughtCard(held).stream())
         .limit(terms.wordsPerRead())
         .map(taught -> readWord(taught, frameDraw, wordHelp))
         .toList();
-  }
-
-  private Stage findStage(StoredLearner learner) {
-    PlacedOutBands placedOutBands = PlacedOutBands.of(learner.placementScores());
-    return Stage.of(lessonCatalog.lessons(), learner.heldWordIds(), placedOutBands, bandCatalog);
   }
 
   private List<HeldCard> findReadableCards(LearnerSnapshot snapshot) {

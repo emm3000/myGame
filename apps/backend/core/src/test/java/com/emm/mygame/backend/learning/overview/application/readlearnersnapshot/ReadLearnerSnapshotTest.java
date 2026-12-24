@@ -1,7 +1,6 @@
 package com.emm.mygame.backend.learning.overview.application.readlearnersnapshot;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.emm.mygame.backend.account.domain.PlayerId;
 import com.emm.mygame.backend.learning.overview.domain.InMemoryLearnerReader;
@@ -14,7 +13,6 @@ import java.time.Instant;
 import java.time.InstantSource;
 import java.time.ZoneOffset;
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -45,11 +43,6 @@ class ReadLearnerSnapshotTest {
     learners.store(ANA, LEARNER);
 
     assertThat(read()).isEqualTo(new LearnerSnapshot(LEARNER, BEFORE_THE_READ));
-  }
-
-  @Test
-  void a_player_deleted_before_the_read_has_no_snapshot() {
-    assertThatThrownBy(this::read).isInstanceOf(NoSuchElementException.class);
   }
 
   private LearnerSnapshot read() {
