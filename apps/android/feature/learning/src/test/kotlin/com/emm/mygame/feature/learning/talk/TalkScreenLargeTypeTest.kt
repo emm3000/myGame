@@ -50,6 +50,26 @@ class TalkScreenLargeTypeTest {
         assertEquals(listOf(true, true), inSight("La toma se cortó y no se guardó. Dila otra vez.", "Grabar"))
     }
 
+    @Test
+    fun `the line of a busy microphone is in sight with Record`() {
+        draw(ready.copy(lost = TalkUiState.LostTake.MicrophoneBusy))
+
+        assertEquals(
+            listOf(true, true),
+            inSight("Una llamada u otra app está usando el micrófono. Inténtalo cuando quede libre.", "Grabar"),
+        )
+    }
+
+    @Test
+    fun `the line of a phone with no room is in sight with Record`() {
+        draw(ready.copy(lost = TalkUiState.LostTake.NoRoom))
+
+        assertEquals(
+            listOf(true, true),
+            inSight("No hay espacio en tu teléfono para grabar. Libera espacio e inténtalo de nuevo.", "Grabar"),
+        )
+    }
+
     private fun inSight(vararg lines: String): List<Boolean> =
         lines.map { line: String -> composeRule.onNode(hasText(line)).isDisplayed() }
 

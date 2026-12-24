@@ -178,6 +178,24 @@ class TalkScreenTest {
     }
 
     @Test
+    fun `a busy microphone says that a call or another app has it`() {
+        draw(ready.copy(lost = LostTake.MicrophoneBusy))
+
+        composeRule
+            .onNode(hasText("Una llamada u otra app está usando el micrófono. Inténtalo cuando quede libre."))
+            .assertExists()
+    }
+
+    @Test
+    fun `a phone with no room says so`() {
+        draw(ready.copy(lost = LostTake.NoRoom))
+
+        composeRule
+            .onNode(hasText("No hay espacio en tu teléfono para grabar. Libera espacio e inténtalo de nuevo."))
+            .assertExists()
+    }
+
+    @Test
     fun `a denied microphone links to the phone's settings`() {
         draw(ready.copy(recorder = Recorder.Denied))
 

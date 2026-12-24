@@ -190,6 +190,8 @@ const fixedCopyKeyList = [
   'android.learning.talk_leave',
   'android.learning.talk_leave_no',
   'android.learning.talk_leave_yes',
+  'android.learning.talk_microphone_busy',
+  'android.learning.talk_no_room',
   'android.learning.talk_private',
   'android.learning.talk_problem_opening',
   'android.learning.talk_problem_question_1',

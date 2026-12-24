@@ -235,6 +235,8 @@
   "android.learning.talk_leave": "¿Salir? Se borrará lo que grabaste.",
   "android.learning.talk_leave_no": "Quedarme",
   "android.learning.talk_leave_yes": "Salir",
+  "android.learning.talk_microphone_busy": "Una llamada u otra app está usando el micrófono. Inténtalo cuando quede libre.",
+  "android.learning.talk_no_room": "No hay espacio en tu teléfono para grabar. Libera espacio e inténtalo de nuevo.",
   "android.learning.talk_private": "No se envía nada. Se queda en este teléfono.",
   "android.learning.talk_problem_opening": "En uno de mis proyectos tuvimos un problema con…",
   "android.learning.talk_problem_question_1": "¿Cuál era el problema?",

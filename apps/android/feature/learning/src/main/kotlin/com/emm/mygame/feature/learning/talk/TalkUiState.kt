@@ -45,5 +45,7 @@ sealed interface TalkUiState {
     enum class LostTake {
         TooShort,
         Cut,
+        MicrophoneBusy,
+        NoRoom,
     }
 }
