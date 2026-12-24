@@ -21,36 +21,39 @@ import com.emm.mygame.feature.lessons.LessonsLanguages
 import com.emm.mygame.feature.lessons.words.aloud.OwnSentence
 import kotlin.time.Instant
 
+private val previewWords: List<LearnerSnapshot.WordReading> = listOf(
+    LearnerSnapshot.WordReading(
+        id = WordId("word-home"),
+        word = "home",
+        frame = listOf(
+            previewSpan(text = "This "),
+            previewSpan(text = "is", support = previewSupport(WordSupport.Shown.OnTap, "es")),
+            previewSpan(text = " my "),
+            previewSpan(text = "home", isReadWord = true),
+            previewSpan(text = "."),
+        ),
+        support = previewSupport(WordSupport.Shown.Beside, "hogar"),
+    ),
+    LearnerSnapshot.WordReading(
+        id = WordId("word-water"),
+        word = "water",
+        frame = listOf(
+            previewSpan(text = "I "),
+            previewSpan(text = "drink", support = previewSupport(WordSupport.Shown.Beside, "beber")),
+            previewSpan(text = " "),
+            previewSpan(text = "water", isReadWord = true),
+            previewSpan(text = "."),
+        ),
+        support = previewSupport(WordSupport.Shown.OnTap, "agua"),
+    ),
+)
+
 private val previewReading: LessonWordsUiState.Reading = LessonWordsUiState.Reading(
     number = 1,
     theme = "A day at work",
-    words = listOf(
-        LearnerSnapshot.WordReading(
-            id = WordId("word-home"),
-            word = "home",
-            frame = listOf(
-                previewSpan(text = "This "),
-                previewSpan(text = "is", support = previewSupport(WordSupport.Shown.OnTap, "es")),
-                previewSpan(text = " my "),
-                previewSpan(text = "home", isReadWord = true),
-                previewSpan(text = "."),
-            ),
-            support = previewSupport(WordSupport.Shown.Beside, "hogar"),
-        ),
-        LearnerSnapshot.WordReading(
-            id = WordId("word-water"),
-            word = "water",
-            frame = listOf(
-                previewSpan(text = "I "),
-                previewSpan(text = "drink", support = previewSupport(WordSupport.Shown.Beside, "beber")),
-                previewSpan(text = " "),
-                previewSpan(text = "water", isReadWord = true),
-                previewSpan(text = "."),
-            ),
-            support = previewSupport(WordSupport.Shown.OnTap, "agua"),
-        ),
-    ),
+    words = previewWords,
     index = 0,
+    outLoudWords = previewWords,
     keptCount = 0,
     shownSupport = null,
     voice = VoiceControlsState(

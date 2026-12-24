@@ -24,6 +24,7 @@ internal fun LearnerSnapshot.firstPartOf(lesson: LessonId, voice: VoiceControlsS
         theme = shown.theme,
         words = shown.readings,
         index = 0,
+        outLoudWords = shown.readings,
         keptCount = 0,
         shownSupport = null,
         voice = voice,
@@ -44,6 +45,7 @@ private fun LessonVisit.Again.firstPartOf(reading: LessonReading, voice: VoiceCo
         theme = theme,
         words = reading.words,
         index = 0,
+        outLoudWords = reading.words,
         keptCount = reading.keptCount,
         shownSupport = null,
         voice = voice,
@@ -86,7 +88,36 @@ private fun LearnerWords.Word.toWordReading(): LearnerSnapshot.WordReading = Lea
 )
 
 internal fun LessonWordsUiState.Reading.outLoud(): LessonWordsUiState.OutLoud =
-    outLoudOver(words = words, voice = voice, offersOwnSentence = true)
+    outLoudOver(words = outLoudWords, voice = voice, offersOwnSentence = true)
+
+internal fun LessonWordsUiState.Open.resumedFrom(left: LessonWordsUiState.Open): LessonWordsUiState.Open = when (left) {
+    is LessonWordsUiState.Reading -> resumedInFirstPart(left)
+    is LessonWordsUiState.OutLoud -> resumedOutLoud(left)
+}
+
+private fun LessonWordsUiState.Open.resumedInFirstPart(left: LessonWordsUiState.Reading): LessonWordsUiState.Open =
+    when (this) {
+        is LessonWordsUiState.Reading -> copy(index = indexResumedFrom(left))
+        is LessonWordsUiState.OutLoud -> this
+    }
+
+private fun LessonWordsUiState.Open.resumedOutLoud(left: LessonWordsUiState.OutLoud): LessonWordsUiState.OutLoud =
+    when (this) {
+        is LessonWordsUiState.Reading -> outLoud().resumedFrom(left)
+        is LessonWordsUiState.OutLoud -> resumedFrom(left)
+    }
+
+internal fun LessonWordsUiState.shownWordIds(): Set<WordId>? = when (this) {
+    is LessonWordsUiState.Open -> wordIds
+    is LessonWordsUiState.EveryWordKept, is LessonWordsUiState.NothingToPractice -> emptySet()
+    LessonWordsUiState.Loading, LessonWordsUiState.Failed, LessonWordsUiState.NothingToRead -> null
+}
+
+internal fun LearnerSnapshot.keptWordIds(): Set<WordId> = lessons
+    .flatMap(LearnerSnapshot.Lesson::words)
+    .filter { held: LearnerSnapshot.Word -> held.word == null }
+    .map(LearnerSnapshot.Word::id)
+    .toSet()
 
 private fun outLoudOver(
     words: List<LearnerSnapshot.WordReading>,

@@ -24,6 +24,7 @@ class LessonWordsListenScreenTest {
         theme = "A day at work",
         words = listOf(homeWord, waterWord),
         index = 0,
+        outLoudWords = listOf(homeWord, waterWord),
         keptCount = 0,
         shownSupport = null,
         voice = quietVoice,

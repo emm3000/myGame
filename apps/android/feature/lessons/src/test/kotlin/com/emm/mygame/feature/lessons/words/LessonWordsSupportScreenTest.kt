@@ -141,6 +141,7 @@ class LessonWordsSupportScreenTest {
         theme = "A day at work",
         words = listOf(word),
         index = 0,
+        outLoudWords = listOf(word),
         keptCount = 0,
         shownSupport = shownSupport,
         voice = quietVoice,

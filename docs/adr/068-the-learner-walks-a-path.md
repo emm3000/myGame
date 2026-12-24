@@ -207,8 +207,14 @@ dropped before it is drawn. The word on screen stays, with its sentence
 and its recording, until the learner moves on, as the end of the reviews
 stays (section 5); with none left ahead, the way on is *Go back*. A read
 that fails leaves the practice as it is, and is sent again a minute
-later. A hidden practice reads nothing. The practice of the missed words
-does the same.
+later. A hidden practice reads nothing, and one with no word ahead sends
+nothing at a due instant. The practice of the missed words does the same.
+
+**A word due between the two answers of an opening is dropped too**
+(#3251). The learner and the words are read at once, so a word can fall
+due after the words are answered and before the learner is: `nextDueAt`
+no longer names it. The learner's answer sends that word with no English
+(section 7), so a word ahead that it keeps back is dropped.
 
 ### 5. The end of the reviews
 
@@ -298,6 +304,19 @@ neither can be drawn with a word missing.
   morning's review. It is content's to tune. The owner accepted on
   2026-12-16 that a word this close to its review is neither shown nor
   practiced.
+- ***Study again* left open follows the rule too** (#3251). It reads the
+  learner with the lesson, and reads both again at `nextDueAt`, as the
+  practice does (section 4). A word ahead that is kept by then is
+  dropped from the words and counted with those kept, and *Out loud*
+  takes none that came due during the words, one already walked
+  included. With none left for it, the lesson says that its words are
+  close to their review. The word on screen stays until the learner
+  moves on, and a read that fails leaves the lesson as it is and is sent
+  again a minute later. Hidden, it reads nothing; shown again, it draws
+  no word until the answer, then goes on in the part and at the word it
+  was left on, with the own sentence being written there. A lesson's
+  first study does not read again: its words were never reviewed, so
+  case 1 shows them.
 - **Case 3 is a small, known price.** The word returns within 10
   minutes, primed. Section 11 gives the figure: a Good there moves its
   stability from 0.61 to 0.66 days, and its next review is a day later.
@@ -357,6 +376,7 @@ How they keep the rules:
 | a lesson's card | its words kept back | its words whose `word` is null |
 | Me | each list's count | the words sent for the list, plus its kept count |
 | the practice of the missed words, all kept by then | the words kept back | the missed words it was opened with |
+| *Study again*, left open | its words kept back | the lesson's `keptCount`, plus the words ahead dropped since |
 | the words of a lesson, the placement | the place in the list, *Word 2 of 5* | the list's order and length |
 | wherever a lesson is named by its number | the lesson's number | its place among the lessons of `GET /learner` |
 

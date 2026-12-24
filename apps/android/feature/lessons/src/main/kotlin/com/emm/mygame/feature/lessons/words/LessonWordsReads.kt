@@ -1,8 +1,10 @@
 package com.emm.mygame.feature.lessons.words
 
+import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.model.learning.lessons.LessonReadingRepository
 import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerRepository
+import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.learning.reads.failedReadRetry
 import com.emm.mygame.core.model.learning.reads.gapOf
 import com.emm.mygame.core.model.learning.reads.serverNow
@@ -30,36 +32,62 @@ class LessonWordsReads(
 
     fun now(): Instant? = gap?.let { known: Duration -> serverNow(clock, known) }
 
-    fun partsOf(visit: LessonVisit, voice: () -> VoiceControlsState): Flow<LessonWordsUiState> = flow {
-        if (visit is LessonVisit.OfLesson) emit(firstPartOf(visit, voice())) else followPractice(visit, voice)
-    }
-
-    private suspend fun FlowCollector<LessonWordsUiState>.followPractice(
+    fun readsOf(
         visit: LessonVisit,
         voice: () -> VoiceControlsState,
-    ): Unit = coroutineScope {
-        val firstReadAgain: Deferred<Instant?> = async { nextReadOnPhone() }
-        val first: LessonWordsUiState = firstPartOf(visit, voice())
-        emit(first)
-        if (first !is LessonWordsUiState.OutLoud) return@coroutineScope firstReadAgain.cancel()
-        var readAgainAt: Instant? = firstReadAgain.await()
+        hasWordsAhead: () -> Boolean,
+    ): Flow<LessonWordsRead> = flow {
+        if (visit is LessonVisit.Study) return@flow emit(LessonWordsRead.Opened(firstPartOf(visit, voice())))
+        val nextReadAt: Instant? = open(visit, voice)
+        followDueWords(visit, voice, hasWordsAhead, firstReadAt = nextReadAt)
+    }
+
+    private suspend fun FlowCollector<LessonWordsRead>.open(
+        visit: LessonVisit,
+        voice: () -> VoiceControlsState,
+    ): Instant? = coroutineScope {
+        val learnerRead: Deferred<LearnerDueWords> = async { readDueWords() }
+        val firstPart: LessonWordsUiState = firstPartOf(visit, voice())
+        emit(LessonWordsRead.Opened(firstPart))
+        if (firstPart !is LessonWordsUiState.Open) {
+            learnerRead.cancel()
+            return@coroutineScope null
+        }
+        val dueWords: LearnerDueWords = learnerRead.await()
+        emit(LessonWordsRead.StillShown(firstPart.wordIds - dueWords.keptWords))
+        dueWords.nextReadAt
+    }
+
+    private suspend fun FlowCollector<LessonWordsRead>.followDueWords(
+        visit: LessonVisit,
+        voice: () -> VoiceControlsState,
+        hasWordsAhead: () -> Boolean,
+        firstReadAt: Instant?,
+    ) {
+        var readAgainAt: Instant? = firstReadAt
         while (readAgainAt != null) {
             delay(readAgainAt - clock.now())
-            val nextReadAt: Instant? = nextReadOnPhone()
-            val read: LessonWordsUiState = firstPartOf(visit, voice())
-            emit(read)
-            readAgainAt = if (read == LessonWordsUiState.Failed) retryBefore(nextReadAt) else nextReadAt
+            if (!hasWordsAhead()) return
+            val nextReadAt: Instant? = readDueWords().nextReadAt
+            val stillShown: Set<WordId>? = firstPartOf(visit, voice()).shownWordIds()
+            if (stillShown != null) emit(LessonWordsRead.StillShown(stillShown))
+            readAgainAt = if (stillShown == null) retryBefore(nextReadAt) else nextReadAt
         }
     }
 
     private fun retryBefore(nextReadAt: Instant?): Instant =
         listOfNotNull(nextReadAt, clock.now() + failedReadRetry).min()
 
-    private suspend fun nextReadOnPhone(): Instant? = when (val answer: LearnerReadResult = learner.read()) {
-        is LearnerReadResult.Read ->
-            answer.learner.nextDueAt?.let { dueAt: Instant -> dueAt - gapOf(answer.learner.readAt, clock) }
-        LearnerReadResult.Unreachable -> clock.now() + failedReadRetry
+    private suspend fun readDueWords(): LearnerDueWords = when (val answer: LearnerReadResult = learner.read()) {
+        is LearnerReadResult.Read -> dueWordsOf(answer.learner)
+        LearnerReadResult.Unreachable ->
+            LearnerDueWords(nextReadAt = clock.now() + failedReadRetry, keptWords = emptySet())
     }
+
+    private fun dueWordsOf(read: LearnerSnapshot): LearnerDueWords = LearnerDueWords(
+        nextReadAt = read.nextDueAt?.let { dueAt: Instant -> dueAt - gapOf(read.readAt, clock) },
+        keptWords = read.keptWordIds(),
+    )
 
     private suspend fun firstPartOf(visit: LessonVisit, voice: VoiceControlsState): LessonWordsUiState = when (visit) {
         is LessonVisit.Study -> firstPartToStudy(visit, voice)
@@ -76,4 +104,6 @@ class LessonWordsReads(
             }
             LearnerReadResult.Unreachable -> LessonWordsUiState.Failed
         }
+
+    private data class LearnerDueWords(val nextReadAt: Instant?, val keptWords: Set<WordId>)
 }

@@ -73,7 +73,7 @@ class StudyAgainNavigationTest : SignedInScreenFixture() {
     }
 
     @Test
-    fun `a lesson studied again and rebuilt with its back stack keeps its title and sends only its own read`() {
+    fun `a lesson studied again and rebuilt with its back stack keeps its title and sends only its own reads`() {
         lessonReadings.answerLesson(twoWords)
         showing(
             Destination.Home,
@@ -85,7 +85,7 @@ class StudyAgainNavigationTest : SignedInScreenFixture() {
 
         composeRule.onNode(hasText("Lección 1")).assertIsDisplayed()
         composeRule.onNode(hasText(STUDIED_THEME)).assertIsDisplayed()
-        assertEquals(listOf(listOf(firstLesson), 0), listOf(lessonReadings.reads, learner.readCount))
+        assertEquals(listOf(listOf(firstLesson), 1), listOf(lessonReadings.reads, learner.readCount))
     }
 
     private companion object {

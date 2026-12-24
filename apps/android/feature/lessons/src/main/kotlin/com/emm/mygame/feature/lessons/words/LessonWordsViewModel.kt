@@ -50,7 +50,7 @@ class LessonWordsViewModel(
 
     private var reading: Job? = null
 
-    private var practiceLeft: LessonWordsUiState.OutLoud? = null
+    private var left: LessonWordsUiState.Open? = null
 
     init {
         open()
@@ -82,45 +82,42 @@ class LessonWordsViewModel(
     private fun show() {
         if (isShown) return
         isShown = true
-        val practiced: LessonWordsUiState.OutLoud? = outLoud()
-        val isReadAgain: Boolean = practiced != null || _state.value == LessonWordsUiState.Loading
-        if (visit is LessonVisit.OfLesson || !isReadAgain) return frameVoice.show()
-        practiceLeft = practiced ?: practiceLeft
+        val isReadAgain: Boolean = opened() != null || _state.value == LessonWordsUiState.Loading
+        if (visit is LessonVisit.Study || !isReadAgain) return frameVoice.show()
+        left = opened() ?: left
         open()
     }
 
     private fun hide() {
         isShown = false
         frameVoice.hide()
-        if (visit !is LessonVisit.OfLesson) reading?.cancel()
+        if (visit !is LessonVisit.Study) reading?.cancel()
     }
 
     private fun open() {
         _state.value = LessonWordsUiState.Loading
-        reading = viewModelScope.launch { reads.partsOf(visit, frameVoice::state).collect(::draw) }
+        reading = viewModelScope.launch {
+            reads.readsOf(visit, frameVoice::state, hasWordsAhead = { opened()?.hasWordsAhead == true }).collect(::draw)
+        }
     }
 
-    private fun draw(read: LessonWordsUiState) {
-        val practiced: LessonWordsUiState.OutLoud? = outLoud()
-        if (practiced != null) {
-            _state.value = practiced.withoutKeptAhead(read)
+    private fun draw(read: LessonWordsRead) {
+        when (read) {
+            is LessonWordsRead.Opened -> drawFirst(read.firstPart)
+            is LessonWordsRead.StillShown -> {
+                val shown: LessonWordsUiState.Open = opened() ?: return
+                _state.value = shown.withAheadIn(read.words)
+            }
+        }
+    }
+
+    private fun drawFirst(part: LessonWordsUiState) {
+        if (part !is LessonWordsUiState.Open) {
+            _state.value = part
             return
         }
-        when (read) {
-            is LessonWordsUiState.OutLoud -> resume(read)
-            is LessonWordsUiState.Reading -> turnTo(read)
-            LessonWordsUiState.Loading,
-            LessonWordsUiState.Failed,
-            LessonWordsUiState.NothingToRead,
-            is LessonWordsUiState.EveryWordKept,
-            is LessonWordsUiState.NothingToPractice,
-            -> _state.value = read
-        }
-    }
-
-    private fun resume(read: LessonWordsUiState.OutLoud) {
-        turnTo(practiceLeft?.let(read::resumedFrom) ?: read)
-        frameVoice.show()
+        turnTo(left?.let(part::resumedFrom) ?: part)
+        if (isShown) frameVoice.show()
     }
 
     private fun showNextWord() {
@@ -130,7 +127,9 @@ class LessonWordsViewModel(
 
     private fun openOutLoud() {
         val reading: LessonWordsUiState.Reading = _state.value as? LessonWordsUiState.Reading ?: return
-        turnTo(reading.outLoud())
+        if (reading.outLoudWords.isNotEmpty()) return turnTo(reading.outLoud())
+        frameVoice.moveTo(null)
+        _state.value = LessonWordsUiState.EveryWordKept(number = reading.number, theme = reading.theme)
     }
 
     private fun showSaidSentence() {
@@ -157,19 +156,17 @@ class LessonWordsViewModel(
         val shown: LessonWordsUiState.OutLoud = outLoud() ?: return
         val sentence: OwnSentence = shown.ownSentence ?: return
         if (sentence.check == OwnSentence.Check.Sending) return
-        if (sentence.isTooLong) return answerSentence(SentenceFeedbackResult.Refused(OwnSentenceFault.TooLong))
         val word: WordId = shown.word.id
+        if (sentence.isTooLong) return answerSentence(word, SentenceFeedbackResult.Refused(OwnSentenceFault.TooLong))
         drawSentence(sentence.copy(check = OwnSentence.Check.Sending))
-        viewModelScope.launch {
-            val result: SentenceFeedbackResult = feedback.check(word, sentence.text)
-            if (outLoud()?.word?.id == word) answerSentence(result)
-        }
+        viewModelScope.launch { answerSentence(word, feedback.check(word, sentence.text)) }
     }
 
-    private fun answerSentence(result: SentenceFeedbackResult) {
-        val sentence: OwnSentence = outLoud()?.ownSentence ?: return
-        val answered: OwnSentence.Check = OwnSentence.Check.Answered(result, answeredAt = reads.now())
-        drawSentence(sentence.copy(check = answered))
+    private fun answerSentence(word: WordId, result: SentenceFeedbackResult) {
+        val answer = OwnSentence.Check.Answered(result, answeredAt = reads.now())
+        val shown: LessonWordsUiState.OutLoud? = outLoud()
+        if (shown != null) _state.value = shown.withAnswer(word, answer)
+        left = (left as? LessonWordsUiState.OutLoud)?.withAnswer(word, answer) ?: left
     }
 
     private fun drawSentence(sentence: OwnSentence) {
