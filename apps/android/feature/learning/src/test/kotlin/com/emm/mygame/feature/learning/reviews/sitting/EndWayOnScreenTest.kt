@@ -61,6 +61,7 @@ class EndWayOnScreenTest {
         onPracticeOpen = { words: List<WordId> -> ways += "practice of ${words.map(WordId::value)}" },
         onLessonOpen = { lesson: LessonId -> ways += "words of ${lesson.value}" },
         onReviewsOpen = { ways += "reviews" },
+        onTalkOpen = { ways += "talk" },
         onHomeOpen = { ways += "home" },
         onClose = { ways += "close" },
     )
@@ -90,6 +91,7 @@ class EndWayOnScreenTest {
             isReviewDue = isReviewDue,
             sitting = null,
             wayOn = wayOn,
+            isTalkOffered = false,
         ),
         dealt = dealt,
         language = language,

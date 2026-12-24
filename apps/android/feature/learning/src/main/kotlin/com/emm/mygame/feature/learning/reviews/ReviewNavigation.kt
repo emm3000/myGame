@@ -7,6 +7,7 @@ data class ReviewNavigation(
     val onPracticeOpen: (List<WordId>) -> Unit,
     val onLessonOpen: (LessonId) -> Unit,
     val onReviewsOpen: () -> Unit,
+    val onTalkOpen: () -> Unit,
     val onHomeOpen: () -> Unit,
     val onClose: () -> Unit,
 )

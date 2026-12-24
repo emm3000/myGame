@@ -137,6 +137,7 @@ class ReviewEndScreenTest {
             isReviewDue = false,
             sitting = sitting,
             wayOn = ReviewUiState.EndWayOn.Home,
+            isTalkOffered = false,
         )
 
     private val lessonTwoRetained: ReviewUiState.Reviewing = ReviewUiState.Reviewing(

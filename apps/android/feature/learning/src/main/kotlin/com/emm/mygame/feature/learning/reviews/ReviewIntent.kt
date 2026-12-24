@@ -15,6 +15,8 @@ sealed interface ReviewIntent {
 
     data object StudyTapped : ReviewIntent
 
+    data object TalkTapped : ReviewIntent
+
     data class ChoiceChosen(val choice: ChoiceId) : ReviewIntent
 
     data class AnswerChanged(val answer: String) : ReviewIntent

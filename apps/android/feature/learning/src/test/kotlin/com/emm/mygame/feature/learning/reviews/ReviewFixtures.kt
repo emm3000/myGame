@@ -28,11 +28,13 @@ import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot.WordStanding
 import com.emm.mygame.core.model.placement.ChoiceId
+import com.emm.mygame.core.testing.FakeFinishedTalks
 import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakeLearnerWordsRepository
 import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.FakePhoneVoice
 import com.emm.mygame.core.testing.TestClock
+import com.emm.mygame.feature.learning.reviews.sitting.EndPorts
 import java.time.ZoneId
 import java.time.ZoneOffset
 import kotlinx.coroutines.CoroutineStart
@@ -47,6 +49,7 @@ internal val nowhere: ReviewNavigation = ReviewNavigation(
     onPracticeOpen = {},
     onLessonOpen = {},
     onReviewsOpen = {},
+    onTalkOpen = {},
     onHomeOpen = {},
     onClose = {},
 )
@@ -82,10 +85,12 @@ internal fun TestScope.openReview(
     voice: FakePhoneVoice = FakePhoneVoice(canSpeak = true),
     dealt: DealtReviews = DealtReviews.AllDue,
     words: FakeLearnerWordsRepository = FakeLearnerWordsRepository(),
+    talks: FakeFinishedTalks = FakeFinishedTalks(),
     zone: ZoneId = ZoneOffset.UTC,
 ): ReviewViewModel {
+    val endPorts = EndPorts(learner, words, talks)
     val viewModel: ReviewViewModel =
-        ReviewViewModel(dealt, learning, learner, words, voice, TestClock(testScheduler, deviceNow), { zone })
+        ReviewViewModel(dealt, learning, endPorts, voice, TestClock(testScheduler, deviceNow), { zone })
     backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) {
         try {
             awaitCancellation()

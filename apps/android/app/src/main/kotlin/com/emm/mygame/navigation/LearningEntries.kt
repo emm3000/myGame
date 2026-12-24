@@ -102,6 +102,7 @@ private fun Navigator.reviewNavigationFrom(end: Destination): ReviewNavigation =
     onPracticeOpen = { words: List<WordId> -> openAbove(under = end, shown = Destination.PracticeMissed(words)) },
     onLessonOpen = { lesson: LessonId -> openInPlaceOf(left = end, shown = Destination.LessonWords(lesson)) },
     onReviewsOpen = { openInPlaceOf(left = end, shown = Destination.Review) },
+    onTalkOpen = { openAbove(under = end, shown = Destination.Talk) },
     onHomeOpen = { openTab(Tab.Home) },
     onClose = { close(end) },
 )

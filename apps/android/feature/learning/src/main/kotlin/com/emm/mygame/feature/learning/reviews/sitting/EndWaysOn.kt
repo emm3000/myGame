@@ -8,6 +8,7 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import com.emm.mygame.core.designsystem.control.MyGameInlineAlert
 import com.emm.mygame.core.designsystem.control.MyGameOutlinedDoor
+import com.emm.mygame.core.designsystem.control.MyGameTextLink
 import com.emm.mygame.core.designsystem.frame.MyGameNeverShorter
 import com.emm.mygame.core.designsystem.frame.MyGameSkeleton
 import com.emm.mygame.core.designsystem.frame.MyGameSkeletonBlocks
@@ -17,6 +18,7 @@ import com.emm.mygame.core.designsystem.theme.MyGameSizes
 import com.emm.mygame.core.designsystem.theme.MyGameSpacing
 import com.emm.mygame.core.ui.chromeResource
 import com.emm.mygame.core.ui.fixedCopyResource
+import com.emm.mygame.core.ui.fixedLabel
 import com.emm.mygame.feature.learning.R
 import com.emm.mygame.feature.learning.reviews.DealtReviews
 import com.emm.mygame.feature.learning.reviews.ReviewIntent
@@ -55,6 +57,12 @@ internal fun EndWaysOn(
                     label = chromeResource(R.string.review_start),
                     onClick = { onIntent(ReviewIntent.StartTapped) },
                     isOutlined = !isStartFilled,
+                )
+            }
+            if (end.isTalkOffered) {
+                MyGameTextLink(
+                    label = fixedLabel(R.string.review_tab_talk_open),
+                    onClick = { onIntent(ReviewIntent.TalkTapped) },
                 )
             }
         }

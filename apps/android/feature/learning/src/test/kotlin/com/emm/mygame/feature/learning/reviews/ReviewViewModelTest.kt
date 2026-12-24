@@ -102,6 +102,7 @@ class ReviewViewModelTest {
                     isReviewDue = false,
                     sitting = null,
                     wayOn = ReviewUiState.EndWayOn.Reading,
+                    isTalkOffered = false,
                 ),
                 expectMostRecentItem(),
             )
@@ -416,6 +417,7 @@ class ReviewViewModelTest {
                     isReviewDue = false,
                     sitting = null,
                     wayOn = ReviewUiState.EndWayOn.Reading,
+                    isTalkOffered = false,
                 ),
                 expectMostRecentItem(),
             )
