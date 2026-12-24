@@ -33,7 +33,7 @@ Fixed copy (`packages/catalog/src/fixedCopyKeys.ts`), frame words, the unit symb
 | word | 217 | palabra |
 | learn | 261 | aprender |
 | review | 730 | repaso |
-| due | 574 | pendiente |
+| due | 574 | que vence (pago o entrega) |
 | next | 151 | siguiente |
 | go | 31 | ir |
 | start | 136 | empezar |

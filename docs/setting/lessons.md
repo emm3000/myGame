@@ -80,7 +80,7 @@ Each frame follows the frame rule as lesson 1's does: its lemma once, in its own
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss |
 |---|---|---|---|---|---|
 | job | noun | 231 | I have a job at the school. | I have a ____ at the school. | trabajo |
-| pay | noun | 220 | The pay for this work is food. | The ____ for this work is food. | pago |
+| pay | noun | 220 | The pay for this work is food. | The ____ for this work is food. | paga |
 | day | noun | 85 | We work all day. | We work all ____. | día |
 | spring | noun | 1332 | People need work in the spring. | People need work in the ____. | primavera |
 | full | adjective | 410 | The school is full. | The school is ____. | lleno |
@@ -152,7 +152,7 @@ Each frame follows the frame rule as lesson 1's does: its lemma once, in its own
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss |
 |---|---|---|---|---|---|
 | lesson | noun | 1234 | This lesson is about money. | This ____ is about money. | lección |
-| earn | verb | 926 | I earn money at the farm. | I ____ money at the farm. | ganar |
+| earn | verb | 926 | I earn money at the farm. | I ____ money at the farm. | ganar (más formal) |
 | river | noun | 1176 | Our town is on a river. | Our town is on a ____. | río |
 | ready | adjective | 774 | Is the food ready? | Is the food ____? | listo |
 | station | noun | 709 | She works at the power station. | She works at the power ____. | estación |
@@ -213,8 +213,8 @@ Each frame follows the frame rule as lesson 1's does: its lemma once, in its own
 |---|---|---|---|---|---|
 | skill | noun | 685 | She has the skill for this job. | She has the ____ for this job. | habilidad |
 | hill | noun | 1670 | Our home is on a hill. | Our home is on a ____. | colina |
-| storage | noun | 2707 | Our storage is full of food. | Our ____ is full of food. | almacén |
-| due | adjective | 574 | The pay is due today. | The pay is ____ today. | pendiente |
+| storage | noun | 2707 | Our storage is full of food. | Our ____ is full of food. | espacio para guardar cosas |
+| due | adjective | 574 | The pay is due today. | The pay is ____ today. | que vence (pago o entrega) |
 | try | verb | 125 | I'll try to read the map. | I'll ____ to read the map. | intentar |
 
 ### Lesson 15
@@ -236,8 +236,8 @@ Each frame follows the frame rule as lesson 1's does: its lemma once, in its own
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss |
 |---|---|---|---|---|---|
 | report | noun | 166 | I'll read the report at home. | I'll read the ____ at home. | informe |
-| site | noun | 494 | We'll build a factory on this site. | We'll build a factory on this ____. | sitio |
-| previous | adjective | 922 | My previous home was on a hill. | My ____ home was on a hill. | anterior |
+| site | noun | 494 | We'll build a factory on this site. | We'll build a factory on this ____. | terreno (de una obra) |
+| previous | adjective | 922 | My previous home was on a hill. | My ____ home was on a hill. | anterior (más formal) |
 | close | verb | 239 | We close the office at the end of the day. | We ____ the office at the end of the day. | cerrar |
 | again | adverb | 175 | Try it again. | Try it ____. | otra vez |
 
@@ -286,7 +286,7 @@ The first band 1 batch (ADR 037, #742), drafted by Claude Sonnet 5.5. Each lesso
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss |
 |---|---|---|---|---|---|
 | there | adverb | 40 | The farm is over there. | The farm is over ____. | allí |
-| child | noun | 102 | Is your child at school? | Is your ____ at school? | niño o niña |
+| child | noun | 102 | Is your child at school? | Is your ____ at school? | niño o niña (más formal) |
 | look | verb | 75 | Look at the map. | ____ at the map. | mirar |
 | use | verb | 68 | We use power at the factory. | We ____ power at the factory. | usar |
 | last | adjective | 101 | This is the last lesson. | This is the ____ lesson. | último |
@@ -313,7 +313,7 @@ The first band 1 batch (ADR 037, #742), drafted by Claude Sonnet 5.5. Each lesso
 | want | verb | 76 | I want to work at the office. | I ____ to work at the office. | querer |
 | life | noun | 111 | Life in the city is good. | ____ in the city is good. | vida |
 | place | noun | 114 | This is a good place for a farm. | This is a good ____ for a farm. | lugar |
-| only | adverb | 74 | We have only one job. | We have ____ one job. | solo |
+| only | adverb | 74 | We have only one job. | We have ____ one job. | solo (igual que «just») |
 
 ### Lesson 22
 
@@ -361,7 +361,7 @@ The first band 1 batch (ADR 037, #742), drafted by Claude Sonnet 5.5. Each lesso
 | company | noun | 107 | I work for a company in the city. | I work for a ____ in the city. | empresa |
 | give | verb | 77 | We give food to the people. | We ____ food to the people. | dar |
 | really | adverb | 104 | Do you really need more food? | Do you ____ need more food? | de verdad |
-| feel | verb | 117 | I feel good today. | I ____ good today. | sentir |
+| feel | verb | 117 | I feel good today. | I ____ good today. | sentirse |
 
 ### Lesson 26
 
@@ -386,7 +386,7 @@ A **unit lesson** teaches 5 multi-word units under one theme, never a semantic s
 | Unit | Source | Part of speech | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
 | go on | phave | verb | Things like this go on in many towns. | Things like this ____ ____ in many towns. | pasar | to happen |
-| come back | phave | verb | When will the mayor come back from the city? | When will the mayor ____ ____ from the city? | volver | to return to a place |
+| come back | phave | verb | When will the mayor come back from the city? | When will the mayor ____ ____ from the city? | volver (aquí) | to return to a place, said by someone who is there |
 | find out | phave | verb | Can you find out what time the office closes? | Can you ____ ____ what time the office closes? | averiguar | to learn something that you did not know |
 | such as | phrase | phrase | The town needs workers for places such as the farm and the factory. | The town needs workers for places ____ ____ the farm and the factory. | como por ejemplo | for example |
 | I mean | phrase | phrase | She's at the school, I mean, at the office. | She's at the school, ____ ____, at the office. | quiero decir | said when you change what you just said, or say it in a clearer way |
@@ -406,7 +406,7 @@ A later frame puts its word in new company: no two frames of one entry share the
 - **Readiness.** *point out* is ready from lesson 32, because *point* is taught by lesson 31. *of course* is ready from lesson 32 (*course*, lesson 31), *a little* from lesson 37 (*little*, lesson 31), *a few* from lesson 42 (*few*, lesson 39) and *a number of* from lesson 42 (*number*, lesson 30). *set up* is ready from lesson 47 (*set*, lesson 43), *turn out* from lesson 47 (*turn*, lesson 44) and *in fact* from lesson 47 (*fact*, lesson 45). Every other word of a unit is a frame word or a card word taught by lesson 27 or earlier.
 - **Senses.** Each phrasal verb is taught in its PHaVE sense of the highest share: *come up* as *come up with*, 'produce an idea', so its gloss names the *with* every frame holds; *go back*, 'return'; *point out*, 'direct attention to'; *come out*, 'leave a place or appear from it'; *go out*, 'leave home for a social event'; *get out*, 'leave a car'; *come in*, 'enter'; *take on*, 'undertake a task'; *give up*, 'stop doing or having'; *set up*, 'establish'; *turn out*, 'prove to be'; *make up*, 'form the whole of'.
 - **Part of speech.** The lexicon's part of speech is one of noun, verb, adjective, adverb or phrase. So the prepositions *through*, *between* and *around*, and the conjunction *while*, are filed as adverbs. The determiners *both*, *another*, *each*, *few* and *every* are filed as adjectives, and the modals *might* and *must* as verbs. The phrases are filed as `phrase`, as in lesson 27.
-- **Shared glosses.** *every* is glossed *cada (todos)*, since *each* has *cada* and fits *every*'s frame *I go to school every day.* (#3288). *every* fits no frame of *each*. *little* is glossed *pequeñito* and *small* *pequeño*, so those two cards share no gloss.
+- **Shared glosses.** *every* is glossed *cada (todos)*, since *each* has *cada* and fits *every*'s frame *I go to school every day.* (#3288). *every* fits no frame of *each*. *little* is glossed *pequeñito* and *small* *pequeño*, so those two cards share no gloss. *might*, *kind* and, in lesson 49, *sort* are glossed with *(igual que «…»)*, as *only* (lesson 21) is: the word named means the same and is not the answer (#3299).
 
 ### Lesson 28
 
@@ -414,11 +414,11 @@ A later frame puts its word in new company: no two frames of one entry share the
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
-| through | adverb | 108 | The truck goes through the city. | The truck goes ____ the city. | a través de | from one side of something to the other side |
+| through | adverb | 108 | The truck goes through the city. | The truck goes ____ the city. | a través de | in at one side or end of something and out at the other |
 | down | adverb | 109 | Go down the hill to the river. | Go ____ the hill to the river. | abajo | to a lower place |
 | between | adverb | 116 | The school is between the farm and the river. | The school is ____ the farm and the river. | entre | with one thing on one side and another thing on the other side |
-| leave | verb | 126 | When do you leave the office? | When do you ____ the office? | irse de | to go away from a place |
-| off | adverb | 150 | The power is off at the factory. | The power is ____ at the factory. | apagado | not on, so you cannot use it |
+| leave | verb | 126 | When do you leave the office? | When do you ____ the office? | irse (de un lugar) | to go away from a place |
+| off | adverb | 150 | The power is off at the factory. | The power is ____ at the factory. | apagado | not on, because someone or something stopped it |
 
 ### Lesson 29
 
@@ -428,7 +428,7 @@ A later frame puts its word in new company: no two frames of one entry share the
 |---|---|---|---|---|---|---|
 | great | adjective | 124 | You did a great job today. | You did a ____ job today. | excelente | very good |
 | meet | verb | 135 | I want you to meet the mayor. | I want you to ____ the mayor. | conocer | to see and talk with someone for the first time |
-| talk | verb | 137 | Can we talk after the lesson? | Can we ____ after the lesson? | hablar | to speak with someone |
+| talk | verb | 137 | Can we talk after the lesson? | Can we ____ after the lesson? | hablar | to say things to someone and hear what they say; more common than speak |
 | ask | verb | 134 | Ask the mayor about the job. | ____ the mayor about the job. | preguntar | to say something because you want to know the answer |
 | help | verb | 133 | Can you help me with this? | Can you ____ me with this? | ayudar | to do some of the work for someone, or give them what they need |
 
@@ -438,7 +438,7 @@ A later frame puts its word in new company: no two frames of one entry share the
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
-| number | noun | 127 | What's the number on the truck? | What's the ____ on the truck? | número | a sign such as 1, 2 or 3 that says how many |
+| number | noun | 127 | What's the number on the truck? | What's the ____ on the truck? | número | a sign such as 1, 2 or 3, used to say how many, or which one |
 | own | adjective | 129 | I want my own home. | I want my ____ home. | propio | that is yours and not other people's |
 | house | noun | 165 | Their house is by the river. | Their ____ is by the river. | casa | a building where a family lives |
 | live | verb | 153 | Where do you live? | Where do you ____? | vivir | to have your home in a place |
@@ -463,7 +463,7 @@ A later frame puts its word in new company: no two frames of one entry share the
 | Unit | Source | Part of speech | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
 | come up | phave | verb | Can you come up with a name for the team? | Can you ____ ____ with a name for the team? | idear (le sigue «with») | (followed by with) to think of something new, such as a plan |
-| go back | phave | verb | I want to go back to the city. | I want to ____ ____ to the city. | regresar | to return to a place where you were before |
+| go back | phave | verb | I want to go back to the city. | I want to ____ ____ to the city. | regresar (ahí) | to return to a place where you were before, said by someone who is not there |
 | point out | phave | verb | Can you point out the problem? | Can you ____ ____ the problem? | indicar | to tell someone about something they did not see |
 | of course | phrase | phrase | Of course you can come with us. | ____ ____ you can come with us. | por supuesto | a way to say yes, or to say that something is clear |
 | so that | phrase | phrase | Tell the mayor so that she can help. | Tell the mayor ____ ____ she can help. | para que | a way to say what you want to happen because of what you do |
@@ -474,7 +474,7 @@ A later frame puts its word in new company: no two frames of one entry share the
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
-| part | noun | 130 | This is the best part of the job. | This is the best ____ of the job. | parte | some of something, but not all of it |
+| part | noun | 130 | This is the best part of the job. | This is the best ____ of the job. | parte | one piece of something, but not the whole of it |
 | family | noun | 172 | My family lives in the city. | My ____ lives in the city. | familia | parents and their children |
 | woman | noun | 169 | That woman is the new mayor. | That ____ is the new mayor. | mujer | a person who is not a man or a child |
 | another | adjective | 140 | We need another worker at the farm. | We need ____ worker at the farm. | otro | one more; a different one |
@@ -522,7 +522,7 @@ A later frame puts its word in new company: no two frames of one entry share the
 
 | Unit | Source | Part of speech | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
-| come out | phave | verb | When will she come out of the office? | When will she ____ ____ of the office? | salir de | to leave a place and be seen |
+| come out | phave | verb | When will she come out of the office? | When will she ____ ____ of the office? | salir (y dejarse ver) | to leave a place and be seen |
 | go out | phave | verb | Do you want to go out after the lesson? | Do you want to ____ ____ after the lesson? | salir a divertirse | to leave home to meet people or have a good time |
 | get out | phave | verb | Get out of the truck here. | ____ ____ of the truck here. | bajarse | to leave a car |
 | a little | phrase | phrase | Can you wait a little longer? | Can you wait ____ ____ longer? | un poquito | a bit; not much, but some |
@@ -536,7 +536,7 @@ A later frame puts its word in new company: no two frames of one entry share the
 |---|---|---|---|---|---|---|
 | each | adjective | 145 | Each of the workers has a job. | ____ of the workers has a job. | cada | every one, seen one by one |
 | early | adverb | 197 | I want to go home early today. | I want to go home ____ today. | temprano | before the normal time |
-| small | adjective | 186 | We have a small team. | We have a ____ team. | pequeño | not large; little |
+| small | adjective | 186 | We have a small team. | We have a ____ team. | pequeño | not big; more common than little when you only mean size |
 | group | noun | 167 | A group of workers is at the station. | A ____ of workers is at the station. | grupo | some people or things together |
 | keep | verb | 177 | You can keep the map. | You can ____ the map. | quedarse con | to have something and not give it back |
 
@@ -570,8 +570,8 @@ A later frame puts its word in new company: no two frames of one entry share the
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
-| might | verb | 159 | The mayor might come today. | The mayor ____ come today. | puede que | a word that says something is possible but not sure |
-| must | verb | 160 | You must stop here. | You ____ stop here. | deber | to have to do something |
+| might | verb | 159 | The mayor might come today. | The mayor ____ come today. | puede que (igual que «may») | a word that says something is possible but not sure; it means the same as may |
+| must | verb | 160 | You must stop here. | You ____ stop here. | tener que (más formal) | to have to do something; stronger than should |
 | important | adjective | 190 | This is an important job. | This is an ____ job. | importante | that matters a lot |
 | open | adjective | 214 | The office is open today. | The office is ____ today. | abierto | ready for people to come in |
 | business | noun | 211 | She has her own business in town. | She has her own ____ in town. | negocio | a company that makes or sells things |
@@ -582,7 +582,7 @@ A later frame puts its word in new company: no two frames of one entry share the
 
 | Unit | Source | Part of speech | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
-| come in | phave | verb | You can come in now. | You can ____ ____ now. | entrar | to go into a room or a building |
+| come in | phave | verb | You can come in now. | You can ____ ____ now. | entrar (aquí) | to enter a room or a building, said by someone who is in it |
 | take on | phave | verb | I want to take on a bigger job. | I want to ____ ____ a bigger job. | asumir | to agree to do a job or to deal with a problem |
 | give up | phave | verb | She doesn't want to give up her job. | She doesn't want to ____ ____ her job. | renunciar a | to stop doing or having something |
 | a few | phrase | phrase | I have a few friends in town. | I have ____ ____ friends in town. | unos cuantos | a small number of; some |
@@ -595,8 +595,8 @@ A later frame puts its word in new company: no two frames of one entry share the
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
 | include | verb | 163 | The pay doesn't include food. | The pay doesn't ____ food. | incluir | to have something as one part of the whole |
-| begin | verb | 189 | When does the course begin? | When does the course ____? | comenzar | to start |
-| follow | verb | 188 | Follow me to the office. | ____ me to the office. | seguir | to go after someone |
+| begin | verb | 189 | When does the course begin? | When does the course ____? | comenzar (más formal) | to do the first part of something; less common than start |
+| follow | verb | 188 | Follow me to the office. | ____ me to the office. | seguir | to go after someone, or along something such as a road |
 | hand | noun | 198 | I have a map in my hand. | I have a map in my ____. | mano | the part of the body at the end of your arm |
 | set | verb | 185 | We set a new goal for the year. | We ____ a new goal for the year. | fijar | to decide what something will be |
 
@@ -606,7 +606,7 @@ A later frame puts its word in new company: no two frames of one entry share the
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
-| case | noun | 168 | In that case, we'll wait. | In that ____, we'll wait. | caso | a time when something happens |
+| case | noun | 168 | In that case, we'll wait. | In that ____, we'll wait. | caso | how things are at one time, or for one person |
 | run | verb | 192 | The children run to school. | The children ____ to school. | correr | to move fast on your feet |
 | government | noun | 216 | The government will build a new station. | The ____ will build a new station. | gobierno | the people who control a country |
 | plan | noun | 232 | What's the plan for today? | What's the ____ for today? | plan | an idea of what you will do |
@@ -618,7 +618,7 @@ A later frame puts its word in new company: no two frames of one entry share the
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
-| seem | verb | 173 | It doesn't seem right. | It doesn't ____ right. | parecer | to look like something is true |
+| seem | verb | 173 | It doesn't seem right. | It doesn't ____ right. | parecer (dar la impresión) | to give you the idea that something is true, not only from how it looks |
 | fact | noun | 202 | The fact is, we need more workers. | The ____ is, we need more workers. | hecho | something that is true |
 | information | noun | 213 | We need more information about the job. | We need more ____ about the job. | información | facts about something |
 | happen | verb | 236 | What will happen to the farm? | What will ____ to the farm? | ocurrir | to take place |
@@ -630,11 +630,11 @@ A later frame puts its word in new company: no two frames of one entry share the
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
-| kind | noun | 176 | What kind of food do you like? | What ____ of food do you like? | tipo | a group of things that are the same in some way |
+| kind | noun | 176 | What kind of food do you like? | What ____ of food do you like? | tipo (igual que «sort») | a group of things that are the same in some way; more common than sort |
 | market | noun | 219 | We go to the market every week. | We go to the ____ every week. | mercado | a place where people buy and sell things |
 | buy | verb | 242 | I want to buy a house. | I want to ____ a house. | comprar | to get something by paying money for it |
 | love | verb | 229 | I love this town. | I ____ this town. | encantar | to like something very much |
-| away | adverb | 234 | She's away this week. | She's ____ this week. | fuera | not here; in another place |
+| away | adverb | 234 | She's away this week. | She's ____ this week. | fuera (de viaje) | not here, but in another place, such as on a trip |
 
 ### Lesson 47
 
@@ -644,7 +644,7 @@ A later frame puts its word in new company: no two frames of one entry share the
 |---|---|---|---|---|---|---|
 | set up | phave | verb | We want to set up a business in town. | We want to ____ ____ a business in town. | montar | to start something new, such as a company |
 | turn out | phave | verb | It might turn out to be a problem. | It might ____ ____ to be a problem. | resultar | to be shown in the end to be something |
-| make up | phave | verb | Workers from the city make up most of the team. | Workers from the city ____ ____ most of the team. | formar | to be all the parts of a whole |
+| make up | phave | verb | Workers from the city make up most of the team. | Workers from the city ____ ____ most of the team. | formar | to be the parts, or some of the parts, of a whole |
 | in fact | phrase | phrase | It isn't a small town; in fact, it's a city. | It isn't a small town; ____ ____, it's a city. | de hecho | a way to say that something is true, often more than you think |
 | at all | phrase | phrase | I don't like it at all. | I don't like it ____ ____. | para nada | in any way |
 
@@ -660,7 +660,7 @@ Each of the 25 entries of lessons 48 to 52, `word-231` to `word-255`, gains one 
 - **Order of the units.** Among the ready untaught PHRASE units marked `* * *` in speech and `X` in writing, *sort of* comes first, and *sort*'s anchor frame already teaches it (lesson 49). So lesson 52 takes the next two, *you see* and *something like that*.
 - **Senses.** *end up* is taught in its PHaVE sense, 'finally be in a place or state', *get back* as 'return to a place', and *look up* as 'raise one's eyes', each its list's sense of the highest share. *sort* is taught in *sort of*, the spoken hedge, and *bit* in *a bit of*, 'a small amount'. *quite* is taught with *not*, 'completely'.
 - **Part of speech.** *yes*, *yeah*, *sort*, *actually*, *probably*, *quite*, *maybe* and *else* are filed as adverbs. *okay* and *sure* are filed as adjectives, and *anything* as a noun, as *something* is. The PHRASE units are filed as `phrase`, as `word-204` and `word-205` are.
-- **Shared glosses.** *bit* has *un poco*, and *a little* (lesson 37) is glossed *un poquito*, since *a bit* fits its frames (#3288). *okay* is glossed *bien (sin problema)*, since *well* (lesson 23) has *bien* and *okay* fits its frames (#3288). *yeah* is glossed *ajá*, so it shares no gloss with *yes* (*sí*).
+- **Shared glosses.** *bit* has *un poco*, and *a little* (lesson 37) is glossed *un poquito*, since *a bit* fits its frames (#3288). *okay* is glossed *bien (sin problema)*, since *well* (lesson 23) has *bien* and *okay* fits its frames (#3288). *yeah* is glossed *sí (más informal)*, since *yes* has *sí* and fits its frames (#3299).
 
 ### Lesson 48
 
@@ -669,7 +669,7 @@ Each of the 25 entries of lessons 48 to 52, `word-231` to `word-255`, gains one 
 | Lemma | Part of speech | NGSL 1.2 rank | NGSL-Spoken 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|---|
 | yes | adverb | 228 | 56 | Yes, I'm ready to go. | ____, I'm ready to go. | sí | a word you say when you agree, or when something is true |
-| kid | noun | 529 | 180 | How old is your kid? | How old is your ____? | chico o chica | a child |
+| kid | noun | 529 | 180 | How old is your kid? | How old is your ____? | chico o chica | a child, in the way people say it when they talk |
 | remember | verb | 351 | 169 | Do you remember my name? | Do you ____ my name? | recordar | to have something in your mind from before, or to bring it back into your mind |
 | bit | noun | 352 | 108 | It'll take a bit of time. | It'll take a ____ of time. | un poco | a small amount |
 | probably | adverb | 328 | 125 | She'll probably be late. | She'll ____ be late. | probablemente | almost sure to happen or to be true |
@@ -680,8 +680,8 @@ Each of the 25 entries of lessons 48 to 52, `word-231` to `word-255`, gains one 
 
 | Lemma | Part of speech | NGSL 1.2 rank | NGSL-Spoken 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|---|
-| yeah | adverb | 976 | 68 | Yeah, I know what you mean. | ____, I know what you mean. | ajá | yes, in the way people say it when they talk |
-| sort | adverb | 316 | 94 | I sort of like it. | I ____ of like it. | más o menos | used before of: in some way, but not completely |
+| yeah | adverb | 976 | 68 | Yeah, I know what you mean. | ____, I know what you mean. | sí (más informal) | yes, in the way people say it when they talk |
+| sort | adverb | 316 | 94 | I sort of like it. | I ____ of like it. | más o menos (igual que «kind of») | used before of, to say in some way, but not completely; it means the same as kind of |
 | anything | noun | 318 | 130 | You can ask me anything. | You can ask me ____. | cualquier cosa | any thing at all, when it does not matter which one |
 | nice | adjective | 506 | 152 | It's nice to meet you. | It's ____ to meet you. | agradable | good, in a way that you like |
 | night | noun | 270 | 199 | Where did you go last night? | Where did you go last ____? | noche | the time when it is dark, between the evening and the morning |
@@ -694,7 +694,7 @@ Each of the 25 entries of lessons 48 to 52, `word-231` to `word-255`, gains one 
 |---|---|---|---|---|---|---|---|
 | actually | adverb | 291 | 97 | I actually like the new job. | I ____ like the new job. | en realidad | in fact; used when something is not what people think |
 | okay | adjective | 925 | 111 | Is it okay if I come in? | Is it ____ if I come in? | bien (sin problema) | good enough, or not a problem |
-| stuff | noun | 752 | 160 | I have a lot of stuff to do today. | I have a lot of ____ to do today. | cosas | things, when you do not say which ones |
+| stuff | noun | 752 | 160 | I have a lot of stuff to do today. | I have a lot of ____ to do today. | cosas (más informal) | things, in the way people say it when they talk |
 | test | noun | 332 | 172 | We have a test tomorrow. | We have a ____ tomorrow. | examen | a set of questions to see how much someone knows |
 | half | noun | 365 | 205 | Do you want half of it? | Do you want ____ of it? | mitad | one of 2 parts of something that are the same size |
 
@@ -717,7 +717,7 @@ Each of the 25 entries of lessons 48 to 52, `word-231` to `word-255`, gains one 
 | Unit | Source | Part of speech | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
 | end up | phave | verb | We'll probably end up at the market. | We'll probably ____ ____ at the market. | acabar | to be in a place or a state after other things happen, often when you did not plan it |
-| get back | phave | verb | What time did you get back last night? | What time did you ____ ____ last night? | estar de vuelta | to return to a place, often your home |
+| get back | phave | verb | What time did you get back last night? | What time did you ____ ____ last night? | estar de vuelta | to be home again, or at the place you left |
 | look up | phave | verb | Can you look up from your book? | Can you ____ ____ from your book? | levantar la vista | to raise your eyes from what you are doing |
 | you see | phrase | phrase | It's my first day, you see. | It's my first day, ____ ____. | verás | said when explaining something to someone |
 | something like that | phrase | phrase | She works at the station, or something like that. | She works at the station, or ____ ____ ____. | algo así | or a thing close to it, when you are not sure |
@@ -806,7 +806,7 @@ Each of the 25 entries of lessons 58 to 62, `word-281` to `word-305`, gains one 
 - **Order of the units.** *get up* is the PHaVE item lesson 57 left for this lesson. *go down* (26) is already taught: *down*'s anchor frame is *Go down the hill to the river.* (lesson 28). *take off* (28) waits: its sense of the highest share, 'remove a piece of clothing', needs a word for clothes that no lesson teaches yet. So lesson 62 takes *work out* (29). Among the ready untaught PHRASE units marked `* * *` in speech and `X` in writing, *sort of* is already taught by *sort*'s anchor frame (lesson 49), so lesson 62 takes *or whatever*. *that sort of thing* waits again: it means what *or whatever* means, so the two in one lesson would be a semantic set that fills each other's gap. *last night* is taught by *night*'s anchor frame (lesson 49), so the next unit in order is *to do with* (`* * *` spoken, `*` written).
 - **Senses.** *round* is taught as one part of a game, never the British *round* for *around*. *deal* is taught as an agreement (*it's a deal*), *mind* as the verb of *Do you mind if…?*, *whether* as 'if, of 2 things', and *couple* in *a couple of*. *get up*, *show up* and *work out* are each taught in their PHaVE sense of the highest share: 'rise after lying or sitting' (92 %), 'appear at a gathering' (81 %) and 'plan or think about something carefully' (33 %). No other unit's frame leaves a gap that *work out*'s 'exercise' sense fills.
 - **Part of speech.** *already*, *far*, *ever*, *whether*, *please*, *ago* and *exactly* are filed as adverbs, as *though* is. *whole* is filed as an adjective, and *nothing* and *whatever* as nouns, as *something* is. *or whatever* and *to do with* are filed as `phrase`.
-- **Shared glosses.** *watch* shares *ver* with *see* (lesson 22). *guy* shares *tipo* with *kind* (lesson 46); *kind* cannot fill *He's a nice ____.* *or whatever* is glossed *o lo que sea*, so its gap holds two words where *whatever*'s holds one.
+- **Shared glosses.** *watch* shares *ver* with *see* (lesson 22). *guy* is glossed *tipo* and *kind* (lesson 46) *tipo (igual que «sort»)*, so the two share no gloss (#3299); *kind* cannot fill *He's a nice ____.* *or whatever* is glossed *o lo que sea*, so its gap holds two words where *whatever*'s holds one.
 
 ### Lesson 58
 
@@ -838,7 +838,7 @@ Each of the 25 entries of lessons 58 to 62, `word-281` to `word-305`, gains one 
 
 | Lemma | Part of speech | NGSL 1.2 rank | NGSL-Spoken 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|---|
-| whether | adverb | 273 | 215 | I'm not sure whether she's in town. | I'm not sure ____ she's in town. | si | used when there are 2 things that could be true, and you do not know which |
+| whether | adverb | 273 | 215 | I'm not sure whether she's in town. | I'm not sure ____ she's in town. | si (más formal) | used when there are 2 things that could be true, and you do not know which; less common than if |
 | room | noun | 254 | 301 | Your room is ready. | Your ____ is ready. | cuarto | a part of a house with walls around it, such as the place where you sleep |
 | stay | verb | 345 | 304 | Can you stay for a bit? | Can you ____ for a bit? | quedarse | to not leave a place, or to live in a place for a short time |
 | please | adverb | 471 | 298 | Please come in. | ____ come in. | por favor | a word you say when you ask for something, to be nice |
@@ -932,10 +932,10 @@ Part 4 of the second content batch (ADR 049, its amendment of 2026-11-25, #2043)
 
 | Unit | Source | Part of speech | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
-| pick up | phave | verb | Can you pick up the kids from school? | Can you ____ ____ the kids from school? | recoger | to go to a place and take someone or something from there |
-| come down | phave | verb | Come down here and help me. | ____ ____ here and help me. | bajar | to move from a higher place to a lower one |
-| look back | phave | verb | When I look back, I think we had a good life here. | When I ____ ____, I think we had a good life here. | mirar atrás | to think about a time in the past |
-| that sort of thing | phrase | phrase | We talked about money, school, that sort of thing. | We talked about money, school, ____ ____ ____ ____. | ese tipo de cosas | and others like those; used after a list |
+| pick up | phave | verb | Can you pick up the kids from school? | Can you ____ ____ the kids from school? | pasar a recoger | to stop at a place and take someone or something with you |
+| come down | phave | verb | Come down here and help me. | ____ ____ here and help me. | bajar (aquí) | to move from a higher place to a lower one, said by someone who is at the lower one |
+| look back | phave | verb | When I look back, I think we had a good life here. | When I ____ ____, I think we had a good life here. | mirar atrás | to remember a time in the past and what it was like |
+| that sort of thing | phrase | phrase | We talked about money, school, that sort of thing. | We talked about money, school, ____ ____ ____ ____. | ese tipo de cosas (con «sort») | and others of that kind; used after a list |
 | go for | phrase | phrase | A day at the river? Yeah, I could go for that. | A day at the river? Yeah, I could ____ ____ that. | tener ganas de | to want something, such as food or a thing to do |
 
 ## Lessons 68 to 70
@@ -987,8 +987,8 @@ Round 1 of ADR 064 (#2644), drafted by Claude Opus 5.5: a work lesson, a band le
 
 | Unit | Source | Part of speech | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
-| take over | phave | verb | Can you take over my work while I'm away? | Can you ____ ____ my work while I'm away? | hacerse cargo de | to start to do a job or to be in control of something, in the place of someone else |
-| turn around | phave | verb | We're going the wrong way. Let's turn around. | We're going the wrong way. Let's ____ ____. | dar la vuelta | to move so that you face the other way |
+| take over | phave | verb | Can you take over my work while I'm away? | Can you ____ ____ my work while I'm away? | hacerse cargo de (en lugar de otro) | to start to do a job or to be in control of something, in the place of someone else |
+| turn around | phave | verb | We're going the wrong way. Let's turn around. | We're going the wrong way. Let's ____ ____. | dar media vuelta | to move so that you face the other way |
 | look down | phave | verb | Don't look down at your phone when you talk to people. | Don't ____ ____ at your phone when you talk to people. | mirar hacia abajo | to move your eyes to see what is below you |
 | bring up | phave | verb | Can you bring up the deadline at the meeting? | Can you ____ ____ the deadline at the meeting? | plantear | to start to talk about something, such as a problem, so that people think about it |
 | open up | phave | verb | This deal could open up a lot of work for us. | This deal could ____ ____ a lot of work for us. | abrir (posibilidades) | to make something possible that was not possible before |
@@ -1042,7 +1042,7 @@ Round 2 of ADR 064 (#2707), drafted by Claude Opus 5.5: a work lesson, a band le
 | Unit | Source | Part of speech | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
 | go up | phave | verb | I think our costs will go up next year. | I think our costs will ____ ____ next year. | aumentar | to become higher, as a cost or a number does |
-| take up | phave | verb | I don't want to take up too much of your time. | I don't want to ____ ____ too much of your time. | ocupar | to use an amount of time or space |
+| take up | phave | verb | I don't want to take up too much of your time. | I don't want to ____ ____ too much of your time. | ocupar | to fill an amount of time or space |
 | put up | phave | verb | Let's put up the schedule in the office, where everybody can see it. | Let's ____ ____ the schedule in the office, where everybody can see it. | colgar | to place something on a wall or another high place so that people can see it |
 | look out | phave | verb | From our office, you can look out at the river. | From our office, you can ____ ____ at the river. | mirar hacia afuera | to turn your eyes to what is outside, from a window or a high place |
 | bring in | phave | verb | I'll bring in my own food tomorrow. The food here isn't great. | I'll ____ ____ my own food tomorrow. The food here isn't great. | traer (al trabajo) | to have something with you when you come to a place, such as your office |
@@ -1062,9 +1062,9 @@ Round 3 of ADR 064 (#2748), drafted by Claude Opus 5.5: a work lesson, a band le
   - *look around* (52): already taught by *around*'s later frame, *Look around you, the town has changed.*
   - *grow up* (10), *figure out* (21), *go ahead* (32), *wake up* (35), *carry out* (36), *pull out* (39), *check out* (49) and *catch up* (53) are not ready: no lesson teaches *grow*, *figure*, *ahead*, *wake*, *carry*, *pull*, *check* or *catch*.
 - **Senses.** Each unit is taught in its PHaVE sense of the highest share: *hold up*, keep a thing high so it can be seen (54 %); *move on*, start something new, such as a job (42 %); *put out*, make something known to the public (47 %); *go in*, enter a place (90 %); *break down*, stop working, as a car does (24 %).
-- **Pairs with earlier words and units.** *hold up* against *put up* (*colgar*): nobody hangs a phone on a wall. *move on* against *go on* (*pasar*, to happen): *it was time to go on* does not say that a person left a job. *challenge* against *problem*: people say *I like a challenge*, never *I like a problem*. *cause* against *make*: a change does not *make* a bug. *go in* against *come in* (*entrar*): *in there* puts the speaker outside.
+- **Pairs with earlier words and units.** *hold up* against *put up* (*colgar*): nobody hangs a phone on a wall. *move on* against *go on* (*pasar*, to happen): *it was time to go on* does not say that a person left a job. *challenge* against *problem*: people say *I like a challenge*, never *I like a problem*. *cause* against *make*: a change does not *make* a bug. *go in* against *come in* (*entrar (aquí)*): *in there* puts the speaker outside.
 - **Later frames.** Each of the 15 entries of lessons 71 to 73 gains one later frame, written for lesson 74, or for lesson 75 when it holds a word of lesson 74.
-- **Glosses.** *stand* is glossed *estar de pie*, a state, since *get up* has *levantarse*. *break down* is glossed *averiarse*, since *break* (lesson 69) has *romper*. *hold* is glossed *sostener*, since *keep* (lesson 38) has *quedarse con*. *go in* is glossed *entrar (ahí)*, since *come in* (lesson 42) has *entrar*. *move on* is glossed *pasar a otra cosa*, since *go on* has *pasar*.
+- **Glosses.** *stand* is glossed *estar de pie*, a state, since *get up* has *levantarse*. *break down* is glossed *averiarse*, since *break* (lesson 69) has *romper*. *hold* is glossed *sostener*, since *keep* (lesson 38) has *quedarse con*. *go in* is glossed *entrar (ahí)*, since *come in* (lesson 42) has *entrar (aquí)*. *move on* is glossed *pasar a otra cosa*, since *go on* has *pasar*.
 
 ### Lesson 74
 
@@ -1097,7 +1097,7 @@ Round 3 of ADR 064 (#2748), drafted by Claude Opus 5.5: a work lesson, a band le
 | Unit | Source | Part of speech | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
 | hold up | phave | verb | I can't see it from here. Can you hold up your phone? | I can't see it from here. Can you ____ ____ your phone? | sostener en alto | to keep something high in your hand so that people can see it |
-| move on | phave | verb | I learned a lot at that job, but it was time to move on. | I learned a lot at that job, but it was time to ____ ____. | pasar a otra cosa | to stop what you are doing and start something new, such as another job |
+| move on | phave | verb | I learned a lot at that job, but it was time to move on. | I learned a lot at that job, but it was time to ____ ____. | pasar a otra cosa | to stop what you are doing and start something new |
 | put out | phave | verb | Does your company put out a report every year? | Does your company ____ ____ a report every year? | publicar | to make something public, such as news or a report |
 | go in | phave | verb | You can't go in yet. They're doing an interview in there. | You can't ____ ____ yet. They're doing an interview in there. | entrar (ahí) | to enter a room or a building, said by someone who is not in it |
 | break down | phave | verb | I hope my car doesn't break down on the way to the interview. | I hope my car doesn't ____ ____ on the way to the interview. | averiarse | to stop working, as a car or a machine sometimes does |
@@ -1110,7 +1110,7 @@ Round 4 of ADR 064 (#3275), drafted by Claude Opus 5.6: a work lesson, a band le
 - **Band lesson.** Lesson 78 holds *rather*, the head of band 1's window in NGSL-Spoken 1.2 order (spoken 305), and four more of its 30: *care* (314), *least* (326), *easy* (345) and *without* (364). *rather* is taught after *would*, *least* after *at*, and *care* as the verb with *about*. Passed over: *someone* (328), which every frame of *somebody* takes, and *lose* (344), whose form *lost* stands in lesson 65's theme while `grammar.json` does not list the verb as irregular.
 - **Readiness.** *get* is taught by lesson 18, *keep* by lesson 38, *put* by lesson 31, *go* by lesson 2, *set* by lesson 43, *off* by lesson 28 and *down* by lesson 28. *up* and *out* are frame words admitted at lesson 1.
 - **Order of the units.** Lesson 79 takes PHaVE's *get off* (56), *keep up* (57), *put down* (58), *go off* (60) and *set out* (64), the five most frequent ready verbs left that share no verb. The ranks and the senses were read on 2026-12-24 in the list its authors publish, outside the repository. Passed over, with the reason:
-  - *turn back* (62): *turn around* (lesson 70, *dar la vuelta*, 'to move so that you face the other way') already teaches its sense of the highest share, 'face the opposite direction'. *We had to turn back* is the list's second sense. *set out* (64) takes its place.
+  - *turn back* (62): *turn around* (lesson 70, *dar media vuelta*, 'to move so that you face the other way') already teaches its sense of the highest share, 'face the opposite direction'. *We had to turn back* is the list's second sense. *set out* (64) takes its place.
   - *go down* (26): already taught by *down*'s anchor frame (lesson 28).
   - *take off* (28): still waits for a word for clothes.
   - *stand up* (30): already taught by *get up* (lesson 62).
@@ -1118,9 +1118,9 @@ Round 4 of ADR 064 (#3275), drafted by Claude Opus 5.6: a work lesson, a band le
   - *look around* (52): already taught by *around*'s later frame.
   - *grow up* (10), *figure out* (21), *go ahead* (32), *wake up* (35), *carry out* (36), *pull out* (39), *check out* (49), *catch up* (53), *reach out* (59), *cut off* (61) and *pull up* (63) are not ready: no lesson teaches *grow*, *figure*, *ahead*, *wake*, *carry*, *pull*, *check*, *catch*, *reach* or *cut*.
 - **Senses.** Each unit is taught in its PHaVE sense of the highest share: *get off*, leave a train or a bus (54 %); *keep up*, move at the same rate as somebody (46 %); *put down*, place a thing on a flat surface (62 %); *go off*, go somewhere, often for a purpose (44.5 %), not the sound of an alarm; *set out*, start on something with a goal in mind (42.5 %), not the start of a journey.
-- **Pairs with earlier words and units.** *role* against *position* and *job*: *position* is out of the lesson, and *What was your job in that project?* is *trabajo*, not *rol*. *salary* against *pay* (*pago*): *pay* takes no *a*, so nobody says *a good pay*. *offer* against *deal* (*trato*): the gap follows *an*. *get off* against *get out* (*bajarse*, of a car): *Which station do I get out at?* is not said. *go off* against *go back* (*regresar*): *another meeting* is a new place.
+- **Pairs with earlier words and units.** *role* against *position* and *job*: *position* is out of the lesson, and *What was your job in that project?* is *trabajo*, not *rol*. *salary* against *pay* (*paga*): *pay* takes no *a*, so nobody says *a good pay*. *offer* against *deal* (*trato*): the gap follows *an*. *get off* against *get out* (*bajarse*, of a car): *Which station do I get out at?* is not said. *go off* against *go back* (*regresar (ahí)*): *another meeting* is a new place.
 - **Later frames.** Each of the 15 entries of lessons 74 to 76 gains one later frame, written for lesson 77, or for lesson 78 when it holds a word of lesson 77.
-- **Glosses.** *get off* is glossed *bajarse (del tren)*, since *get out* (lesson 37) has *bajarse*. *care* is glossed *importar (con «about»)*, since *mind* has *importar*. *rather* is glossed *preferir (con «would»)* and *least* *al menos (con «at»)*, each naming the word it stands with. *manager* is glossed *jefe (de equipo)*: in American usage *my manager* is the person you report to, not the head of a company, and *(de equipo)* tells it from *boss*. *salary* is glossed *sueldo*, since *pay* has *pago*. *put down* is glossed *dejar (sobre algo)*, since *let* has *dejar*, and *go off* *irse (a hacer algo)*, since *leave* has *irse de*.
+- **Glosses.** *get off* is glossed *bajarse (del tren)*, since *get out* (lesson 37) has *bajarse*. *care* is glossed *importar (con «about»)*, since *mind* has *importar*. *rather* is glossed *preferir (con «would»)* and *least* *al menos (con «at»)*, each naming the word it stands with. *manager* is glossed *jefe (de equipo)*: in American usage *my manager* is the person you report to, not the head of a company, and *(de equipo)* tells it from *boss*. *salary* is glossed *sueldo*, since *pay* has *paga*. *put down* is glossed *dejar (sobre algo)*, since *let* has *dejar*, and *go off* *irse (a hacer algo)*, since *leave* has *irse (de un lugar)*.
 
 ### Lesson 77
 
@@ -1173,9 +1173,9 @@ Round 5 of ADR 064 (#3291), drafted by Claude Opus 5.6: a work lesson, a band le
   - *go down* (26), *take off* (28), *stand up* (30), *bring back* (44), *look around* (52) and *turn back* (62): out for the reasons lessons 77 to 79 give.
   - *cut off* (61), *shut down* (66), *slow down* (68), *wind up* (69), *lay out* (73) and *hang up* (75) are not ready: no lesson teaches *cut*, *shut*, *slow*, *wind*, *lay* or *hang*. Nor are the verbs lessons 77 to 79 list as not ready.
 - **Senses.** Each unit is taught in its PHaVE sense of the highest share: *line up*, form a line (75 %); *take back*, take to where it was before (50 %), not regain; *go over*, move towards a place or a person (63 %), not review; *hold on*, not let go (57 %), not wait; *pay off*, pay the whole of what is owed (49 %), not bring a good result (48.5 %).
-- **Pairs with earlier words and units.** *task* against *project* and *job*: the frame names the project the task belongs to, and *job* is *trabajo*. *delay* against *wait*: *We can't have another wait* is not said. *estimate* against *guess*: the gap follows *an*. *matter* against *mind* and *care*: neither takes *it* for its subject here. *take back* against *send back* and *bring back*: a phone to be returned *before they close* goes there in somebody's hands, and *bring* is *traer*. *go over* against *come over* and *go back*: the frame asks about a habit of the listener's, where *come over* is a loose fit and its gloss would be *venir*, and *go back* is *regresar*. *line up* against *stand up* and *sit down*: the gloss names the line.
+- **Pairs with earlier words and units.** *task* against *project* and *job*: the frame names the project the task belongs to, and *job* is *trabajo*. *delay* against *wait*: *We can't have another wait* is not said. *estimate* against *guess*: the gap follows *an*. *matter* against *mind* and *care*: neither takes *it* for its subject here. *take back* against *send back* and *bring back*: a phone to be returned *before they close* goes there in somebody's hands, and *bring* is *traer*. *go over* against *come over* and *go back*: the frame asks about a habit of the listener's, where *come over* is a loose fit and its gloss would be *venir*, and *go back* is *regresar (ahí)*. *line up* against *stand up* and *sit down*: the gloss names the line.
 - **Later frames.** Each of the 15 entries of lessons 77 to 79 gains one later frame, written for lesson 80, or for lesson 81 when it holds a word of lesson 80.
-- **Glosses.** *matter* is glossed *tener importancia*, since *mind* and *care* have *importar*. *delay* is glossed *demora*, the usual word in much of Latin America, where *retraso* is as clear. *certainly* is glossed *sin duda (más formal)*, as *speak* and *suppose* are marked: in speech *definitely* is the more usual word, and no lesson teaches it. *drive* is glossed *manejar*, the Latin American word, not *conducir*. *line up* is glossed *hacer fila*, since *line* has *fila*. *take back* is glossed *llevar de vuelta*, since *go back* has *regresar*. *go over* is glossed *ir (a un lugar cercano)*, since *acercarse* reads first as getting closer, *hold on* *agarrarse (de algo)*, since *hold* has *sostener*, and *pay off* *terminar de pagar*, since *pay* has *pago*.
+- **Glosses.** *matter* is glossed *tener importancia*, since *mind* and *care* have *importar*. *delay* is glossed *demora*, the usual word in much of Latin America, where *retraso* is as clear. *certainly* is glossed *sin duda (más formal)*, as *speak* and *suppose* are marked: in speech *definitely* is the more usual word, and no lesson teaches it. *drive* is glossed *manejar*, the Latin American word, not *conducir*. *line up* is glossed *hacer fila*, since *line* has *fila*. *take back* is glossed *llevar de vuelta*, since *go back* has *regresar (ahí)*. *go over* is glossed *ir (a un lugar cercano)*, since *acercarse* reads first as getting closer, *hold on* *agarrarse (de algo)*, since *hold* has *sostener*, and *pay off* *terminar de pagar*, since *pay* has *paga*.
 
 ### Lesson 80
 
