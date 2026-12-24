@@ -39,7 +39,6 @@ android_inputs=(
   "$web/src/design-system/tokens.ts"
   packages/catalog/src/generate.ts
   packages/catalog/en.json
-  packages/domain/src/town/projection-cases.json
 )
 android_file_not_ascii=apps/android/app/src/main/res/raw/canción.txt
 android_file_with_a_quote='apps/android/app/src/main/res/raw/a"quote.txt'
