@@ -18,12 +18,12 @@ class WordArtOfTest {
 
     @Test
     fun `draws a word's silhouette with no windows`() {
-        assertEquals(0, wordArtOf("station")?.let(::windowsOf))
+        assertEquals(0, wordArtOf("factory")?.let(::windowsOf))
     }
 
     @Test
-    fun `draws each of the seven words with the silhouette of its place`() {
-        val drawables: List<Int?> = listOf("home", "farm", "factory", "station", "storage", "school", "office")
+    fun `draws each of the six words with the silhouette of its place`() {
+        val drawables: List<Int?> = listOf("home", "farm", "factory", "storage", "school", "office")
             .map { word: String -> wordArtOf(word) }
 
         assertEquals(
@@ -31,7 +31,6 @@ class WordArtOfTest {
                 DesignSystemR.drawable.designsystem_word_homes,
                 DesignSystemR.drawable.designsystem_word_farm,
                 DesignSystemR.drawable.designsystem_word_factory,
-                DesignSystemR.drawable.designsystem_word_power_station,
                 DesignSystemR.drawable.designsystem_word_storage,
                 DesignSystemR.drawable.designsystem_word_school,
                 DesignSystemR.drawable.designsystem_word_office,
@@ -43,6 +42,11 @@ class WordArtOfTest {
     @Test
     fun `leaves every other word without art`() {
         assertNull(wordArtOf("money"))
+    }
+
+    @Test
+    fun `leaves station without art, since its drawing is a power plant`() {
+        assertNull(wordArtOf("station"))
     }
 
     private fun windowsOf(drawable: Int): Int {
