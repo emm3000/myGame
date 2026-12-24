@@ -39,6 +39,8 @@ class FakePhoneRecorder(isAllowed: Boolean) : PhoneRecorder {
     var takeCount: Int = 0
         private set
 
+    var bytesLeft: Long = Long.MAX_VALUE
+
     val isRecording: Boolean
         get() = recording != null
 
@@ -63,6 +65,9 @@ class FakePhoneRecorder(isAllowed: Boolean) : PhoneRecorder {
 
     fun hold(microphone: Microphone) {
         this.microphone = microphone
+        val silenced: Recording = recording?.takeIf { microphone == Microphone.Silenced } ?: return
+        recording = silenced.copy(isSilenced = true)
+        silenced.onEnded()
     }
 
     fun holdTake(frame: String) {
@@ -96,12 +101,14 @@ class FakePhoneRecorder(isAllowed: Boolean) : PhoneRecorder {
         queue.resume()
     }
 
+    override suspend fun freeBytes(): Long = queue.answerOf { bytesLeft }
+
     override suspend fun holdsTake(take: TakeName): Boolean = queue.answerOf { take in takes }
 
     override suspend fun record(take: TakeName, longest: Duration, onEnded: () -> Unit): Boolean = queue.answerOf {
         finishPlaying()
         _longests += longest
-        if (microphone == Microphone.Busy) return@answerOf false
+        if (microphone == Microphone.Busy || microphone == Microphone.Silenced) return@answerOf false
         takeCount += 1
         recording = Recording(take, takeCount, onEnded)
         true
@@ -110,7 +117,7 @@ class FakePhoneRecorder(isAllowed: Boolean) : PhoneRecorder {
     override suspend fun stop(): TakeEnd = queue.answerOf {
         val stopped: Recording = recording ?: return@answerOf TakeEnd.Cut
         recording = null
-        if (microphone == Microphone.Silent) return@answerOf TakeEnd.Cut
+        if (stopped.isSilenced || microphone == Microphone.Silent) return@answerOf TakeEnd.Cut
         takes[stopped.name] = stopped.take
         TakeEnd.Kept(heard)
     }
@@ -157,9 +164,14 @@ class FakePhoneRecorder(isAllowed: Boolean) : PhoneRecorder {
         }
     }
 
-    enum class Microphone { Hearing, Busy, Silent }
+    enum class Microphone { Hearing, Busy, Silent, Silenced }
 
-    private data class Recording(val name: TakeName, val take: Int, val onEnded: () -> Unit)
+    private data class Recording(
+        val name: TakeName,
+        val take: Int,
+        val onEnded: () -> Unit,
+        val isSilenced: Boolean = false,
+    )
 }
 
 private class PausableQueue {

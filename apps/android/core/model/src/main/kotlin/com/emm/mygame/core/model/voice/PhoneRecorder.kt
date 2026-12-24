@@ -9,6 +9,8 @@ interface PhoneRecorder {
 
     val isSounding: StateFlow<Boolean>
 
+    suspend fun freeBytes(): Long
+
     suspend fun holdsTake(take: TakeName): Boolean
 
     suspend fun record(take: TakeName, longest: Duration, onEnded: () -> Unit): Boolean

@@ -10,3 +10,5 @@ enum class TalkPlace(val longest: Duration) {
 }
 
 val shortestTalkTake: Duration = 10.seconds
+
+const val LEAST_FREE_BYTES_FOR_TALK: Long = 5_000_000

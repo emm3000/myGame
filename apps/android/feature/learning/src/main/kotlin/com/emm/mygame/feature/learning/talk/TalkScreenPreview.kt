@@ -29,6 +29,8 @@ private class TalkStates : PreviewParameterProvider<TalkUiState> {
         previewReady.copy(recorder = Recorder.Denied),
         previewReady.copy(keptLengths = listOf(58.seconds), lost = TalkUiState.LostTake.Cut, isAskingToLeave = true),
         previewReady.copy(keptLengths = listOf(58.seconds, 45.seconds), lost = TalkUiState.LostTake.TooShort),
+        previewReady.copy(lost = TalkUiState.LostTake.MicrophoneBusy),
+        previewReady.copy(lost = TalkUiState.LostTake.NoRoom),
         TalkUiState.Ended(
             task = TalkTask.DailyUpdate,
             firstLength = 58.seconds,

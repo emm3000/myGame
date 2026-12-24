@@ -18,6 +18,8 @@ internal val TalkUiState.LostTake.line: Int
     get() = when (this) {
         TalkUiState.LostTake.TooShort -> R.string.talk_too_short
         TalkUiState.LostTake.Cut -> R.string.talk_cut
+        TalkUiState.LostTake.MicrophoneBusy -> R.string.talk_microphone_busy
+        TalkUiState.LostTake.NoRoom -> R.string.talk_no_room
     }
 
 internal fun copyOf(task: TalkTask): TalkTaskCopy = when (task) {

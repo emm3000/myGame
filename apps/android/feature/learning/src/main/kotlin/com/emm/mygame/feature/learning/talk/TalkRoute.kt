@@ -1,6 +1,8 @@
 package com.emm.mygame.feature.learning.talk
 
+import android.app.Activity
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -36,9 +38,12 @@ fun TalkRoute(
             }
         }
     }
-    LifecycleStartEffect(viewModel) {
+    val activity: Activity? = LocalActivity.current
+    LifecycleStartEffect(viewModel, activity) {
         viewModel.onIntent(TalkIntent.ScreenShown)
-        onStopOrDispose { viewModel.onIntent(TalkIntent.ScreenHidden) }
+        onStopOrDispose {
+            if (activity?.isChangingConfigurations != true) viewModel.onIntent(TalkIntent.ScreenHidden)
+        }
     }
     BackHandler(enabled = (state as? TalkUiState.Taking)?.hasKeptTake == true) {
         viewModel.onIntent(TalkIntent.CloseTapped)

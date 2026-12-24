@@ -3,6 +3,7 @@ package com.emm.mygame.feature.learning.talk
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.emm.mygame.core.model.learning.talk.FinishedTalks
+import com.emm.mygame.core.model.learning.talk.LEAST_FREE_BYTES_FOR_TALK
 import com.emm.mygame.core.model.learning.talk.TalkPlace
 import com.emm.mygame.core.model.learning.talk.TalkTask
 import com.emm.mygame.core.model.learning.talk.shortestTalkTake
@@ -45,7 +46,9 @@ class TalkViewModel(
     init {
         recorder.delete(everyTalkTake)
         viewModelScope.launch { open(talks.nextTask()) }
-        viewModelScope.launch { recorder.isSounding.collect(::drawSounding) }
+        viewModelScope.launch {
+            recorder.isSounding.collect { isSounding -> drawEnded { ended -> ended.copy(isSounding = isSounding) } }
+        }
     }
 
     fun onIntent(intent: TalkIntent) {
@@ -114,13 +117,20 @@ class TalkViewModel(
         running = started
         drawTaking { drawn -> drawn.copy(lost = null) }
         viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            val hasRoom: Boolean = taking.hasKeptTake || recorder.freeBytes() >= LEAST_FREE_BYTES_FOR_TALK
+            if (running !== started) return@launch
+            if (!hasRoom) return@launch refuse(started, LostTake.NoRoom)
             val longest: Duration = started.name.place.longest
             val isRecording: Boolean = recorder.record(started.name, longest, onEnded = { end(started) })
             if (running !== started) return@launch
-            if (isRecording) return@launch countDown(started, longest)
-            forget(started)
-            lose(LostTake.Cut)
+            if (!isRecording) return@launch refuse(started, LostTake.MicrophoneBusy)
+            countDown(started, longest)
         }
+    }
+
+    private fun refuse(refused: RunningTake, reason: LostTake) {
+        forget(refused)
+        lose(reason)
     }
 
     private fun countDown(started: RunningTake, longest: Duration) {
@@ -189,10 +199,6 @@ class TalkViewModel(
     private fun forget(ended: RunningTake) {
         ended.counting?.cancel()
         running = null
-    }
-
-    private fun drawSounding(isSounding: Boolean) {
-        drawEnded { ended -> ended.copy(isSounding = isSounding) }
     }
 
     private fun drawTaking(change: (TalkUiState.Taking) -> TalkUiState.Taking) {
