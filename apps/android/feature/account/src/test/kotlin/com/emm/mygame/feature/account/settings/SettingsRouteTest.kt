@@ -1,6 +1,7 @@
 package com.emm.mygame.feature.account.settings
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
@@ -11,6 +12,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -18,6 +20,10 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.Dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.account.PlayerLanguageReader
 import com.emm.mygame.core.model.account.PlayerScaffold
@@ -56,6 +62,7 @@ private const val LIGHT_CHOICE: String = "Claro"
 private const val DARK_CHOICE: String = "Oscuro"
 private const val NOTICE_TITLE: String = "Confirma tu correo"
 private const val RETRY: String = "Volver a intentarlo"
+private const val REMINDER: String = "Recordatorio de estudio"
 private val rows: List<String> = listOf(
     "Activa un recordatorio de estudio",
     "Tema",
@@ -64,7 +71,7 @@ private val rows: List<String> = listOf(
     "Idioma de ayuda",
     SPANISH_CHOICE,
     NONE_CHOICE,
-    "Recordatorio de estudio",
+    REMINDER,
     SIGN_OUT,
 )
 
@@ -92,6 +99,8 @@ class SettingsRouteTest {
 
     private var signedOuts: Int = 0
 
+    private val reminders: FakeStudyReminderSettings = FakeStudyReminderSettings(StudyReminderChoice.firstChoice)
+
     private val graph: KoinApplication = koinApplication {
         allowOverride(false)
         modules(
@@ -99,7 +108,7 @@ class SettingsRouteTest {
             module {
                 single<SessionRepository> { sessions }
                 single<PlayerLanguageReader> { FakePlayerLanguageReader(scaffold = heldScaffold) }
-                single<StudyReminderSettings> { FakeStudyReminderSettings(StudyReminderChoice.firstChoice) }
+                single<StudyReminderSettings> { reminders }
                 single<ReminderNotifications> { FakeReminderNotifications(areAllowed = true, canAsk = true) }
                 single<LearnerRepository> { learners }
                 single<ThemeSettings> { themes }
@@ -230,6 +239,43 @@ class SettingsRouteTest {
     }
 
     @Test
+    fun `no row from the theme to the reminder moves when it is turned off after a review fell due`() {
+        reminders.choose(StudyReminderChoice.firstChoice.copy(isOn = true))
+        learners.hold(nothingDue)
+        shownSettings()
+        learners.hold(twoReviewsDue)
+        val reminder: SemanticsNodeInteraction =
+            composeRule.onNode(hasText(REMINDER) and isToggleable()).performScrollTo()
+        val whileOn: Map<String, Dp> = rowTops() - SIGN_OUT
+
+        reminder.performClick()
+        composeRule.waitForIdle()
+
+        assertEquals(false, reminders.choice.value.isOn)
+        assertEquals(whileOn, rowTops() - SIGN_OUT)
+    }
+
+    @Test
+    fun `no row of Settings moves on the return from the background after a review fell due`() {
+        val screenOwner = ScreenOwner()
+        learners.hold(nothingDue)
+        composeRule.setContent {
+            CompositionLocalProvider(LocalLifecycleOwner provides screenOwner) { route() }
+        }
+        composeRule.runOnIdle { screenOwner.move(Lifecycle.State.RESUMED) }
+        composeRule.waitForIdle()
+        val beforeTheReview: Map<String, Dp> = rowTops()
+        learners.hold(twoReviewsDue)
+
+        composeRule.runOnIdle { screenOwner.move(Lifecycle.State.CREATED) }
+        composeRule.runOnIdle { screenOwner.move(Lifecycle.State.RESUMED) }
+        composeRule.waitForIdle()
+
+        assertEquals(rows.toSet(), beforeTheReview.keys)
+        assertEquals(beforeTheReview, rowTops())
+    }
+
+    @Test
     fun `no row of Settings moves when the learner is first read while it is open`() {
         shownSettings()
         val beforeTheLearner: Map<String, Dp> = rowTops()
@@ -335,6 +381,18 @@ class SettingsRouteTest {
     private fun rowTops(): Map<String, Dp> = rows
         .filter { row: String -> composeRule.onAllNodes(hasText(row)).fetchSemanticsNodes().isNotEmpty() }
         .associateWith { row: String -> composeRule.onNode(hasText(row)).getUnclippedBoundsInRoot().top }
+
+    private class ScreenOwner : LifecycleOwner {
+
+        private val registry: LifecycleRegistry = LifecycleRegistry.createUnsafe(this)
+
+        override val lifecycle: Lifecycle
+            get() = registry
+
+        fun move(state: Lifecycle.State) {
+            registry.currentState = state
+        }
+    }
 
     private companion object {
         const val PAST_THE_FOOT: Float = 10_000f
