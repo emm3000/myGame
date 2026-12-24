@@ -10447,7 +10447,8 @@
     "frames": [
       {
         "frame": "The old system was hard to fix, so we built a new one instead.",
-        "gappedFrame": "The old system was hard to fix, so we built a new one ____."
+        "gappedFrame": "The old system was hard to fix, so we built a new one ____.",
+        "noCardSense": ["one"]
       }
     ],
     "gloss": {
