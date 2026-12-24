@@ -1,27 +1,18 @@
 package com.emm.mygame.feature.account.settings
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntSize
 import com.emm.mygame.core.designsystem.control.MyGameErrorBanner
 import com.emm.mygame.core.designsystem.control.MyGameInlineAlert
 import com.emm.mygame.core.designsystem.control.MyGameTextLink
+import com.emm.mygame.core.designsystem.frame.MyGameNeverShorter
 import com.emm.mygame.core.designsystem.frame.MyGameSkeleton
 import com.emm.mygame.core.designsystem.frame.MyGameSkeletonBlocks
 import com.emm.mygame.core.designsystem.text.MyGameText
@@ -37,13 +28,7 @@ internal fun EmailNoticeScreen(
     onIntent: (EmailNoticeIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var tallestDrawn: Int by remember { mutableIntStateOf(0) }
-    val heldHeight: Dp = with(LocalDensity.current) { tallestDrawn.toDp() }
-    Box(
-        modifier = modifier
-            .heightIn(min = heldHeight)
-            .onSizeChanged { drawn: IntSize -> tallestDrawn = maxOf(tallestDrawn, drawn.height) },
-    ) {
+    MyGameNeverShorter(modifier = modifier) {
         MyGameSkeleton(
             isLoading = state == EmailNoticeUiState.Loading,
             loadingLabel = stringResource(R.string.settings_email_reading),

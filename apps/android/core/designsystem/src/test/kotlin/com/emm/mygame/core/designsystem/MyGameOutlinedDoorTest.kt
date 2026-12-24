@@ -42,7 +42,7 @@ private const val LARGEST: Float = 2.0f
 
 private val narrowWidth: Dp = 200.dp
 
-private const val LABEL: String = "Read all your words"
+private const val LABEL: String = "See all your words"
 
 @RunWith(RobolectricTestRunner::class)
 class MyGameOutlinedDoorTest {
