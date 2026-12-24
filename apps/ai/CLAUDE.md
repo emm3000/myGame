@@ -30,5 +30,6 @@ Run from `apps/ai`. Every Gradle command runs as `taskpolicy -c utility ./gradle
 - The application builds its context from `AiConfiguration` and the feature configurations it `@Import`s, one `<Feature>Configuration` in each feature's `infrastructure` package, with no component scan: a configuration missing from the `@Import` list is never read. `AiApplicationTest` starts that context, and pins that it starts no web server: `serve` opens its own, so `run`, `draft` and `judge` open none.
 - detekt runs without type resolution, so rules that need it report nothing and review catches `!!`.
 - The draft writes `--drafts-to`, and the judge `--kept-to`, before the record: a failed header leaves an empty file that a rerun with the same flag refuses, and a failed record append lets the next run ask that brief or row again into a second file.
+- `apps/ai/Dockerfile` pulls its base images from `mirror.gcr.io`, Google's mirror of Docker Hub. If the mirror drops a digest, name the same digest on Docker Hub.
 
 A PR adds a gotcha here only when it is a trap no code, rule or test catches, in one line, and never narrates its module.
