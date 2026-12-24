@@ -41,6 +41,7 @@ class ReviewTabFootScreenTest {
 
     private val navigation: ReviewTabNavigation = ReviewTabNavigation(
         onReviewsOpen = {},
+        onTalkOpen = {},
         onPracticeOpen = {},
         onLessonOpen = {},
         onTextOpen = {},

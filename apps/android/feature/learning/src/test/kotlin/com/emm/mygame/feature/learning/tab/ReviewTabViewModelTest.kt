@@ -7,6 +7,7 @@ import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.learning.overview.ReviewFormatCounts
 import com.emm.mygame.core.model.learning.words.LearnerWords
 import com.emm.mygame.core.model.learning.words.LearnerWordsResult
+import com.emm.mygame.core.testing.FakeFinishedTalks
 import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakeLearnerWordsRepository
 import com.emm.mygame.core.testing.MainDispatcherRule
@@ -36,6 +37,8 @@ class ReviewTabViewModelTest {
     private val learner: FakeLearnerRepository = FakeLearnerRepository()
 
     private val words: FakeLearnerWordsRepository = FakeLearnerWordsRepository()
+
+    private val talks: FakeFinishedTalks = FakeFinishedTalks()
 
     private val caughtUp: LearnerNextStep = LearnerNextStep.CaughtUp(text = null)
 
@@ -438,6 +441,32 @@ class ReviewTabViewModelTest {
         }
     }
 
+    @Test
+    fun `the talk's button is not drawn while loading, so its 30 days do not start`() = runTest {
+        shown()
+
+        assertEquals(emptyList<Instant>(), talks.periodStarts)
+    }
+
+    @Test
+    fun `the first draw of the talk's button starts its 30 days by the phone's clock, once`() = runTest {
+        reading(learnerOf(caughtUp, nextDueAt = readInstant + 2.hours), deviceStart = readInstant + 5.minutes)
+
+        advanceTimeBy(30.minutes)
+        runCurrent()
+
+        assertEquals(listOf(readInstant + 5.minutes), talks.periodStarts)
+    }
+
+    @Test
+    fun `a failed read draws the talk's button too, so its 30 days start`() = runTest {
+        learner.answerRead(LearnerReadResult.Unreachable)
+
+        shown()
+
+        assertEquals(listOf(readInstant), talks.periodStarts)
+    }
+
     private fun answerWords(read: LearnerWords) {
         words.answerWords(LearnerWordsResult.Read(read))
     }
@@ -456,7 +485,7 @@ class ReviewTabViewModelTest {
     }
 
     private fun TestScope.shown(deviceStart: Instant = readInstant): ReviewTabViewModel {
-        val viewModel = ReviewTabViewModel(learner, words, TestClock(testScheduler, deviceStart))
+        val viewModel = ReviewTabViewModel(learner, words, talks, TestClock(testScheduler, deviceStart))
         backgroundScope.launch(start = CoroutineStart.UNDISPATCHED) {
             try {
                 awaitCancellation()

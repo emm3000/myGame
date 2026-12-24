@@ -1,5 +1,7 @@
 package com.emm.mygame.navigation
 
+import android.content.Context
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.emm.mygame.Destination
@@ -13,10 +15,14 @@ import com.emm.mygame.feature.learning.reviews.ReviewNavigation
 import com.emm.mygame.feature.learning.reviews.ReviewRoute
 import com.emm.mygame.feature.learning.tab.ReviewTabNavigation
 import com.emm.mygame.feature.learning.tab.ReviewTabRoute
+import com.emm.mygame.feature.learning.talk.TalkNavigation
+import com.emm.mygame.feature.learning.talk.TalkRoute
 import com.emm.mygame.feature.learning.wordlist.WordListRoute
 import com.emm.mygame.feature.learning.words.WordGroup
 import com.emm.mygame.feature.shell.FrameKind
 import com.emm.mygame.feature.shell.bar.Tab
+import com.emm.mygame.voice.openAppSettings
+import com.emm.mygame.voice.rememberRecordAsk
 
 internal fun EntryProviderScope<NavKey>.reviewTabEntry(navigator: Navigator) {
     entry<Destination.ReviewTab> {
@@ -24,6 +30,7 @@ internal fun EntryProviderScope<NavKey>.reviewTabEntry(navigator: Navigator) {
             ReviewTabRoute(
                 navigation = ReviewTabNavigation(
                     onReviewsOpen = navigator::openReviews,
+                    onTalkOpen = { navigator.openAbove(Destination.ReviewTab, Destination.Talk) },
                     onPracticeOpen = { navigator.openAbove(Destination.ReviewTab, Destination.Practice) },
                     onLessonOpen = navigator::openLesson,
                     onTextOpen = { text: TextId ->
@@ -31,6 +38,21 @@ internal fun EntryProviderScope<NavKey>.reviewTabEntry(navigator: Navigator) {
                     },
                     onHomeOpen = { navigator.openTab(Tab.Home) },
                 ),
+            )
+        }
+    }
+}
+
+internal fun EntryProviderScope<NavKey>.talkEntry(navigator: Navigator) {
+    entry<Destination.Talk> {
+        SignedInFrame(kind = FrameKind.Lesson, navigator = navigator) {
+            val context: Context = LocalContext.current
+            TalkRoute(
+                navigation = TalkNavigation(
+                    onClose = { navigator.close(Destination.Talk) },
+                    onRecordSettingsOpen = { context.openAppSettings() },
+                ),
+                rememberRecordAsk = { onAnswer: (Boolean) -> Unit -> rememberRecordAsk(onAnswer) },
             )
         }
     }

@@ -11,12 +11,14 @@ import com.emm.mygame.core.model.learning.reads.ReadFollower
 import com.emm.mygame.core.model.learning.reads.gapOf
 import com.emm.mygame.core.model.learning.reads.readUntilReached
 import com.emm.mygame.core.model.learning.reads.serverNow
+import com.emm.mygame.core.model.learning.talk.FinishedTalks
 import com.emm.mygame.core.model.learning.words.LearnerWordsRepository
 import com.emm.mygame.core.projection.repaintDelay
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlin.time.Clock
 import kotlin.time.Duration
@@ -25,6 +27,7 @@ import kotlin.time.Instant
 class ReviewTabViewModel(
     private val learner: LearnerRepository,
     words: LearnerWordsRepository,
+    talks: FinishedTalks,
     private val clock: Clock,
 ) : ViewModel() {
 
@@ -53,6 +56,13 @@ class ReviewTabViewModel(
 
         override fun repaintIn(held: LearnerSnapshot, now: Instant): Duration =
             repaintDelay(held.nextDueAfter(now)?.let { dueAt: Instant -> dueAt - now })
+    }
+
+    init {
+        viewModelScope.launch {
+            state.first { drawn: ReviewTabUiState -> drawn != ReviewTabUiState.Loading }
+            talks.startPeriod(clock.now())
+        }
     }
 
     fun onIntent(intent: ReviewTabIntent) {

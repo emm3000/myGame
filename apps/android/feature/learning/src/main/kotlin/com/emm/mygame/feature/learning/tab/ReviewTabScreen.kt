@@ -56,10 +56,9 @@ internal fun ReviewTabScreen(
         ) {
             when (state) {
                 ReviewTabUiState.Loading -> Unit
-                ReviewTabUiState.Failed -> MyGameErrorBanner(
-                    message = fixedCopyResource(R.string.review_unreachable),
-                    actionLabel = chromeResource(R.string.review_retry),
-                    onAction = { onIntent(ReviewTabIntent.RetryTapped) },
+                ReviewTabUiState.Failed -> FailedReview(
+                    onRetry = { onIntent(ReviewTabIntent.RetryTapped) },
+                    onTalkOpen = navigation.onTalkOpen,
                 )
                 is ReviewTabUiState.Content ->
                     ReviewTabContent(content = state, onIntent = onIntent, navigation = navigation)
@@ -81,6 +80,7 @@ private fun ReviewTabContent(
             modifier = Modifier.revealWhenOutOfView(key = content.toWorkOn == null),
         ) {
             ReviewsCard(reviews = content.reviews, navigation = navigation)
+            TalkOffer(onOpen = navigation.onTalkOpen)
             content.toWorkOn?.let { toWorkOn: ReviewTabUiState.ToWorkOn ->
                 WordsToWorkOn(
                     toWorkOn = toWorkOn,
@@ -91,6 +91,18 @@ private fun ReviewTabContent(
             }
             if (content.texts.isNotEmpty()) OpenTexts(content = content, onTextOpen = navigation.onTextOpen)
         }
+    }
+}
+
+@Composable
+private fun FailedReview(onRetry: () -> Unit, onTalkOpen: () -> Unit, modifier: Modifier = Modifier) {
+    Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step6), modifier = modifier) {
+        MyGameErrorBanner(
+            message = fixedCopyResource(R.string.review_unreachable),
+            actionLabel = chromeResource(R.string.review_retry),
+            onAction = onRetry,
+        )
+        TalkOffer(onOpen = onTalkOpen)
     }
 }
 

@@ -48,6 +48,7 @@ class WordsToWorkOnScreenTest {
 
     private val navigation: ReviewTabNavigation = ReviewTabNavigation(
         onReviewsOpen = { opened += "reviews" },
+        onTalkOpen = { opened += "talk" },
         onPracticeOpen = { opened += "practice" },
         onLessonOpen = { lesson -> opened += lesson.value },
         onTextOpen = { text -> opened += text.value },

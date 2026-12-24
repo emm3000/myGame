@@ -43,6 +43,7 @@ class ReviewTabScreenTest {
 
     private val navigation: ReviewTabNavigation = ReviewTabNavigation(
         onReviewsOpen = { opened += "reviews" },
+        onTalkOpen = { opened += "talk" },
         onPracticeOpen = { opened += "practice" },
         onLessonOpen = { lesson -> opened += lesson.value },
         onTextOpen = { text -> opened += text.value },
@@ -172,7 +173,7 @@ class ReviewTabScreenTest {
         val headings: List<String> = composeRule.onAllNodes(isHeading()).fetchSemanticsNodes()
             .map { node -> node.config.getOrNull(SemanticsProperties.Text).orEmpty().joinToString() }
 
-        assertEquals(listOf("Repaso", "Repasos pendientes: 2", "Para leer"), headings)
+        assertEquals(listOf("Repaso", "Repasos pendientes: 2", "Otra vez", "Para leer"), headings)
     }
 
     @Test
@@ -182,6 +183,49 @@ class ReviewTabScreenTest {
         tap("Volver a intentarlo")
 
         assertEquals(listOf<ReviewTabIntent>(ReviewTabIntent.RetryTapped), intents)
+    }
+
+    @Test
+    fun `a talk is offered under the reviews and above the words to work on`() {
+        val toWorkOn = ReviewTabUiState.ToWorkOn.Listed(
+            words = listOf(ReviewTabUiState.MissedWord("deadline", missedCount = 4, reviewCount = 6)),
+            keptCount = 0,
+        )
+        val read: LearnerSnapshot = learnerOf(reviewsStepOf(count = 2))
+        draw(read.reviewTabAt(now = readInstant, gap = Duration.ZERO, toWorkOn = toWorkOn))
+
+        val topDown: List<Float> = listOf("Repasos pendientes: 2", "Otra vez", "Habla de tu trabajo", "deadline")
+            .map { line: String -> composeRule.onNode(hasText(line)).fetchSemanticsNode().positionInRoot.y }
+        tap("Habla de tu trabajo")
+
+        assertEquals(topDown.sorted(), topDown)
+        composeRule.onNode(hasText("Lo mismo, tres veces. Menos de 3 minutos hablando.")).assertExists()
+        assertEquals(listOf("talk"), opened)
+    }
+
+    @Test
+    fun `a learner with no word studied is offered a talk`() {
+        show(learnerOf(caughtUp))
+
+        tap("Habla de tu trabajo")
+
+        assertEquals(listOf("talk"), opened)
+    }
+
+    @Test
+    fun `a failed read offers a talk under its notice`() {
+        draw(ReviewTabUiState.Failed)
+
+        tap("Habla de tu trabajo")
+
+        assertEquals(listOf("talk"), opened)
+    }
+
+    @Test
+    fun `no talk is offered while the reviews load`() {
+        draw(ReviewTabUiState.Loading)
+
+        composeRule.onAllNodes(hasText("Habla de tu trabajo")).assertCountEquals(0)
     }
 
     private fun textTitlesTopDown(): List<String> {

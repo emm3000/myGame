@@ -2,25 +2,14 @@ package com.emm.mygame.feature.learning.tab
 
 import com.emm.mygame.core.designsystem.text.MyGameLabel
 import com.emm.mygame.core.ui.CopyReader
-import com.emm.mygame.core.ui.DurationCopy
 import com.emm.mygame.core.ui.PlayerCopy
 import com.emm.mygame.core.ui.keptCountLineOf
 import com.emm.mygame.core.ui.titledFinishLabelOf
 import com.emm.mygame.feature.learning.R
-
-private val reviewTabDurationCopy: DurationCopy = DurationCopy(
-    minutesSeconds = R.string.review_tab_duration_minutes_seconds,
-    hours = R.string.review_tab_duration_hours,
-    days = R.string.review_tab_duration_days,
-    hoursMinutes = R.string.review_tab_duration_hours_minutes,
-    minutes = R.string.review_tab_duration_minutes,
-    finishWithClock = R.string.review_tab_finish_with_clock,
-    finishTomorrow = R.string.review_tab_finish_tomorrow,
-    finishDay = R.string.review_tab_finish_day,
-)
+import com.emm.mygame.feature.learning.learningDurationCopy
 
 internal fun PlayerCopy.nextReviewOf(next: ReviewTabUiState.NextReview): MyGameLabel = chrome {
-    titledFinishLabelOf(R.string.review_tab_next, next.remaining, next.at, reviewTabDurationCopy)
+    titledFinishLabelOf(R.string.review_tab_next, next.remaining, next.at, learningDurationCopy)
 }
 
 internal fun PlayerCopy.formatsLineOf(formats: List<ReviewTabUiState.FormatCount>): String = fixedCopy {

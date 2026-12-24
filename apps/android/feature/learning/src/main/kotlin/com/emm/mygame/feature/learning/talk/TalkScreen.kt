@@ -1,0 +1,88 @@
+package com.emm.mygame.feature.learning.talk
+
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.keepScreenOn
+import com.emm.mygame.core.designsystem.navigation.MyGamePartsBar
+import com.emm.mygame.core.designsystem.theme.MyGameSpacing
+import com.emm.mygame.core.designsystem.theme.MyGameTheme
+import com.emm.mygame.core.designsystem.theme.isLargeType
+import com.emm.mygame.core.model.learning.talk.TalkPlace
+import com.emm.mygame.core.ui.fixedCopyResource
+import com.emm.mygame.core.ui.voice.VoiceControlsState.Recorder
+import com.emm.mygame.core.ui.R as CoreUiR
+
+@Composable
+internal fun TalkScreen(state: TalkUiState, onIntent: (TalkIntent) -> Unit, modifier: Modifier = Modifier) {
+    val taking: TalkUiState.Taking? = state as? TalkUiState.Taking
+    val awake: Modifier = if (taking?.isRecording == true) Modifier.keepScreenOn() else Modifier
+    val areControlsPinned: Boolean = !isLargeType()
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(MyGameTheme.colors.surface)
+            .safeDrawingPadding()
+            .then(awake),
+    ) {
+        MyGamePartsBar(
+            partCount = TalkPlace.entries.size,
+            openPart = openPartOf(state),
+            filled = filledOf(state),
+            closeLabel = fixedCopyResource(CoreUiR.string.ui_lesson_close),
+            onClose = { onIntent(TalkIntent.CloseTapped) },
+            modifier = Modifier.padding(horizontal = MyGameSpacing.step4),
+        )
+        if (taking?.isAskingToLeave == true) LeaveQuestion(onIntent = onIntent)
+        val step: Int = openPartOf(state)
+        val scroll: ScrollState = rememberSaveable(step, state is TalkUiState.Ended, saver = ScrollState.Saver) {
+            ScrollState(initial = 0)
+        }
+        Column(
+            verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step4),
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(scroll)
+                .padding(horizontal = MyGameSpacing.step5, vertical = MyGameSpacing.step4),
+        ) {
+            when (state) {
+                TalkUiState.Opening -> Unit
+                is TalkUiState.Taking -> {
+                    TalkPage(taking = state)
+                    if (!areControlsPinned) TakeControls(taking = state, onIntent = onIntent)
+                }
+                is TalkUiState.Ended -> TalkEnd(ended = state, onIntent = onIntent)
+            }
+        }
+        if (taking != null && areControlsPinned) {
+            TakeControls(
+                taking = taking,
+                onIntent = onIntent,
+                modifier = Modifier.padding(horizontal = MyGameSpacing.step5, vertical = MyGameSpacing.step4),
+            )
+        }
+    }
+}
+
+private fun openPartOf(state: TalkUiState): Int = when (state) {
+    TalkUiState.Opening -> 0
+    is TalkUiState.Taking -> state.place.ordinal
+    is TalkUiState.Ended -> TalkPlace.Last.ordinal
+}
+
+private fun filledOf(state: TalkUiState): Float = when (state) {
+    TalkUiState.Opening -> 0f
+    is TalkUiState.Taking -> {
+        val recording: Recorder.Recording? = state.recorder as? Recorder.Recording
+        if (recording == null) 0f else 1f - (recording.left / state.place.longest).toFloat()
+    }
+    is TalkUiState.Ended -> 1f
+}
