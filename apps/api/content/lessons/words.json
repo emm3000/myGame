@@ -200,7 +200,7 @@
     "gloss": {
       "es": "necesitar"
     },
-    "definition": "to want something you must have"
+    "definition": "must have something, or must do something"
   },
   {
     "id": "word-4",
@@ -300,7 +300,7 @@
       }
     ],
     "gloss": {
-      "es": "pago"
+      "es": "paga"
     },
     "definition": "what you get for your work"
   },
@@ -600,7 +600,7 @@
       {
         "frame": "How long do I have to wait?",
         "gappedFrame": "How long do I have to ____?",
-        "noCardSense": ["how"],
+        "noCardSense": ["how", "long"],
         "fromLessonId": "lesson-25"
       }
     ],
@@ -759,7 +759,7 @@
     "gloss": {
       "es": "hora"
     },
-    "definition": "a period of time that is more than a minute but less than a day"
+    "definition": "one of the 24 parts of a day"
   },
   {
     "id": "word-26",
@@ -810,7 +810,7 @@
     "gloss": {
       "es": "empezar"
     },
-    "definition": "to begin to do something"
+    "definition": "to do the first part of something; more common than begin"
   },
   {
     "id": "word-28",
@@ -1061,9 +1061,9 @@
       }
     ],
     "gloss": {
-      "es": "ganar"
+      "es": "ganar (más formal)"
     },
-    "definition": "to get money for the work you do"
+    "definition": "to get money for the work you do; less common than make"
   },
   {
     "id": "word-38",
@@ -1411,7 +1411,7 @@
       {
         "frame": "How long did you study today?",
         "gappedFrame": "How long did you ____ today?",
-        "noCardSense": ["how"],
+        "noCardSense": ["how", "long"],
         "fromLessonId": "lesson-25"
       }
     ],
@@ -1643,7 +1643,7 @@
     "gloss": {
       "es": "terminar"
     },
-    "definition": "to stop; to finish"
+    "definition": "to come to the last part; to finish"
   },
   {
     "id": "word-61",
@@ -1718,7 +1718,7 @@
       }
     ],
     "gloss": {
-      "es": "almacén"
+      "es": "espacio para guardar cosas"
     },
     "definition": "a place where you keep things until you need them"
   },
@@ -1744,9 +1744,9 @@
       }
     ],
     "gloss": {
-      "es": "pendiente"
+      "es": "que vence (pago o entrega)"
     },
-    "definition": "expected to be paid or finished now"
+    "definition": "that you have to pay or finish by a set time"
   },
   {
     "id": "word-65",
@@ -1947,7 +1947,7 @@
       }
     ],
     "gloss": {
-      "es": "sitio"
+      "es": "terreno (de una obra)"
     },
     "definition": "a place where something is, was or will be built"
   },
@@ -1972,9 +1972,9 @@
       }
     ],
     "gloss": {
-      "es": "anterior"
+      "es": "anterior (más formal)"
     },
-    "definition": "coming before this one"
+    "definition": "coming just before this one; less common than last"
   },
   {
     "id": "word-74",
@@ -2186,7 +2186,7 @@
     "gloss": {
       "es": "llevar"
     },
-    "definition": "to bring something with you to another place"
+    "definition": "to go to another place with someone or something"
   },
   {
     "id": "word-84",
@@ -2267,9 +2267,9 @@
       }
     ],
     "gloss": {
-      "es": "niño o niña"
+      "es": "niño o niña (más formal)"
     },
-    "definition": "a young person who is not yet a man or a woman"
+    "definition": "a young person who is not yet a man or a woman; less common than kid when people talk"
   },
   {
     "id": "word-88",
@@ -2510,7 +2510,7 @@
     "gloss": {
       "es": "lugar"
     },
-    "definition": "a part of the world where something is"
+    "definition": "where someone or something is or can be; more common than site"
   },
   {
     "id": "word-100",
@@ -2529,9 +2529,9 @@
       }
     ],
     "gloss": {
-      "es": "solo"
+      "es": "solo (igual que «just»)"
     },
-    "definition": "not more than that"
+    "definition": "not more than that; just can mean the same"
   },
   {
     "id": "word-101",
@@ -2691,7 +2691,7 @@
     "gloss": {
       "es": "significar"
     },
-    "definition": "to give the idea of a word"
+    "definition": "to say or show an idea, as a word or a number does"
   },
   {
     "id": "word-109",
@@ -2935,7 +2935,7 @@
       }
     ],
     "gloss": {
-      "es": "sentir"
+      "es": "sentirse"
     },
     "definition": "to know in your body or mind how you are"
   },
@@ -2997,7 +2997,7 @@
     "gloss": {
       "es": "antes"
     },
-    "definition": "some time ago"
+    "definition": "at any time in the past, up to now"
   },
   {
     "id": "word-124",
@@ -3078,9 +3078,9 @@
       }
     ],
     "gloss": {
-      "es": "volver"
+      "es": "volver (aquí)"
     },
-    "definition": "to return to a place"
+    "definition": "to return to a place, said by someone who is there"
   },
   {
     "id": "word-128",
@@ -3170,7 +3170,7 @@
     "gloss": {
       "es": "a través de"
     },
-    "definition": "from one side of something to the other side"
+    "definition": "in at one side or end of something and out at the other"
   },
   {
     "id": "word-132",
@@ -3244,7 +3244,7 @@
       }
     ],
     "gloss": {
-      "es": "irse de"
+      "es": "irse (de un lugar)"
     },
     "definition": "to go away from a place"
   },
@@ -3272,7 +3272,7 @@
     "gloss": {
       "es": "apagado"
     },
-    "definition": "not on, so you cannot use it"
+    "definition": "not on, because someone or something stopped it"
   },
   {
     "id": "word-136",
@@ -3347,7 +3347,7 @@
     "gloss": {
       "es": "hablar"
     },
-    "definition": "to speak with someone"
+    "definition": "to say things to someone and hear what they say; more common than speak"
   },
   {
     "id": "word-139",
@@ -3423,7 +3423,7 @@
     "gloss": {
       "es": "número"
     },
-    "definition": "a sign such as 1, 2 or 3 that says how many"
+    "definition": "a sign such as 1, 2 or 3, used to say how many, or which one"
   },
   {
     "id": "word-142",
@@ -3702,9 +3702,9 @@
       }
     ],
     "gloss": {
-      "es": "regresar"
+      "es": "regresar (ahí)"
     },
-    "definition": "to return to a place where you were before"
+    "definition": "to return to a place where you were before, said by someone who is not there"
   },
   {
     "id": "word-153",
@@ -3807,7 +3807,7 @@
     "gloss": {
       "es": "parte"
     },
-    "definition": "some of something, but not all of it"
+    "definition": "one piece of something, but not the whole of it"
   },
   {
     "id": "word-157",
@@ -4311,7 +4311,7 @@
       }
     ],
     "gloss": {
-      "es": "salir de"
+      "es": "salir (y dejarse ver)"
     },
     "definition": "to leave a place and be seen"
   },
@@ -4375,7 +4375,8 @@
     "frames": [
       {
         "frame": "Can you wait a little longer?",
-        "gappedFrame": "Can you wait ____ ____ longer?"
+        "gappedFrame": "Can you wait ____ ____ longer?",
+        "noCardSense": ["longer"]
       },
       {
         "frame": "I only know a little about the town.",
@@ -4492,7 +4493,7 @@
     "gloss": {
       "es": "pequeño"
     },
-    "definition": "not large; little"
+    "definition": "not big; more common than little when you only mean size"
   },
   {
     "id": "word-184",
@@ -4815,9 +4816,9 @@
       }
     ],
     "gloss": {
-      "es": "puede que"
+      "es": "puede que (igual que «may»)"
     },
-    "definition": "a word that says something is possible but not sure"
+    "definition": "a word that says something is possible but not sure; it means the same as may"
   },
   {
     "id": "word-197",
@@ -4840,9 +4841,9 @@
       }
     ],
     "gloss": {
-      "es": "deber"
+      "es": "tener que (más formal)"
     },
-    "definition": "to have to do something"
+    "definition": "to have to do something; stronger than should"
   },
   {
     "id": "word-198",
@@ -4942,9 +4943,9 @@
       }
     ],
     "gloss": {
-      "es": "entrar"
+      "es": "entrar (aquí)"
     },
-    "definition": "to go into a room or a building"
+    "definition": "to enter a room or a building, said by someone who is in it"
   },
   {
     "id": "word-202",
@@ -5089,7 +5090,7 @@
         "frame": "Okay, it's time to begin.",
         "gappedFrame": "Okay, it's time to ____.",
         "fromLessonId": "lesson-51",
-        "noCardSense": ["time"]
+        "noCardSense": ["time", "okay"]
       },
       {
         "frame": "The test will begin in a minute.",
@@ -5098,9 +5099,9 @@
       }
     ],
     "gloss": {
-      "es": "comenzar"
+      "es": "comenzar (más formal)"
     },
-    "definition": "to start"
+    "definition": "to do the first part of something; less common than start"
   },
   {
     "id": "word-208",
@@ -5126,7 +5127,7 @@
     "gloss": {
       "es": "seguir"
     },
-    "definition": "to go after someone"
+    "definition": "to go after someone, or along something such as a road"
   },
   {
     "id": "word-209",
@@ -5203,7 +5204,7 @@
     "gloss": {
       "es": "caso"
     },
-    "definition": "a time when something happens"
+    "definition": "how things are at one time, or for one person"
   },
   {
     "id": "word-212",
@@ -5293,6 +5294,7 @@
       {
         "frame": "Okay, now turn at the river.",
         "gappedFrame": "Okay, now ____ at the river.",
+        "noCardSense": ["okay"],
         "fromLessonId": "lesson-51"
       },
       {
@@ -5327,9 +5329,9 @@
       }
     ],
     "gloss": {
-      "es": "parecer"
+      "es": "parecer (dar la impresión)"
     },
-    "definition": "to look like something is true"
+    "definition": "to give you the idea that something is true, not only from how it looks"
   },
   {
     "id": "word-217",
@@ -5453,9 +5455,9 @@
       }
     ],
     "gloss": {
-      "es": "tipo"
+      "es": "tipo (igual que «sort»)"
     },
-    "definition": "a group of things that are the same in some way"
+    "definition": "a group of things that are the same in some way; more common than sort"
   },
   {
     "id": "word-222",
@@ -5494,6 +5496,7 @@
       {
         "frame": "Did you buy anything for the kids?",
         "gappedFrame": "Did you ____ anything for the kids?",
+        "noCardSense": ["anything"],
         "fromLessonId": "lesson-50"
       },
       {
@@ -5554,9 +5557,9 @@
       }
     ],
     "gloss": {
-      "es": "fuera"
+      "es": "fuera (de viaje)"
     },
-    "definition": "not here; in another place"
+    "definition": "not here, but in another place, such as on a trip"
   },
   {
     "id": "word-226",
@@ -5635,7 +5638,7 @@
     "gloss": {
       "es": "formar"
     },
-    "definition": "to be all the parts of a whole"
+    "definition": "to be the parts, or some of the parts, of a whole"
   },
   {
     "id": "word-229",
@@ -5729,7 +5732,7 @@
     "gloss": {
       "es": "chico o chica"
     },
-    "definition": "a child"
+    "definition": "a child, in the way people say it when they talk"
   },
   {
     "id": "word-233",
@@ -5800,7 +5803,8 @@
     "frames": [
       {
         "frame": "Yeah, I know what you mean.",
-        "gappedFrame": "____, I know what you mean."
+        "gappedFrame": "____, I know what you mean.",
+        "noCardSense": ["mean"]
       },
       {
         "fromLessonId": "lesson-50",
@@ -5809,7 +5813,7 @@
       }
     ],
     "gloss": {
-      "es": "ajá"
+      "es": "sí (más informal)"
     },
     "definition": "yes, in the way people say it when they talk"
   },
@@ -5830,9 +5834,9 @@
       }
     ],
     "gloss": {
-      "es": "más o menos"
+      "es": "más o menos (igual que «kind of»)"
     },
-    "definition": "used before of: in some way, but not completely"
+    "definition": "used before of, to say in some way, but not completely; it means the same as kind of"
   },
   {
     "id": "word-238",
@@ -5924,7 +5928,8 @@
     "frames": [
       {
         "frame": "Is it okay if I come in?",
-        "gappedFrame": "Is it ____ if I come in?"
+        "gappedFrame": "Is it ____ if I come in?",
+        "noCardSense": ["come"]
       },
       {
         "fromLessonId": "lesson-51",
@@ -5955,9 +5960,9 @@
       }
     ],
     "gloss": {
-      "es": "cosas"
+      "es": "cosas (más informal)"
     },
-    "definition": "things, when you do not say which ones"
+    "definition": "things, in the way people say it when they talk"
   },
   {
     "id": "word-244",
@@ -6146,7 +6151,7 @@
     "gloss": {
       "es": "estar de vuelta"
     },
-    "definition": "to return to a place, often your home"
+    "definition": "to be home again, or at the place you left"
   },
   {
     "id": "word-253",
@@ -6204,7 +6209,7 @@
         "fromLessonId": "lesson-53",
         "frame": "How long will it take? An hour, or something like that?",
         "gappedFrame": "How long will it take? An hour, or ____ ____ ____?",
-        "noCardSense": ["how", "take"]
+        "noCardSense": ["how", "take", "long"]
       }
     ],
     "gloss": {
@@ -6625,7 +6630,8 @@
     "frames": [
       {
         "frame": "Come in and sit down.",
-        "gappedFrame": "Come in and ____ ____."
+        "gappedFrame": "Come in and ____ ____.",
+        "noCardSense": ["come"]
       },
       {
         "fromLessonId": "lesson-58",
@@ -6647,7 +6653,8 @@
     "frames": [
       {
         "frame": "Okay, take out your books.",
-        "gappedFrame": "Okay, ____ ____ your books."
+        "gappedFrame": "Okay, ____ ____ your books.",
+        "noCardSense": ["okay"]
       },
       {
         "fromLessonId": "lesson-58",
@@ -6791,7 +6798,8 @@
     "frames": [
       {
         "frame": "Okay, if you help me, it's a deal.",
-        "gappedFrame": "Okay, if you help me, it's a ____."
+        "gappedFrame": "Okay, if you help me, it's a ____.",
+        "noCardSense": ["okay"]
       },
       {
         "fromLessonId": "lesson-59",
@@ -6880,7 +6888,8 @@
       {
         "fromLessonId": "lesson-60",
         "frame": "I don't see my family much. They live so far away.",
-        "gappedFrame": "I don't see my family much. They live so ____ away."
+        "gappedFrame": "I don't see my family much. They live so ____ away.",
+        "noCardSense": ["away"]
       }
     ],
     "gloss": {
@@ -6947,9 +6956,9 @@
       }
     ],
     "gloss": {
-      "es": "si"
+      "es": "si (más formal)"
     },
-    "definition": "used when there are 2 things that could be true, and you do not know which"
+    "definition": "used when there are 2 things that could be true, and you do not know which; less common than if"
   },
   {
     "id": "word-292",
@@ -6963,7 +6972,8 @@
       {
         "fromLessonId": "lesson-61",
         "frame": "We need a room for one night. Do you have anything?",
-        "gappedFrame": "We need a ____ for one night. Do you have anything?"
+        "gappedFrame": "We need a ____ for one night. Do you have anything?",
+        "noCardSense": ["anything"]
       }
     ],
     "gloss": {
@@ -6999,7 +7009,8 @@
     "frames": [
       {
         "frame": "Please come in.",
-        "gappedFrame": "____ come in."
+        "gappedFrame": "____ come in.",
+        "noCardSense": ["come"]
       },
       {
         "fromLessonId": "lesson-61",
@@ -7143,7 +7154,8 @@
     "frames": [
       {
         "frame": "Come on, get up, or you'll be late for school!",
-        "gappedFrame": "Come on, ____ ____, or you'll be late for school!"
+        "gappedFrame": "Come on, ____ ____, or you'll be late for school!",
+        "noCardSense": ["come"]
       },
       {
         "fromLessonId": "lesson-63",
@@ -7165,7 +7177,8 @@
     "frames": [
       {
         "frame": "We can sit down and work out a plan.",
-        "gappedFrame": "We can sit down and ____ ____ a plan."
+        "gappedFrame": "We can sit down and ____ ____ a plan.",
+        "noCardSense": ["down"]
       },
       {
         "fromLessonId": "lesson-63",
@@ -7584,6 +7597,7 @@
       {
         "frame": "Here's an example of what I mean.",
         "gappedFrame": "Here's an ____ of what I mean.",
+        "noCardSense": ["mean"],
         "fromLessonId": "lesson-68"
       }
     ],
@@ -7619,7 +7633,8 @@
     "frames": [
       {
         "frame": "Everybody, sit down, please.",
-        "gappedFrame": "____, sit down, please."
+        "gappedFrame": "____, sit down, please.",
+        "noCardSense": ["down"]
       },
       {
         "frame": "Okay, everybody, let's start.",
@@ -7670,9 +7685,9 @@
       }
     ],
     "gloss": {
-      "es": "recoger"
+      "es": "pasar a recoger"
     },
-    "definition": "to go to a place and take someone or something from there"
+    "definition": "to stop at a place and take someone or something with you"
   },
   {
     "id": "word-327",
@@ -7691,9 +7706,9 @@
       }
     ],
     "gloss": {
-      "es": "bajar"
+      "es": "bajar (aquí)"
     },
-    "definition": "to move from a higher place to a lower one"
+    "definition": "to move from a higher place to a lower one, said by someone who is at the lower one"
   },
   {
     "id": "word-328",
@@ -7715,7 +7730,7 @@
     "gloss": {
       "es": "mirar atrás"
     },
-    "definition": "to think about a time in the past"
+    "definition": "to remember a time in the past and what it was like"
   },
   {
     "id": "word-329",
@@ -7734,9 +7749,9 @@
       }
     ],
     "gloss": {
-      "es": "ese tipo de cosas"
+      "es": "ese tipo de cosas (con «sort»)"
     },
-    "definition": "and others like those; used after a list"
+    "definition": "and others of that kind; used after a list"
   },
   {
     "id": "word-330",
@@ -7968,7 +7983,8 @@
     "frames": [
       {
         "frame": "I don't want to break anything.",
-        "gappedFrame": "I don't want to ____ anything."
+        "gappedFrame": "I don't want to ____ anything.",
+        "noCardSense": ["anything"]
       },
       {
         "frame": "If we merge it now, it might break the site.",
@@ -8000,7 +8016,7 @@
       }
     ],
     "gloss": {
-      "es": "hacerse cargo de"
+      "es": "hacerse cargo de (en lugar de otro)"
     },
     "definition": "to start to do a job or to be in control of something, in the place of someone else"
   },
@@ -8023,7 +8039,7 @@
       }
     ],
     "gloss": {
-      "es": "dar la vuelta"
+      "es": "dar media vuelta"
     },
     "definition": "to move so that you face the other way"
   },
@@ -8352,7 +8368,7 @@
     "gloss": {
       "es": "ocupar"
     },
-    "definition": "to use an amount of time or space"
+    "definition": "to fill an amount of time or space"
   },
   {
     "id": "word-358",
@@ -8411,6 +8427,7 @@
       {
         "frame": "Do I need to bring in anything on my first day?",
         "gappedFrame": "Do I need to ____ ____ anything on my first day?",
+        "noCardSense": ["anything"],
         "fromLessonId": "lesson-74"
       }
     ],
@@ -8567,6 +8584,7 @@
       {
         "frame": "Has anything changed since this morning?",
         "gappedFrame": "Has anything changed ____ this morning?",
+        "noCardSense": ["anything"],
         "fromLessonId": "lesson-77"
       }
     ],
@@ -8603,7 +8621,7 @@
       {
         "frame": "How long does the interview process take?",
         "gappedFrame": "How long does the interview ____ take?",
-        "noCardSense": ["how", "take"]
+        "noCardSense": ["how", "take", "long"]
       },
       {
         "frame": "What's the process for a new project? Does my manager have to approve it?",
@@ -8679,7 +8697,7 @@
     "gloss": {
       "es": "pasar a otra cosa"
     },
-    "definition": "to stop what you are doing and start something new, such as another job"
+    "definition": "to stop what you are doing and start something new"
   },
   {
     "id": "word-373",
