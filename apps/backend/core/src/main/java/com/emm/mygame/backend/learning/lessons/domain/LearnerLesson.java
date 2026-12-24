@@ -1,4 +1,4 @@
-package com.emm.mygame.backend.learning.overview.domain;
+package com.emm.mygame.backend.learning.lessons.domain;
 
 import com.emm.mygame.backend.learning.curriculum.domain.Lesson;
 import java.util.List;

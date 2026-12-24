@@ -1,10 +1,10 @@
 package com.emm.mygame.backend.learning.overview.infrastructure.http;
 
 import com.emm.mygame.backend.learning.frames.infrastructure.http.WordSupportResponse;
-import com.emm.mygame.backend.learning.overview.domain.KeptWord;
-import com.emm.mygame.backend.learning.overview.domain.LearnerWord;
-import com.emm.mygame.backend.learning.overview.domain.ShownWord;
-import com.emm.mygame.backend.learning.overview.domain.UnreviewedWord;
+import com.emm.mygame.backend.learning.lessons.domain.KeptWord;
+import com.emm.mygame.backend.learning.lessons.domain.LearnerWord;
+import com.emm.mygame.backend.learning.lessons.domain.ShownWord;
+import com.emm.mygame.backend.learning.lessons.domain.UnreviewedWord;
 import com.emm.mygame.backend.learning.retention.infrastructure.http.WireStanding;
 
 record LessonWordResponse(

@@ -30,6 +30,8 @@ import com.emm.mygame.fixtures.infrastructure.ReviewSweep;
 import com.emm.mygame.fixtures.infrastructure.SchedulingConfiguration;
 import com.emm.mygame.fixtures.infrastructure.TwiceDailySweep;
 import com.emm.mygame.fixtures.learning.curriculum.infrastructure.PlacementAnswerReader;
+import com.emm.mygame.fixtures.learning.frames.domain.AnchorFrame;
+import com.emm.mygame.fixtures.learning.overview.domain.FramedLearner;
 import com.emm.mygame.fixtures.learning.scaffold.application.ScaffoldChoice;
 import com.emm.mygame.fixtures.placement.application.PlacementAnswer;
 import com.emm.mygame.fixtures.platform.infrastructure.TextOfTheDayLog;
@@ -259,6 +261,13 @@ class ArchitectureRulesTest {
   void a_class_of_a_feature_the_order_does_not_name_is_refused() {
     assertThatRuleRefuses(
         ArchitectureRules.APPLICATION_IS_READ_IN_FEATURE_ORDER, WeeklyReport.class);
+  }
+
+  @Test
+  void a_class_of_the_overview_domain_that_depends_on_frames_is_refused() {
+    assertThatRuleRefuses(
+            ArchitectureRules.THE_OVERVIEW_DOMAIN_NEVER_DEPENDS_ON_FRAMES, FramedLearner.class)
+        .hasMessageContaining(AnchorFrame.class.getName());
   }
 
   private static AbstractThrowableAssert<?, ? extends Throwable> assertThatRuleRefuses(

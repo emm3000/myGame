@@ -1,7 +1,7 @@
 package com.emm.mygame.backend.learning.overview.infrastructure.http;
 
 import com.emm.mygame.backend.learning.curriculum.domain.LessonTopic;
-import com.emm.mygame.backend.learning.overview.domain.LearnerLesson;
+import com.emm.mygame.backend.learning.lessons.domain.LearnerLesson;
 import java.util.List;
 
 record LearnerLessonResponse(

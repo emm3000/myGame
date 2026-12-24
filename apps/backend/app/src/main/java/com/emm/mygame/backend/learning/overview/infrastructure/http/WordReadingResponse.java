@@ -1,7 +1,7 @@
 package com.emm.mygame.backend.learning.overview.infrastructure.http;
 
 import com.emm.mygame.backend.learning.frames.infrastructure.http.FrameSpanResponse;
-import com.emm.mygame.backend.learning.overview.domain.UnreviewedWord;
+import com.emm.mygame.backend.learning.lessons.domain.UnreviewedWord;
 import java.util.List;
 
 record WordReadingResponse(String word, List<FrameSpanResponse> frame) {
