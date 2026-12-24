@@ -9,13 +9,12 @@ const places = placeSourcesOf().map(({ sourcePath, svg }) => ({
 }))
 
 describe('the place art framing', () => {
-  it('draws the seven places', () => {
+  it('draws the six places', () => {
     expect(places.map(({ name }) => name).sort()).toEqual([
       'factory',
       'farm',
       'homes',
       'office',
-      'powerStation',
       'school',
       'storage',
     ])

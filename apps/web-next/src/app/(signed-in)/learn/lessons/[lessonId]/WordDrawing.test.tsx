@@ -41,7 +41,6 @@ it.each([
   ['home', 'homes.svg'],
   ['farm', 'farm.svg'],
   ['factory', 'factory.svg'],
-  ['station', 'powerStation.svg'],
   ['storage', 'storage.svg'],
   ['school', 'school.svg'],
   ['office', 'office.svg'],
@@ -85,4 +84,10 @@ it('draws nothing for any other word', async () => {
   await showNextWord()
 
   expect(drawingOn('money')).toBeNull()
+})
+
+it('draws nothing for station, since its drawing was a power plant', async () => {
+  await openLessonOf('station')
+
+  expect(drawingOn('station')).toBeNull()
 })

@@ -27,7 +27,7 @@ describe('the word drawables', () => {
   }
 
   it('writes one word silhouette per place', () => {
-    expect(drawables.length).toBe(7)
+    expect(drawables.length).toBe(6)
   })
 
   it('trims a word silhouette to its shapes', () => {
@@ -48,14 +48,6 @@ describe('the word drawables', () => {
 
   it('draws no window on a word silhouette', () => {
     expect(pathCountOf('designsystem_word_storage.xml')).toBe(1)
-  })
-
-  it('names a two-word place in snake case', () => {
-    expect(
-      drawables.some(
-        (drawable) => basename(drawable.path) === 'designsystem_word_power_station.xml',
-      ),
-    ).toBe(true)
   })
 
   it('keeps no place or word drawable without its svg source', () => {
