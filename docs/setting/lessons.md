@@ -189,7 +189,7 @@ Each frame follows the frame rule as lesson 1's does: its lemma once, in its own
 |---|---|---|---|---|---|
 | study | verb | 187 | I study at home after school. | I ____ at home after school. | estudiar |
 | word | noun | 217 | What's this word? | What's this ____? | palabra |
-| top | adjective | 375 | This is the top level. | This is the ____ level. | máximo |
+| top | adjective | 375 | This is the top level. | This is the ____ level. | máximo (parecido a «highest») |
 | send | verb | 323 | Send the truck to the farm. | ____ the truck to the farm. | enviar |
 | size | noun | 705 | What size is your home? | What ____ is your home? | tamaño |
 
@@ -778,7 +778,7 @@ Each of the 25 entries of lessons 53 to 57, `word-256` to `word-280`, gains one 
 
 | Lemma | Part of speech | NGSL 1.2 rank | NGSL-Spoken 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|---|
-| issue | noun | 218 | 202 | Money is a big issue in this town. | Money is a big ____ in this town. | tema | a problem or subject that people talk about |
+| issue | noun | 218 | 202 | Money is a big issue in this town. | Money is a big ____ in this town. | tema | a problem or subject that people talk about; concern is more for something that you feel may go wrong |
 | pretty | adverb | 637 | 235 | The food was pretty good. | The food was ____ good. | bastante | more than a little, but not very |
 | somebody | noun | 983 | 236 | Can somebody help me? | Can ____ help me? | alguien (otra forma de decir «someone») | a person, when you do not know or say who; it means the same as someone |
 | enough | adjective | 267 | 241 | Do we have enough food? | Do we have ____ food? | suficiente | as much as you need |
@@ -1445,6 +1445,64 @@ Round 9 of ADR 064 (#3329), drafted by Claude Opus 5.6: a work lesson, a band le
 | move out | phave | verb | When did you move out of your old house? | When did you ____ ____ of your old house? | irse de la casa (para vivir en otra) | to leave the home you live in, with all your things, and go to live in another one |
 | follow up | phave | verb | Did you ever follow up on that email from the customer? | Did you ever ____ ____ on that email from the customer? | dar seguimiento (a algo) | to do the next thing that is needed after something, such as a call or a meeting |
 
+## Lessons 95 to 97
+
+Round 10 of ADR 064 (#3331), drafted by Claude Opus 5.6: a work lesson, a band lesson and a unit lesson, appended at positions 95 to 97, around your code and your story, for the tasks of ADR 071, with `text-13`, the fifth text of the rounds, written for lesson 96. The owner signs the work words and the units by merging the pull request (ADR 064, section 5).
+
+- **Work words.** Lesson 95 teaches five words for a daily, a bug, a request for help and an interview, each with `source: work`: the learner's work names them, and the owner's signature is their evidence. *grow* (NGSL 335), *main* (453) and *realize* (554) are headwords of band 1, and *block* (1020) of band 2; each still counts in its band. *main* waited since round 9, until *top*'s definition named it. *stuck* is off-list: the NGSL files it under *stick*, and the owner admitted it as a work word of its own on 2026-12-24 (ADR 064, section 1). It takes the place of *code* (1346), which the owner struck because they say it every day.
+- **Band lesson.** Lesson 96 holds *concern*, the head of band 1's window in NGSL-Spoken 1.2 order (spoken 335), and four more of its 30: *program* (347), *parent* (348), *member* (370) and *less* (406). *concern* was passed over in round 8 because *problem* and *issue* fit its frames; as head the order now requires it, so it is taught as the noun, what you think may go wrong. *program* is the one on a computer. Passed over: *worry* waits a round, since it is *concern*'s own meaning; *road* waits, since *way* has *camino* and *road* is right in *Is this the way to the river?*; and those *Lessons 86 to 88*, *Lessons 89 to 91* and *Lessons 92 to 94* list.
+- **Readiness.** *grow* is taught by lesson 95, *take* by lesson 18, *give* by lesson 25, *put* by lesson 31, *off* by lesson 28, *close* by lesson 16 and *down* by lesson 28. *up* and *in* are frame words admitted at lesson 1.
+- **Order of the units.** Lesson 97 takes PHaVE's *grow up* (10), *take in* (134), *give in* (143), *put off* (146) and *close down* (148). The ranks and the senses were read on 2026-12-24 in the list its authors publish, outside the repository. Passed over, with the reason:
+  - *come through* (138): *come out* fits its frames.
+  - *give out* (142): *hand out* and *give away* fit its frames, and it shares its verb with *give in*.
+  - *break off* (145): the next in line, not needed by the round.
+  - *come about* (147): *turn out* fits its frames, and *happen* says it.
+  - *put in* (149): it shares its verb with *put off*.
+  - *set about* (150): it is written more than said.
+  - *fill in* (141) and *go along* (144) are not ready: no lesson teaches *fill* or *along*.
+  - The verbs lessons 77 to 94 pass over stay out for the reasons given there.
+- **Senses.** Each unit is taught in its PHaVE sense of the highest share: *grow up*, go from child to adult (98 %); *take in*, give somebody a place to live (24.5 %), not understand fully (17.5 %); *give in*, stop resisting (100 %); *put off*, leave for a later time (68 %), not cause dislike (27.5 %); *close down*, stop operating (87 %).
+- **Two shipped cards changed.** *highest* fits two frames of *top* (`word-53`), so its gloss is now *máximo (parecido a «highest»)*. *concern* fits both frames of *issue* (`word-271`), whose definition let it in, so that definition now ends *concern is more for something that you feel may go wrong*. The frames of both are unchanged.
+- **Pairs with earlier words and units.** *main* against *top*, *first* and *only*: *the top thing I changed* is not said, and the gloss and the definition rule out the rest. *realize* against *know*, *see* and *learn*: the definition says *suddenly* and *on your own*. *grow* against *change*, *improve* and *earn*: the definition says *bigger*. *block* against *stop* and *affect*: the definition names *stop*, and *affect* does not keep anyone from going on. *stuck* against *blocked*, *stopped*, *late* and *still*: the frame says that the speaker does not know what else to try, and the definition sets apart waiting for someone. *concern* against *problem*, *issue* and *priority*: the definition says that it may go wrong. *program* against *system* and *site*: the definition says that you open it on a computer. *parent* against *teacher* and *manager*, *less* against *more* and *enough*, and *member* against *student* and *customer*: only the gloss and the definition. *grow up* against *end up* and *show up*: only the gloss and the definition. *take in* against *take on* and *bring in*: the definition names a place to live. *give in* against *give up*: *ceder* is not *renunciar a*, and the definition says *let someone else have what they want*. *put off* against *hold up* and *bring up*: the definition says *at a later time*. *close down* against *just close* and *break down*: *just* is in the frame, and the definition names a business.
+- **Later frames.** Each of the 15 entries of lessons 92 to 94 gains one later frame, written for lesson 95.
+- **Glosses.** *stuck* is glossed *atascado (sin saber cómo seguir)*. *grow* is glossed *crecer (hacerse más grande)*, and *grow up* *crecer (pasar de niño a adulto)*. *realize* is glossed *darse cuenta (de algo)*, never *realizar*. *take in* is glossed *acoger (en casa)*, *put off* *posponer*, and *close down* *cerrar (para siempre)*, since *close* has *cerrar*.
+
+### Lesson 95
+
+**Theme:** *Your code and your story*, es *Tu código y tu historia*. A work lesson.
+
+| Lemma | Part of speech | Source | NGSL 1.2 rank | Frame | Gapped form | es gloss | Definition |
+|---|---|---|---|---|---|---|---|
+| main | adjective | work | 453 | The main thing I changed is how the system sends emails. | The ____ thing I changed is how the system sends emails. | principal | more important than all the others, even when it is not the biggest |
+| realize | verb | work | 554 | When did you realize something was wrong? | When did you ____ something was wrong? | darse cuenta (de algo) | to suddenly understand on your own something that was already true |
+| grow | verb | work | 335 | How much did your team grow last year? | How much did your team ____ last year? | crecer (hacerse más grande) | to become bigger, as a company, a town or a child does |
+| block | verb | work | 1020 | Will this bug block you, or can you work on another task? | Will this bug ____ you, or can you work on another task? | bloquear | to be the reason that someone cannot go on with a piece of work until something is fixed or done; stop can mean the same |
+| stuck | adjective | work, off-list | — | I'm stuck on this bug. I don't know what else to try. | I'm ____ on this bug. I don't know what else to try. | atascado (sin saber cómo seguir) | not able to go on with something, because you do not know what to do next, and not because you have to wait for someone |
+
+### Lesson 96
+
+**Theme:** *People and programs*, es *Personas y programas*.
+
+| Lemma | Part of speech | NGSL 1.2 rank | NGSL-Spoken 1.2 rank | Frame | Gapped form | es gloss | Definition |
+|---|---|---|---|---|---|---|---|
+| concern | noun | 303 | 335 | My main concern is the deadline. Everything else seems okay. | My main ____ is the deadline. Everything else seems okay. | preocupación | something that you think about a lot, because you feel that it may go wrong |
+| program | noun | 240 | 347 | What program did you use to make this map? | What ____ did you use to make this map? | programa | something that you open on a computer to do one kind of work, such as writing a report |
+| parent | noun | 297 | 348 | You'll understand when you're a parent. | You'll understand when you're a ____. | padre o madre | a mother or a father |
+| less | adjective | 253 | 406 | I want to spend less time on my phone. | I want to spend ____ time on my phone. | menos | a smaller amount of something; not as much |
+| member | noun | 266 | 370 | Do I have to be a member to come in? | Do I have to be a ____ to come in? | miembro | one of the people who make up a group or a team |
+
+### Lesson 97
+
+**Theme:** *Big changes*, es *Grandes cambios*. A unit lesson.
+
+| Unit | Source | Part of speech | Frame | Gapped form | es gloss | Definition |
+|---|---|---|---|---|---|---|
+| grow up | phave | verb | Did you grow up here, or did you move here for work? | Did you ____ ____ here, or did you move here for work? | crecer (pasar de niño a adulto) | to go from being a child to being a man or a woman |
+| take in | phave | verb | We can't take in another person. Our house is full. | We can't ____ ____ another person. Our house is full. | acoger (en casa) | to give someone who needs it a place to live, in your own house |
+| give in | phave | verb | Don't give in. You're right, and they know it. | Don't ____ ____. You're right, and they know it. | ceder | to stop fighting or saying no, and let someone else have what they want |
+| put off | phave | verb | We can't put off this decision again. They need an answer today. | We can't ____ ____ this decision again. They need an answer today. | posponer | to decide to do something at a later time, not now |
+| close down | phave | verb | They can't just close down the factory! Half the town works there. | They can't just ____ ____ the factory! Half the town works there. | cerrar (para siempre) | to end a business, such as a company or a market, so that it never opens again |
+
 ## Frames replaced on 2026-12-24
 
 Twelve shipped frames of nine entries taught a false sense or failed a right answer, so each was replaced in its place (#3301; ADR 064, amendment of 2026-12-24). *station* changed its sense with them, from a place that makes power to a place for trains and buses.
@@ -1539,3 +1597,9 @@ One text closes each run of four band lessons from lesson 31 through lesson 66 (
 **Title:** *A Good Story*. **Lessons:** 86, 87, 89 and 90, two work lessons and two band lessons. **Tokens:** 150. **In no card sense:** *site*, *anything*, *called*, *asked*, *working*, *like*, *took*, *time*, *going*, *first*.
 
 > Yesterday was hard, but it's a good story now. We sell books on our site, and people love our service. In the morning, someone wrote to us. She was a young customer, and she couldn't buy anything. I called her and asked her to share her screen. When she started to type her name, the site stopped working. I didn't have access to the system, so I had to check with my manager. Then I got a link from my manager, and I was in. I wrote each step on paper. In the past, a bug like that took days. This time, the result was better: we fixed it in an hour. My phone was under all that paper, with a new email: the customer said thank you. Today we're going to improve the process. But first, I want to look at the view from our office.
+
+### text-13, lesson 96
+
+**Title:** *A New Team Member*. **Lessons:** 92, 93, 95 and 96, two work lessons and two band lessons. **Tokens:** 150. **In no card sense:** *going*, *like*, *change*, *tested*, *test*, *took*.
+
+> Our team is going to grow this year. A new team member started a week ago. She was a teacher in another state, and now she works with us. She's a parent, like me, so we usually talk about our kids. Yesterday we talked about her first change instead. She wanted to add a step to our main program. My concern was that it could affect almost all of our customers. I didn't want to block her, so we tested it together. The test took less time than we expected, but one figure in its report was wrong. We were stuck for an hour, and I wondered if we should stop. Then she realized the bug wasn't in her change. It was my own bug, from a month ago! I fixed it, and she merged her change this morning. I think she's going to do well.
