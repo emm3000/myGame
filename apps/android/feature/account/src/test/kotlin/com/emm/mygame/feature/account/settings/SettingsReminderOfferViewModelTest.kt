@@ -101,4 +101,40 @@ class SettingsReminderOfferViewModelTest {
 
         assertEquals(false, isOffered(viewModel))
     }
+
+    @Test
+    fun `a reminder turned off after a review fell due with Settings open draws no offer`() = runTest {
+        val viewModel: SettingsViewModel = shownWith(onReminder, nothingDue)
+        runCurrent()
+        learner.hold(twoReviewsDue)
+
+        viewModel.onIntent(SettingsIntent.ReminderSwitched(isOn = false))
+        runCurrent()
+
+        assertEquals(false, isOffered(viewModel))
+    }
+
+    @Test
+    fun `an offer drawn at the opening stays away once the reminder is turned on and off with reviews due`() = runTest {
+        val viewModel: SettingsViewModel = shownWith(offReminder, nothingDue)
+        runCurrent()
+        learner.hold(twoReviewsDue)
+
+        viewModel.onIntent(SettingsIntent.ReminderSwitched(isOn = true))
+        viewModel.onIntent(SettingsIntent.ReminderSwitched(isOn = false))
+        runCurrent()
+
+        assertEquals(false, isOffered(viewModel))
+    }
+
+    @Test
+    fun `a reminder turned off with nothing due draws the offer`() = runTest {
+        val viewModel: SettingsViewModel = shownWith(onReminder, nothingDue)
+        runCurrent()
+
+        viewModel.onIntent(SettingsIntent.ReminderSwitched(isOn = false))
+        runCurrent()
+
+        assertEquals(true, isOffered(viewModel))
+    }
 }
