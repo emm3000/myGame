@@ -1467,7 +1467,7 @@
       }
     ],
     "gloss": {
-      "es": "máximo"
+      "es": "máximo (parecido a «highest»)"
     },
     "definition": "highest; above all the rest; main can mean the same"
   },
@@ -6541,7 +6541,7 @@
     "gloss": {
       "es": "tema"
     },
-    "definition": "a problem or subject that people talk about"
+    "definition": "a problem or subject that people talk about; concern is more for something that you feel may go wrong"
   },
   {
     "id": "word-272",
@@ -10398,6 +10398,11 @@
       {
         "frame": "Almost all of our customers use the new system now.",
         "gappedFrame": "____ all of our customers use the new system now."
+      },
+      {
+        "frame": "We're almost there. I can see your house from here!",
+        "gappedFrame": "We're ____ there. I can see your house from here!",
+        "fromLessonId": "lesson-95"
       }
     ],
     "gloss": {
@@ -10415,6 +10420,11 @@
         "frame": "We didn't expect so many people to use the site on the first day.",
         "gappedFrame": "We didn't ____ so many people to use the site on the first day.",
         "noCardSense": ["site"]
+      },
+      {
+        "frame": "I didn't expect to see you here. Do you live in the city now?",
+        "gappedFrame": "I didn't ____ to see you here. Do you live in the city now?",
+        "fromLessonId": "lesson-95"
       }
     ],
     "gloss": {
@@ -10431,6 +10441,11 @@
       {
         "frame": "Why did you add another step to the process?",
         "gappedFrame": "Why did you ____ another step to the process?"
+      },
+      {
+        "frame": "Should I add more water, or is the food ready?",
+        "gappedFrame": "Should I ____ more water, or is the food ready?",
+        "fromLessonId": "lesson-95"
       }
     ],
     "gloss": {
@@ -10448,6 +10463,11 @@
         "frame": "The old system was hard to fix, so we built a new one instead.",
         "gappedFrame": "The old system was hard to fix, so we built a new one ____.",
         "noCardSense": ["built", "one"]
+      },
+      {
+        "frame": "I don't want to drive at night. Can we go in the morning instead?",
+        "gappedFrame": "I don't want to drive at night. Can we go in the morning ____?",
+        "fromLessonId": "lesson-95"
       }
     ],
     "gloss": {
@@ -10465,6 +10485,12 @@
         "frame": "How many customers does this bug affect?",
         "gappedFrame": "How many customers does this bug ____?",
         "noCardSense": ["how"]
+      },
+      {
+        "frame": "This isn't just about you. It's going to affect the whole family.",
+        "gappedFrame": "This isn't just about you. It's going to ____ the whole family.",
+        "fromLessonId": "lesson-95",
+        "noCardSense": ["just", "going"]
       }
     ],
     "gloss": {
@@ -10480,6 +10506,11 @@
       {
         "frame": "What state are you from?",
         "gappedFrame": "What ____ are you from?"
+      },
+      {
+        "frame": "My best friend moved to another state, but we still talk every week.",
+        "gappedFrame": "My best friend moved to another ____, but we still talk every week.",
+        "fromLessonId": "lesson-95"
       }
     ],
     "gloss": {
@@ -10495,6 +10526,11 @@
       {
         "frame": "Who's your kid's teacher this year?",
         "gappedFrame": "Who's your kid's ____ this year?"
+      },
+      {
+        "frame": "I had a great teacher when I was little. I still remember her.",
+        "gappedFrame": "I had a great ____ when I was little. I still remember her.",
+        "fromLessonId": "lesson-95"
       }
     ],
     "gloss": {
@@ -10510,6 +10546,11 @@
       {
         "frame": "Are you sure about this figure? The report says something different.",
         "gappedFrame": "Are you sure about this ____? The report says something different."
+      },
+      {
+        "frame": "Can you read me that last figure again? I didn't hear it.",
+        "gappedFrame": "Can you read me that last ____ again? I didn't hear it.",
+        "fromLessonId": "lesson-95"
       }
     ],
     "gloss": {
@@ -10528,6 +10569,11 @@
       {
         "frame": "I wonder why she left so early. Did something happen?",
         "gappedFrame": "I ____ why she left so early. Did something happen?"
+      },
+      {
+        "frame": "Look at all those trucks! I wonder what they're building.",
+        "gappedFrame": "Look at all those trucks! I ____ what they're building.",
+        "fromLessonId": "lesson-95"
       }
     ],
     "gloss": {
@@ -10544,6 +10590,11 @@
         "frame": "I usually take the train, but today I'm driving.",
         "gappedFrame": "I ____ take the train, but today I'm driving.",
         "noCardSense": ["take"]
+      },
+      {
+        "frame": "What do you usually eat in the morning?",
+        "gappedFrame": "What do you ____ eat in the morning?",
+        "fromLessonId": "lesson-95"
       }
     ],
     "gloss": {
@@ -10560,6 +10611,11 @@
       {
         "frame": "Did you ever figure out what was causing the bug?",
         "gappedFrame": "Did you ever ____ ____ what was causing the bug?"
+      },
+      {
+        "frame": "I can't quite figure out how to use this phone. Can you show me?",
+        "gappedFrame": "I can't quite ____ ____ how to use this phone. Can you show me?",
+        "fromLessonId": "lesson-95"
       }
     ],
     "gloss": {
@@ -10576,6 +10632,11 @@
       {
         "frame": "Did your kid really pick out this book? It's great!",
         "gappedFrame": "Did your kid really ____ ____ this book? It's great!"
+      },
+      {
+        "frame": "You can each pick out one thing at the market, but only one.",
+        "gappedFrame": "You can each ____ ____ one thing at the market, but only one.",
+        "fromLessonId": "lesson-95"
       }
     ],
     "gloss": {
@@ -10592,6 +10653,12 @@
       {
         "frame": "Did somebody already take down the map by the door?",
         "gappedFrame": "Did somebody already ____ ____ the map by the door?"
+      },
+      {
+        "frame": "You can take down that schedule now. It's from last week.",
+        "gappedFrame": "You can ____ ____ that schedule now. It's from last week.",
+        "fromLessonId": "lesson-95",
+        "noCardSense": ["last"]
       }
     ],
     "gloss": {
@@ -10609,6 +10676,11 @@
         "frame": "When did you move out of your old house?",
         "gappedFrame": "When did you ____ ____ of your old house?",
         "noCardSense": ["old"]
+      },
+      {
+        "frame": "I want to move out of this place, but I can't find another house.",
+        "gappedFrame": "I want to ____ ____ of this place, but I can't find another house.",
+        "fromLessonId": "lesson-95"
       }
     ],
     "gloss": {
@@ -10625,11 +10697,259 @@
       {
         "frame": "Did you ever follow up on that email from the customer?",
         "gappedFrame": "Did you ever ____ ____ on that email from the customer?"
+      },
+      {
+        "frame": "The interview went really well. When should I follow up with them?",
+        "gappedFrame": "The interview went really well. When should I ____ ____ with them?",
+        "fromLessonId": "lesson-95"
       }
     ],
     "gloss": {
       "es": "dar seguimiento (a algo)"
     },
     "definition": "to do the next thing that is needed after something, such as a call or a meeting"
+  },
+  {
+    "id": "word-466",
+    "lemma": "main",
+    "partOfSpeech": "adjective",
+    "source": "work",
+    "frames": [
+      {
+        "frame": "The main thing I changed is how the system sends emails.",
+        "gappedFrame": "The ____ thing I changed is how the system sends emails."
+      }
+    ],
+    "gloss": {
+      "es": "principal"
+    },
+    "definition": "more important than all the others, even when it is not the biggest"
+  },
+  {
+    "id": "word-467",
+    "lemma": "realize",
+    "partOfSpeech": "verb",
+    "source": "work",
+    "frames": [
+      {
+        "frame": "When did you realize something was wrong?",
+        "gappedFrame": "When did you ____ something was wrong?"
+      }
+    ],
+    "gloss": {
+      "es": "darse cuenta (de algo)"
+    },
+    "definition": "to suddenly understand on your own something that was already true"
+  },
+  {
+    "id": "word-468",
+    "lemma": "grow",
+    "partOfSpeech": "verb",
+    "source": "work",
+    "frames": [
+      {
+        "frame": "How much did your team grow last year?",
+        "gappedFrame": "How much did your team ____ last year?",
+        "noCardSense": ["how", "last"]
+      }
+    ],
+    "gloss": {
+      "es": "crecer (hacerse más grande)"
+    },
+    "definition": "to become bigger, as a company, a town or a child does"
+  },
+  {
+    "id": "word-469",
+    "lemma": "block",
+    "partOfSpeech": "verb",
+    "source": "work",
+    "frames": [
+      {
+        "frame": "Will this bug block you, or can you work on another task?",
+        "gappedFrame": "Will this bug ____ you, or can you work on another task?"
+      }
+    ],
+    "gloss": {
+      "es": "bloquear"
+    },
+    "definition": "to be the reason that someone cannot go on with a piece of work until something is fixed or done; stop can mean the same"
+  },
+  {
+    "id": "word-470",
+    "lemma": "stuck",
+    "partOfSpeech": "adjective",
+    "source": "work",
+    "isOffList": true,
+    "homographs": {
+      "stuck": "stuck"
+    },
+    "frames": [
+      {
+        "frame": "I'm stuck on this bug. I don't know what else to try.",
+        "gappedFrame": "I'm ____ on this bug. I don't know what else to try."
+      }
+    ],
+    "gloss": {
+      "es": "atascado (sin saber cómo seguir)"
+    },
+    "definition": "not able to go on with something, because you do not know what to do next, and not because you have to wait for someone"
+  },
+  {
+    "id": "word-471",
+    "lemma": "concern",
+    "partOfSpeech": "noun",
+    "frames": [
+      {
+        "frame": "My main concern is the deadline. Everything else seems okay.",
+        "gappedFrame": "My main ____ is the deadline. Everything else seems okay."
+      }
+    ],
+    "gloss": {
+      "es": "preocupación"
+    },
+    "definition": "something that you think about a lot, because you feel that it may go wrong"
+  },
+  {
+    "id": "word-472",
+    "lemma": "program",
+    "partOfSpeech": "noun",
+    "frames": [
+      {
+        "frame": "What program did you use to make this map?",
+        "gappedFrame": "What ____ did you use to make this map?"
+      }
+    ],
+    "gloss": {
+      "es": "programa"
+    },
+    "definition": "something that you open on a computer to do one kind of work, such as writing a report"
+  },
+  {
+    "id": "word-473",
+    "lemma": "parent",
+    "partOfSpeech": "noun",
+    "frames": [
+      {
+        "frame": "You'll understand when you're a parent.",
+        "gappedFrame": "You'll understand when you're a ____."
+      }
+    ],
+    "gloss": {
+      "es": "padre o madre"
+    },
+    "definition": "a mother or a father"
+  },
+  {
+    "id": "word-474",
+    "lemma": "less",
+    "partOfSpeech": "adjective",
+    "frames": [
+      {
+        "frame": "I want to spend less time on my phone.",
+        "gappedFrame": "I want to spend ____ time on my phone.",
+        "noCardSense": ["spend"]
+      }
+    ],
+    "gloss": {
+      "es": "menos"
+    },
+    "definition": "a smaller amount of something; not as much"
+  },
+  {
+    "id": "word-475",
+    "lemma": "member",
+    "partOfSpeech": "noun",
+    "frames": [
+      {
+        "frame": "Do I have to be a member to come in?",
+        "gappedFrame": "Do I have to be a ____ to come in?"
+      }
+    ],
+    "gloss": {
+      "es": "miembro"
+    },
+    "definition": "one of the people who make up a group or a team"
+  },
+  {
+    "id": "word-476",
+    "lemma": "grow up",
+    "partOfSpeech": "verb",
+    "source": "phave",
+    "frames": [
+      {
+        "frame": "Did you grow up here, or did you move here for work?",
+        "gappedFrame": "Did you ____ ____ here, or did you move here for work?",
+        "noCardSense": ["work"]
+      }
+    ],
+    "gloss": {
+      "es": "crecer (pasar de niño a adulto)"
+    },
+    "definition": "to go from being a child to being a man or a woman"
+  },
+  {
+    "id": "word-477",
+    "lemma": "take in",
+    "partOfSpeech": "verb",
+    "source": "phave",
+    "frames": [
+      {
+        "frame": "We can't take in another person. Our house is full.",
+        "gappedFrame": "We can't ____ ____ another person. Our house is full."
+      }
+    ],
+    "gloss": {
+      "es": "acoger (en casa)"
+    },
+    "definition": "to give someone who needs it a place to live, in your own house"
+  },
+  {
+    "id": "word-478",
+    "lemma": "give in",
+    "partOfSpeech": "verb",
+    "source": "phave",
+    "frames": [
+      {
+        "frame": "Don't give in. You're right, and they know it.",
+        "gappedFrame": "Don't ____ ____. You're right, and they know it."
+      }
+    ],
+    "gloss": {
+      "es": "ceder"
+    },
+    "definition": "to stop fighting or saying no, and let someone else have what they want"
+  },
+  {
+    "id": "word-479",
+    "lemma": "put off",
+    "partOfSpeech": "verb",
+    "source": "phave",
+    "frames": [
+      {
+        "frame": "We can't put off this decision again. They need an answer today.",
+        "gappedFrame": "We can't ____ ____ this decision again. They need an answer today."
+      }
+    ],
+    "gloss": {
+      "es": "posponer"
+    },
+    "definition": "to decide to do something at a later time, not now"
+  },
+  {
+    "id": "word-480",
+    "lemma": "close down",
+    "partOfSpeech": "verb",
+    "source": "phave",
+    "frames": [
+      {
+        "frame": "They can't just close down the factory! Half the town works there.",
+        "gappedFrame": "They can't just ____ ____ the factory! Half the town works there.",
+        "noCardSense": ["just"]
+      }
+    ],
+    "gloss": {
+      "es": "cerrar (para siempre)"
+    },
+    "definition": "to end a business, such as a company or a market, so that it never opens again"
   }
 ]
