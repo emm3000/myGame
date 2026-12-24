@@ -8947,10 +8947,9 @@
         "gappedFrame": "We can't start ____ you. Where are you?"
       },
       {
-        "frame": "Don't merge it without a review.",
-        "gappedFrame": "Don't merge it ____ a review.",
-        "fromLessonId": "lesson-80",
-        "noCardSense": ["review"]
+        "frame": "I never leave the house without my phone.",
+        "gappedFrame": "I never leave the house ____ my phone.",
+        "fromLessonId": "lesson-80"
       }
     ],
     "gloss": {
@@ -8970,10 +8969,10 @@
         "noCardSense": ["station"]
       },
       {
-        "frame": "Do we get off at this station or the next one?",
-        "gappedFrame": "Do we ____ ____ at this station or the next one?",
+        "frame": "Call me when you get off at our station. I'll pick you up.",
+        "gappedFrame": "Call me when you ____ ____ at our station. I'll pick you up.",
         "fromLessonId": "lesson-80",
-        "noCardSense": ["station", "one"]
+        "noCardSense": ["call", "station", "pick"]
       }
     ],
     "gloss": {
@@ -9013,9 +9012,10 @@
         "gappedFrame": "Can you ____ ____ that book for a minute and help me?"
       },
       {
-        "frame": "You can't eat and read at the same time. Put down the book.",
-        "gappedFrame": "You can't eat and read at the same time. ____ ____ the book.",
-        "fromLessonId": "lesson-80"
+        "frame": "How far is your car? I really need to put down all this stuff.",
+        "gappedFrame": "How far is your car? I really need to ____ ____ all this stuff.",
+        "fromLessonId": "lesson-80",
+        "noCardSense": ["how"]
       }
     ],
     "gloss": {
@@ -9163,7 +9163,7 @@
     "gloss": {
       "es": "sin duda (más formal)"
     },
-    "definition": "a more official way to say that something is true and you are sure about it"
+    "definition": "used to say that you have no doubt about something, more at work than with friends"
   },
   {
     "id": "word-397",
@@ -9269,9 +9269,9 @@
     "source": "phave",
     "frames": [
       {
-        "frame": "Before you go, which of these books do you have to take back to the office?",
-        "gappedFrame": "Before you go, which of these books do you have to ____ ____ to the office?",
-        "noCardSense": ["before"]
+        "frame": "I have to take back this phone before they close. It doesn't work.",
+        "gappedFrame": "I have to ____ ____ this phone before they close. It doesn't work.",
+        "noCardSense": ["before", "work"]
       }
     ],
     "gloss": {
@@ -9286,13 +9286,12 @@
     "source": "phave",
     "frames": [
       {
-        "frame": "Do you want to go over to her house after work?",
-        "gappedFrame": "Do you want to ____ ____ to her house after work?",
-        "noCardSense": ["work"]
+        "frame": "Do you still go over to her house a lot?",
+        "gappedFrame": "Do you still ____ ____ to her house a lot?"
       }
     ],
     "gloss": {
-      "es": "acercarse (a un lugar)"
+      "es": "ir (a un lugar cercano)"
     },
     "definition": "to cross a room, a street or a town to get to a person or a place"
   },
