@@ -8,16 +8,6 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.emm.mygame.core.designsystem.control.INK_PILL
-import com.emm.mygame.core.model.learning.DueReview
-import com.emm.mygame.core.model.learning.DueReviews
-import com.emm.mygame.core.model.learning.FrameSpan
-import com.emm.mygame.core.model.learning.ReviewAnswerResult
-import com.emm.mygame.core.model.learning.ReviewChoice
-import com.emm.mygame.core.model.learning.ReviewVerdict
-import com.emm.mygame.core.model.learning.ReviewsReadResult
-import com.emm.mygame.core.model.learning.WordId
-import com.emm.mygame.core.model.placement.ChoiceId
-import kotlin.time.Duration.Companion.hours
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -28,22 +18,6 @@ class EndTalkNavigationTest : SignedInScreenFixture() {
 
     private val talkLink: SemanticsMatcher = hasText("Habla de tu trabajo") and hasClickAction()
 
-    private val schoolRecognition: DueReview.Recognition = DueReview.Recognition(
-        wordId = WordId("lesson-1-1"),
-        lesson = firstLesson,
-        dueAt = readAt,
-        word = "school",
-        frame = listOf(FrameSpan(text = "The kids walk to school.", support = null)),
-        choices = listOf(
-            ReviewChoice(id = ChoiceId("0a1b2c3d"), gloss = "dinero"),
-            ReviewChoice(id = ChoiceId("4e5f6a7b"), gloss = "escuela"),
-        ),
-    )
-
-    private val hadSchool: ReviewAnswerResult = ReviewAnswerResult.Answered(
-        ReviewVerdict.Correct(word = "school", gloss = "escuela", dueAt = readAt + 1.hours, retainedLesson = null),
-    )
-
     private fun tap(matcher: SemanticsMatcher) {
         waitFor(matcher)
         composeRule.onNode(matcher).performScrollTo().performClick()
@@ -51,11 +25,7 @@ class EndTalkNavigationTest : SignedInScreenFixture() {
     }
 
     private fun endOnSchoolHad(reviews: Destination) {
-        learning.answerRead(ReviewsReadResult.Read(DueReviews(listOf(schoolRecognition), emptyList(), null, readAt)))
-        learning.answerReview(hadSchool)
-        learning.answerRead(
-            ReviewsReadResult.Read(DueReviews(emptyList(), emptyList(), nextDueAt = readAt + 1.hours, readAt)),
-        )
+        learning.answerSchoolHad(firstLesson, readAt)
         showing(Destination.Home, reviews)
         tap(hasText("escuela"))
         tap(hasTestTag(INK_PILL) and hasText("Comprobar"))
