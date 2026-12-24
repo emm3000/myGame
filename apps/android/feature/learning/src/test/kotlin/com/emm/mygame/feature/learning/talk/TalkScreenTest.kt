@@ -33,6 +33,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 @RunWith(RobolectricTestRunner::class)
@@ -220,6 +221,14 @@ class TalkScreenTest {
             ),
             linesInOrder(),
         )
+    }
+
+    @Test
+    fun `a take's length never reads longer than the take was`() {
+        draw(ended.copy(firstLength = 58_900.milliseconds, lastLength = 30_040.milliseconds))
+
+        composeRule.onNode(hasText("Escuchar la primera, 0:58")).assertExists()
+        composeRule.onNode(hasText("Escuchar la última, 0:30")).assertExists()
     }
 
     @Test

@@ -23,6 +23,7 @@ import com.emm.mygame.core.ui.voice.stoppableSound
 import com.emm.mygame.feature.learning.R
 import com.emm.mygame.feature.learning.learningDurationCopy
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 @Composable
 internal fun TalkEnd(ended: TalkUiState.Ended, onIntent: (TalkIntent) -> Unit, modifier: Modifier = Modifier) {
@@ -67,8 +68,9 @@ internal fun TalkEnd(ended: TalkUiState.Ended, onIntent: (TalkIntent) -> Unit, m
 
 @Composable
 private fun PlayButton(@StringRes line: Int, length: Duration, isSounding: Boolean, onClick: () -> Unit) {
+    val wholeSeconds: Duration = length.inWholeSeconds.seconds
     val label: MyGameLabel = fixedLabel(
-        rememberPlayerCopy().fixedCopy { text(line, "length" to durationLabelOf(length, learningDurationCopy)) },
+        rememberPlayerCopy().fixedCopy { text(line, "length" to durationLabelOf(wholeSeconds, learningDurationCopy)) },
     )
     MyGameOutlinedButton(
         label = label,
