@@ -219,5 +219,38 @@
       "After the meeting, we ordered some food."
     ],
     "noCardSense": ["there", "late", "pick", "opened", "got", "take", "meeting", "work"]
+  },
+  {
+    "id": "text-12",
+    "fromLessonId": "lesson-90",
+    "title": "A Good Story",
+    "sentences": [
+      "Yesterday was hard, but it's a good story now.",
+      "We sell books on our site, and people love our service.",
+      "In the morning, someone wrote to us.",
+      "She was a young customer, and she couldn't buy anything.",
+      "I called her and asked her to share her screen.",
+      "When she started to type her name, the site stopped working.",
+      "I didn't have access to that system, so I had to check with my manager.",
+      "Then I got a link from my manager, and I was in.",
+      "I wrote each step on paper.",
+      "In the past, a bug like that took days.",
+      "This time, the result was better: we fixed it in an hour.",
+      "My phone was under all that paper, with a new email: the customer said thank you.",
+      "Today we're going to improve the process.",
+      "But first, I want to look at the view from our office."
+    ],
+    "noCardSense": [
+      "site",
+      "anything",
+      "called",
+      "asked",
+      "working",
+      "like",
+      "took",
+      "time",
+      "going",
+      "first"
+    ]
   }
 ]
