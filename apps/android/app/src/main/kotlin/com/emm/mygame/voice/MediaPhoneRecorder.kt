@@ -96,7 +96,7 @@ internal class MediaPhoneRecorder(
         val dropFailed: (MediaRecorder) -> Unit = { failed: MediaRecorder -> dropFailedTake(failed, onEnded) }
         recording = Recording(started, take)
         if (started.hasStartedInto(unfinishedTake, longest, tellEnded, dropFailed)) return true
-        dropRecording()
+        dropUnfinishedTake()
         return false
     }
 
@@ -113,9 +113,10 @@ internal class MediaPhoneRecorder(
         recording = null
         val isTakeHeard: Boolean = stopped.recorder.hasHeardTake()
         stopped.recorder.release()
-        if (!isTakeHeard) return TakeEnd.Cut
-        val length: Duration = lengthOf(unfinishedTake) ?: return TakeEnd.Cut.also { unfinishedTake.delete() }
-        return if (unfinishedTake.renameTo(fileOf(stopped.take))) TakeEnd.Kept(length) else TakeEnd.Cut
+        val length: Duration? = if (isTakeHeard) lengthOf(unfinishedTake) else null
+        if (length != null && unfinishedTake.renameTo(fileOf(stopped.take))) return TakeEnd.Kept(length)
+        unfinishedTake.delete()
+        return TakeEnd.Cut
     }
 
     private fun dropUnfinishedTake() {

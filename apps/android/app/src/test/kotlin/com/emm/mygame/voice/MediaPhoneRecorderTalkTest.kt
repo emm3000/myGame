@@ -44,10 +44,13 @@ class MediaPhoneRecorderTalkTest {
 
     private val lastOfDaily: TakeName = TakeName.OfTalk(TalkTask.DailyUpdate, TalkPlace.Last)
 
-    private fun TestScope.phoneRecorder(lengthOf: (File) -> Duration? = { 12.seconds }): MediaPhoneRecorder =
+    private fun TestScope.phoneRecorder(
+        newRecorder: () -> MediaRecorder = { HearingRecorder(application) },
+        lengthOf: (File) -> Duration? = { 12.seconds },
+    ): MediaPhoneRecorder =
         MediaPhoneRecorder(
             context = application,
-            newRecorder = { HearingRecorder(application).also(recorders::add) },
+            newRecorder = { newRecorder().also(recorders::add) },
             newPlayer = { MediaPlayer().also(players::add) },
             dispatcher = StandardTestDispatcher(testScheduler),
             lengthOf = lengthOf,
@@ -83,6 +86,37 @@ class MediaPhoneRecorderTalkTest {
         phone.record(firstOfDaily, longest = 60.seconds, onEnded = {})
 
         assertEquals(TakeEnd.Cut to emptySet<String>(), phone.stop() to takeNames())
+    }
+
+    @Test
+    fun `a take whose recorder fails to stop leaves no sound on disk`() = runTest {
+        val phone: MediaPhoneRecorder = phoneRecorder(newRecorder = { SilentRecorder(application) })
+        phone.record(firstOfDaily, longest = 60.seconds, onEnded = {})
+
+        assertEquals(TakeEnd.Cut to emptySet<String>(), phone.stop() to takeNames())
+    }
+
+    @Test
+    fun `a take that cannot take its own name leaves no sound on disk`() = runTest {
+        File(takes, "talk-DailyUpdate-First.m4a/held").mkdirs()
+        val phone: MediaPhoneRecorder = phoneRecorder()
+        phone.record(firstOfDaily, longest = 60.seconds, onEnded = {})
+
+        assertEquals(TakeEnd.Cut to setOf("talk-DailyUpdate-First.m4a"), phone.stop() to takeNames())
+    }
+
+    @Test
+    fun `a take that cannot start leaves no sound on disk`() = runTest {
+        val phone: MediaPhoneRecorder = phoneRecorder(
+            newRecorder = {
+                File(takes, "unfinished.m4a").writeText("prepared")
+                BusyMicrophoneRecorder(application)
+            },
+        )
+
+        val isStarted: Boolean = phone.record(firstOfDaily, longest = 60.seconds, onEnded = {})
+
+        assertEquals(false to emptySet<String>(), isStarted to takeNames())
     }
 
     @Test
