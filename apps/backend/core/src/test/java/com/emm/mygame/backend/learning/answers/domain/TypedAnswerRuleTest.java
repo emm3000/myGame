@@ -13,8 +13,13 @@ class TypedAnswerRuleTest {
   private static final String LETTER_OF_TWO_CHARS = "\uD835\uDC1A";
 
   @Test
-  void the_word_is_right_in_any_capitals_and_spacing() {
-    assertThat(gradeOf("  School ", "school")).isEqualTo(TypedAnswerGrade.CORRECT);
+  void the_word_is_right_in_any_capitals() {
+    assertThat(gradeOf("SCHOOL", "school")).isEqualTo(TypedAnswerGrade.CORRECT);
+  }
+
+  @Test
+  void the_word_is_right_in_any_spacing() {
+    assertThat(gradeOf("  give   up ", "give up")).isEqualTo(TypedAnswerGrade.CORRECT);
   }
 
   @Test

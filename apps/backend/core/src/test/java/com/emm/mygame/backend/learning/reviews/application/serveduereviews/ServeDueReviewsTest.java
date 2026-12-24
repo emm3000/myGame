@@ -210,7 +210,8 @@ class ServeDueReviewsTest {
 
   @Test
   void the_next_due_instant_is_the_earliest_one_after_the_read() {
-    hold(new HeldCard("school", DUE_RECOGNITION), FOOD_NOT_DUE);
+    var homeDueAfterFood = new HeldCard("home", new EnteredCard(NOW.plusSeconds(1200)));
+    hold(new HeldCard("school", DUE_RECOGNITION), homeDueAfterFood, FOOD_NOT_DUE);
 
     assertThat(serve().nextDueAt()).contains(NOW.plusSeconds(600));
   }
