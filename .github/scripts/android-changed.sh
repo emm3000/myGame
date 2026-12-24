@@ -10,7 +10,7 @@ if [ -z "$base" ] || ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
   exit 0
 fi
 
-changed="$(git -c core.quotePath=false diff --no-renames --name-only "$base" "$head")" || {
+changed="$(git diff -z --no-renames --name-only "$base" "$head" | tr '\0' '\n')" || {
   echo true
   exit 0
 }
