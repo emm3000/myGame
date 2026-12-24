@@ -128,7 +128,7 @@ describe('the path on the learner read', () => {
 
     it('names none when every word holds a card', async () => {
       const player = await signUp()
-      await holdReviewedCards(wordIdsUpTo('lesson-79'), '2026-12-18T09:20:00Z', 1)
+      await holdReviewedCards(wordIdsUpTo('lesson-82'), '2026-12-18T09:20:00Z', 1)
       world.clock.setTo('2026-12-19T09:20:00Z')
 
       expect((await reviewsStepOf(player)).lessonId).toBeNull()
