@@ -6,6 +6,8 @@ import com.emm.mygame.backend.SharedPostgres;
 import jakarta.servlet.RequestDispatcher;
 import java.net.http.HttpRequest;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -46,5 +48,33 @@ class ServletErrorControllerTest extends SharedPostgres {
   @Test
   void the_error_page_asked_directly_answers_as_an_unknown_path() throws Exception {
     RealPort.assertAnswersNotFound(RealPort.send(RealPort.request(port, "/error").build()));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"zz", "3"})
+  void a_body_whose_chunk_size_is_wrong_answers_400_with_no_body(String chunkSize)
+      throws Exception {
+    String brokenChunk =
+        String.join(
+            "\r\n",
+            "POST /auth/verify-email HTTP/1.1",
+            "Host: " + RealPort.ADDRESS,
+            "Content-Type: application/json",
+            "Connection: close",
+            "Transfer-Encoding: chunked",
+            "",
+            chunkSize,
+            "{\"token\":\"x\"}",
+            "0",
+            "",
+            "");
+
+    String answer = RealPort.readWholeAnswer(port, brokenChunk);
+
+    assertThat(answer)
+        .startsWith("HTTP/1.1 400")
+        .contains("\r\n\r\n")
+        .doesNotContainIgnoringCase(HttpHeaders.TRANSFER_ENCODING);
+    assertThat(answer.split("\r\n\r\n", 2)[1]).isEmpty();
   }
 }

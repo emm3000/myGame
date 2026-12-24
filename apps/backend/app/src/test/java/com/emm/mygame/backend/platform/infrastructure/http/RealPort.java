@@ -52,13 +52,24 @@ public final class RealPort {
       throws IOException {
     String request = requestLine + "\r\nHost: " + ADDRESS + "\r\n" + headerLine + "\r\n\r\n";
     try (Socket socket = new Socket()) {
-      socket.setSoTimeout(5_000);
-      socket.connect(new InetSocketAddress(ADDRESS, port), 5_000);
-      socket.getOutputStream().write(request.getBytes(StandardCharsets.US_ASCII));
+      write(socket, port, request);
       return new BufferedReader(
               new InputStreamReader(socket.getInputStream(), StandardCharsets.US_ASCII))
           .readLine();
     }
+  }
+
+  static String readWholeAnswer(int port, String request) throws IOException {
+    try (Socket socket = new Socket()) {
+      write(socket, port, request);
+      return new String(socket.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+    }
+  }
+
+  private static void write(Socket socket, int port, String request) throws IOException {
+    socket.setSoTimeout(5_000);
+    socket.connect(new InetSocketAddress(ADDRESS, port), 5_000);
+    socket.getOutputStream().write(request.getBytes(StandardCharsets.US_ASCII));
   }
 
   static void assertAnswersNotFound(HttpResponse<String> answer) {
