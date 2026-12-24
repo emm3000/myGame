@@ -64,7 +64,7 @@ jobs:
             peak=0
             anon_peak=0
             while true; do
-              for pid in $(pgrep -f svm_image_heap\|NativeImageGeneratorRunner || true); do
+              for pid in $(pgrep -x java || true); do
                 rss="$(awk '/^VmHWM:/ {print $2}' "/proc/$pid/status" 2>/dev/null || true)"
                 if [ "${rss:-0}" -gt "$peak" ]; then
                   peak="$rss"
