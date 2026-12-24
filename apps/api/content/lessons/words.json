@@ -6731,6 +6731,11 @@
       {
         "frame": "Our team is in the next round!",
         "gappedFrame": "Our team is in the next ____!"
+      },
+      {
+        "fromLessonId": "lesson-59",
+        "frame": "Who do we play in the first round? Is it a good team?",
+        "gappedFrame": "Who do we play in the first ____? Is it a good team?"
       }
     ],
     "gloss": {
@@ -6746,6 +6751,11 @@
       {
         "frame": "He's a nice guy.",
         "gappedFrame": "He's a nice ____."
+      },
+      {
+        "fromLessonId": "lesson-59",
+        "frame": "Did you meet the new guy on our team? He starts today.",
+        "gappedFrame": "Did you meet the new ____ on our team? He starts today."
       }
     ],
     "gloss": {
@@ -6761,6 +6771,12 @@
       {
         "frame": "Do you want to watch the news?",
         "gappedFrame": "Do you want to ____ the news?"
+      },
+      {
+        "fromLessonId": "lesson-59",
+        "frame": "I'm not playing today. I'm just here to watch.",
+        "gappedFrame": "I'm not playing today. I'm just here to ____.",
+        "noCardSense": ["just"]
       }
     ],
     "gloss": {
@@ -6776,6 +6792,12 @@
       {
         "frame": "Okay, if you help me, it's a deal.",
         "gappedFrame": "Okay, if you help me, it's a ____."
+      },
+      {
+        "fromLessonId": "lesson-59",
+        "frame": "All right, I'll buy the car. We have a deal.",
+        "gappedFrame": "All right, I'll buy the car. We have a ____.",
+        "noCardSense": ["right"]
       }
     ],
     "gloss": {
@@ -6792,6 +6814,11 @@
         "frame": "Thanks, but I already have one.",
         "gappedFrame": "Thanks, but I ____ have one.",
         "noCardSense": ["one"]
+      },
+      {
+        "fromLessonId": "lesson-59",
+        "frame": "You don't have to show me. I already know how.",
+        "gappedFrame": "You don't have to show me. I ____ know how."
       }
     ],
     "gloss": {
@@ -6807,6 +6834,12 @@
       {
         "frame": "The whole town knows about it.",
         "gappedFrame": "The ____ town knows about it."
+      },
+      {
+        "fromLessonId": "lesson-60",
+        "frame": "Do I have to read the whole thing, or just this part?",
+        "gappedFrame": "Do I have to read the ____ thing, or just this part?",
+        "noCardSense": ["just"]
       }
     ],
     "gloss": {
@@ -6822,6 +6855,12 @@
       {
         "frame": "Do you want to walk to the river?",
         "gappedFrame": "Do you want to ____ to the river?"
+      },
+      {
+        "fromLessonId": "lesson-60",
+        "frame": "Can we walk there, or do we have to take the car?",
+        "gappedFrame": "Can we ____ there, or do we have to take the car?",
+        "noCardSense": ["take"]
       }
     ],
     "gloss": {
@@ -6837,6 +6876,11 @@
       {
         "frame": "Is the farm far from here?",
         "gappedFrame": "Is the farm ____ from here?"
+      },
+      {
+        "fromLessonId": "lesson-60",
+        "frame": "I don't see my family much. They live so far away.",
+        "gappedFrame": "I don't see my family much. They live so ____ away."
       }
     ],
     "gloss": {
@@ -6852,6 +6896,12 @@
       {
         "frame": "I'll be back in a couple of days.",
         "gappedFrame": "I'll be back in a ____ of days."
+      },
+      {
+        "fromLessonId": "lesson-60",
+        "frame": "Can you look at my report? It'll only take a couple of minutes.",
+        "gappedFrame": "Can you look at my report? It'll only take a ____ of minutes.",
+        "noCardSense": ["take"]
       }
     ],
     "gloss": {
@@ -6867,6 +6917,12 @@
       {
         "frame": "Have you ever been to the city?",
         "gappedFrame": "Have you ____ been to the city?"
+      },
+      {
+        "fromLessonId": "lesson-60",
+        "frame": "If you ever need anything, just ask.",
+        "gappedFrame": "If you ____ need anything, just ask.",
+        "noCardSense": ["just", "ask"]
       }
     ],
     "gloss": {
@@ -6882,6 +6938,12 @@
       {
         "frame": "I'm not sure whether she's in town.",
         "gappedFrame": "I'm not sure ____ she's in town."
+      },
+      {
+        "fromLessonId": "lesson-61",
+        "frame": "I don't know whether to take the job or stay here.",
+        "gappedFrame": "I don't know ____ to take the job or stay here.",
+        "noCardSense": ["take"]
       }
     ],
     "gloss": {
@@ -6897,6 +6959,11 @@
       {
         "frame": "Your room is ready.",
         "gappedFrame": "Your ____ is ready."
+      },
+      {
+        "fromLessonId": "lesson-61",
+        "frame": "We need a room for one night. Do you have anything?",
+        "gappedFrame": "We need a ____ for one night. Do you have anything?"
       }
     ],
     "gloss": {
@@ -6912,6 +6979,11 @@
       {
         "frame": "Can you stay for a bit?",
         "gappedFrame": "Can you ____ for a bit?"
+      },
+      {
+        "fromLessonId": "lesson-61",
+        "frame": "Do you have to leave tomorrow? You can stay a few more days.",
+        "gappedFrame": "Do you have to leave tomorrow? You can ____ a few more days."
       }
     ],
     "gloss": {
@@ -6927,6 +6999,11 @@
       {
         "frame": "Please come in.",
         "gappedFrame": "____ come in."
+      },
+      {
+        "fromLessonId": "lesson-61",
+        "frame": "Could you say that again, please?",
+        "gappedFrame": "Could you say that again, ____?"
       }
     ],
     "gloss": {
@@ -6942,6 +7019,12 @@
       {
         "frame": "I have nothing to do today.",
         "gappedFrame": "I have ____ to do today."
+      },
+      {
+        "fromLessonId": "lesson-61",
+        "frame": "I'm sorry, but there's nothing we can do.",
+        "gappedFrame": "I'm sorry, but there's ____ we can do.",
+        "noCardSense": ["there"]
       }
     ],
     "gloss": {
@@ -6957,6 +7040,11 @@
       {
         "frame": "We can do whatever you want.",
         "gappedFrame": "We can do ____ you want."
+      },
+      {
+        "fromLessonId": "lesson-63",
+        "frame": "Whatever it is, you can tell me.",
+        "gappedFrame": "____ it is, you can tell me."
       }
     ],
     "gloss": {
@@ -6972,6 +7060,12 @@
       {
         "frame": "When do you want to eat?",
         "gappedFrame": "When do you want to ____?"
+      },
+      {
+        "fromLessonId": "lesson-63",
+        "frame": "Did you eat already? There's still some food.",
+        "gappedFrame": "Did you ____ already? There's still some food.",
+        "noCardSense": ["there"]
       }
     ],
     "gloss": {
@@ -6987,6 +7081,12 @@
       {
         "frame": "Do you mind if I sit here?",
         "gappedFrame": "Do you ____ if I sit here?"
+      },
+      {
+        "fromLessonId": "lesson-63",
+        "frame": "I don't mind waiting. Take your time.",
+        "gappedFrame": "I don't ____ waiting. Take your time.",
+        "noCardSense": ["take"]
       }
     ],
     "gloss": {
@@ -7002,6 +7102,11 @@
       {
         "frame": "I saw her a week ago.",
         "gappedFrame": "I saw her a week ____."
+      },
+      {
+        "fromLessonId": "lesson-63",
+        "frame": "Where did the kids go? They were here a minute ago.",
+        "gappedFrame": "Where did the kids go? They were here a minute ____."
       }
     ],
     "gloss": {
@@ -7017,6 +7122,11 @@
       {
         "frame": "That's exactly what I need.",
         "gappedFrame": "That's ____ what I need."
+      },
+      {
+        "fromLessonId": "lesson-63",
+        "frame": "I'm at the station. Where exactly are you?",
+        "gappedFrame": "I'm at the station. Where ____ are you?"
       }
     ],
     "gloss": {
@@ -7033,6 +7143,11 @@
       {
         "frame": "Come on, get up, or you'll be late for school!",
         "gappedFrame": "Come on, ____ ____, or you'll be late for school!"
+      },
+      {
+        "fromLessonId": "lesson-63",
+        "frame": "Please don't get up. I can sit over here.",
+        "gappedFrame": "Please don't ____ ____. I can sit over here."
       }
     ],
     "gloss": {
@@ -7049,6 +7164,12 @@
       {
         "frame": "We can sit down and work out a plan.",
         "gappedFrame": "We can sit down and ____ ____ a plan."
+      },
+      {
+        "fromLessonId": "lesson-63",
+        "frame": "I love the house, but it costs too much. Can we work out a deal?",
+        "gappedFrame": "I love the house, but it costs too much. Can we ____ ____ a deal?",
+        "noCardSense": ["costs"]
       }
     ],
     "gloss": {
@@ -7065,6 +7186,12 @@
       {
         "frame": "We waited for her, but she didn't show up at the office.",
         "gappedFrame": "We waited for her, but she didn't ____ ____ at the office."
+      },
+      {
+        "fromLessonId": "lesson-63",
+        "frame": "You can't just show up at his office. You have to call first.",
+        "gappedFrame": "You can't just ____ ____ at his office. You have to call first.",
+        "noCardSense": ["just", "call"]
       }
     ],
     "gloss": {
@@ -7081,6 +7208,12 @@
       {
         "frame": "You can bring some food or whatever.",
         "gappedFrame": "You can bring some food ____ ____."
+      },
+      {
+        "fromLessonId": "lesson-63",
+        "frame": "We can go out or stay home or whatever. I don't mind.",
+        "gappedFrame": "We can go out or stay home ____ ____. I don't mind.",
+        "noCardSense": ["go"]
       }
     ],
     "gloss": {
@@ -7097,6 +7230,11 @@
       {
         "frame": "What does that have to do with me?",
         "gappedFrame": "What does that have ____ ____ ____ me?"
+      },
+      {
+        "fromLessonId": "lesson-63",
+        "frame": "Please don't feel bad. This has nothing to do with you.",
+        "gappedFrame": "Please don't feel bad. This has nothing ____ ____ ____ you."
       }
     ],
     "gloss": {
