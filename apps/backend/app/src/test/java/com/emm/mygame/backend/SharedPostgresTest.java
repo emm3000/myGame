@@ -33,7 +33,7 @@ class SharedPostgresTest extends SharedPostgres {
   }
 
   @Test
-  void a_statement_another_transaction_blocks_is_not_taken_for_the_seconds() {
+  void a_statement_another_transaction_blocks_is_not_taken_for_the_second_calls() {
     Session racing = Session.open();
     Session unrelated = Session.open();
 
