@@ -1292,7 +1292,7 @@
     "gloss": {
       "es": "región"
     },
-    "definition": "a large area of a country"
+    "definition": "a large area of a country, often with more than one state in it"
   },
   {
     "id": "word-47",
@@ -1469,7 +1469,7 @@
     "gloss": {
       "es": "máximo"
     },
-    "definition": "highest; above all the rest"
+    "definition": "highest; above all the rest; main can mean the same"
   },
   {
     "id": "word-54",
@@ -7192,7 +7192,7 @@
     "gloss": {
       "es": "elaborar (un plan o un trato; parecido a «figure out» y «put together»)"
     },
-    "definition": "to think with care about each part of something, such as a plan or a deal, until it is ready; it can mean the same as figure out"
+    "definition": "to get each part of something right, such as a plan or a deal, until it is ready; it can mean the same as figure out or put together"
   },
   {
     "id": "word-303",
@@ -10183,10 +10183,9 @@
         "noCardSense": ["know"]
       },
       {
-        "frame": "There's someone at the door. Are you waiting for a friend?",
-        "gappedFrame": "There's ____ at the door. Are you waiting for a friend?",
-        "fromLessonId": "lesson-92",
-        "noCardSense": ["there"]
+        "frame": "Someone should tell the customer today. Can you do it?",
+        "gappedFrame": "____ should tell the customer today. Can you do it?",
+        "fromLessonId": "lesson-92"
       }
     ],
     "gloss": {
@@ -10397,8 +10396,8 @@
     "source": "work",
     "frames": [
       {
-        "frame": "I'm almost done with the report. Can you give me another hour?",
-        "gappedFrame": "I'm ____ done with the report. Can you give me another hour?"
+        "frame": "Almost all of our customers use the new system now.",
+        "gappedFrame": "____ all of our customers use the new system now."
       }
     ],
     "gloss": {
@@ -10448,7 +10447,7 @@
       {
         "frame": "The old system was hard to fix, so we built a new one instead.",
         "gappedFrame": "The old system was hard to fix, so we built a new one ____.",
-        "noCardSense": ["one"]
+        "noCardSense": ["built", "one"]
       }
     ],
     "gloss": {
@@ -10608,7 +10607,8 @@
     "frames": [
       {
         "frame": "When did you move out of your old house?",
-        "gappedFrame": "When did you ____ ____ of your old house?"
+        "gappedFrame": "When did you ____ ____ of your old house?",
+        "noCardSense": ["old"]
       }
     ],
     "gloss": {
