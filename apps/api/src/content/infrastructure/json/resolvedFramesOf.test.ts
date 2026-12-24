@@ -189,7 +189,7 @@ describe('the frames the content resolves', () => {
   })
 
   it('resolves an inflected token to its card word', () => {
-    expect(supportOf(readingOf('word-40'), 'works')).toEqual({
+    expect(supportOf(readingOf('word-31'), 'works')).toEqual({
       shown: 'beside',
       text: 'trabajar',
       language: 'es',
