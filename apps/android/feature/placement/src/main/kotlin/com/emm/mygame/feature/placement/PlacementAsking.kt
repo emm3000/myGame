@@ -15,6 +15,7 @@ import com.emm.mygame.core.model.placement.PlacementScore
 import com.emm.mygame.core.ui.AskingProgress
 import com.emm.mygame.core.ui.WordBlock
 import com.emm.mygame.core.ui.fixedCopyResource
+import com.emm.mygame.core.ui.glossText
 
 @Composable
 internal fun PlacementAsking(
@@ -48,7 +49,7 @@ internal fun PlacementAsking(
             ) {
                 asking.shown.choices.forEach { choice: PlacementChoice ->
                     MyGameChoiceRow(
-                        label = choice.gloss,
+                        label = glossText(choice.gloss),
                         isChosen = choice.id == asking.chosenForShown,
                         isEnabled = !isWaiting,
                         onClick = { onIntent(PlacementIntent.ChoiceChosen(choice.id)) },
