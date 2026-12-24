@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: proposed, section 6 amended 2026-12-24: a shipped frame that is wrong is replaced
 date: 2026-12-11
 ---
 # Work lessons beside the bands, and phrasal verbs first
@@ -463,6 +463,33 @@ round's words are the owner's at its pull request.
   read.
 - **Sentence output and audio-first review**: ADR 065 and ADR 066
   (#2625, #2626).
+
+## Amendment (2026-12-24): a wrong frame is replaced
+
+On 2026-12-24 the owner decided that a shipped frame may be replaced
+when it is verified wrong. Section 6 said that no shipped frame is
+changed and that the frames naming the town stay as they are. Where
+they differ, this amendment wins.
+
+- **A shipped frame changes only when it teaches something false or
+  fails a right answer**, and no gloss, definition or `noCardSense`
+  mark settles it. A frame that is only less natural than another
+  stays.
+- **The new sentence takes the old one's place**: the same position in
+  `frames` and the same `fromLessonId`. An anchor's replacement is the
+  anchor.
+- **The learner's recording of the old sentence is no longer shown.** A
+  recording is a file named by its frame (ADR 063), and no migration
+  reaches it. The learner can record the new sentence.
+- **A due review that stored the old sentence shows a current one at
+  the next read** (#3300).
+- **A row the owner signed needs the owner's signature again** when its
+  gloss, its definition or its anchor changes (section 5).
+
+The first eleven frames replaced belong to words of lessons 3 to 76:
+*full*, *station* (three), *try*, *well*, *down*, *something*, *turn
+out* (two) and *go in*, whose new anchor the owner signed on
+2026-12-24.
 
 ## References
 
