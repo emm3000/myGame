@@ -1,0 +1,1002 @@
+[
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es'), ('00000000-0000-4000-8000-00000000000b', 'bruno@example.com', 'x', '2026-12-01T08:00:00Z', 'none')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')",
+      "INSERT INTO sentence_feedback_requests (id, player_id, word_id, sentence, reading, asked_at, kind, correction, model_id, prompt_id, served_model, prompt_tokens, cached_tokens, completion_tokens) VALUES (gen_random_uuid(), '00000000-0000-4000-8000-00000000000b', 'word-1', 'x', 'this is my home .', '2026-12-01T08:00:00Z', 'natural', NULL, 'model', 'prompt', 'served', 400, 100, 80)"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{\"wordId\":\"lesson-1-1\",\"sentence\":\"This is my home.\"}"
+        },
+        "answer": {
+          "status": 401,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "cookie": "session=no-such-session"
+          },
+          "body": "{\"wordId\":\"lesson-1-1\",\"sentence\":\"This is my home.\"}"
+        },
+        "answer": {
+          "status": 401,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json"
+          },
+          "body": "{"
+        },
+        "answer": {
+          "status": 401,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "path": "/sentence-feedback",
+          "headers": {
+            "authorization": "Bearer live-session"
+          }
+        },
+        "answer": {
+          "status": 404,
+          "setCookies": [],
+          "body": "404 Not Found"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback/",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"wordId\":\"lesson-1-1\",\"sentence\":\"This is my home.\"}"
+        },
+        "answer": {
+          "status": 404,
+          "setCookies": [],
+          "body": "404 Not Found"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"wordId\":\"lesson-1-1\"}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"sentence\":\"I go home.\"}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"wordId\":\"\",\"sentence\":\"I go home.\"}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"wordId\":null,\"sentence\":\"I go home.\"}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"wordId\":1,\"sentence\":\"I go home.\"}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"wordId\":\"lesson-1-1\",\"sentence\":null}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"wordId\":\"lesson-1-1\",\"sentence\":7}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"wordId\":\"lesson-1-1\",\"sentence\":true}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"wordId\":\"lesson-1-1\",\"sentence\":[\"I go home.\"]}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"wordId\":\"lesson-1-1\",\"sentence\":\"I go home.\",\"language\":\"en\"}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"WordId\":\"lesson-1-1\",\"sentence\":\"I go home.\"}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"wordId\":\"lesson-1-1\",\"sentence\":\"I go home.\""
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "\"I go home.\""
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "null"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "[]"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": ""
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"wordId\":\"lesson-1-1\",\"sentence\":\"\"}"
+        },
+        "answer": {
+          "status": 422,
+          "setCookies": [],
+          "body": "{\"kind\":\"OwnSentenceRefused\",\"params\":{\"fault\":\"blank\"}}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"wordId\":\"lesson-1-1\",\"sentence\":\" \\t\\n\"}"
+        },
+        "answer": {
+          "status": 422,
+          "setCookies": [],
+          "body": "{\"kind\":\"OwnSentenceRefused\",\"params\":{\"fault\":\"blank\"}}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"wordId\":\"lesson-1-1\",\"sentence\":\" ﻿ \"}"
+        },
+        "answer": {
+          "status": 422,
+          "setCookies": [],
+          "body": "{\"kind\":\"OwnSentenceRefused\",\"params\":{\"fault\":\"blank\"}}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"wordId\":\"lesson-1-1\",\"sentence\":\"                                                                                                                                                                                                         \"}"
+        },
+        "answer": {
+          "status": 422,
+          "setCookies": [],
+          "body": "{\"kind\":\"OwnSentenceRefused\",\"params\":{\"fault\":\"blank\"}}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"wordId\":\"lesson-1-1\",\"sentence\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}"
+        },
+        "answer": {
+          "status": 422,
+          "setCookies": [],
+          "body": "{\"kind\":\"OwnSentenceRefused\",\"params\":{\"fault\":\"tooLong\"}}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"wordId\":\"lesson-1-1\",\"sentence\":\"😀aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}"
+        },
+        "answer": {
+          "status": 422,
+          "setCookies": [],
+          "body": "{\"kind\":\"OwnSentenceRefused\",\"params\":{\"fault\":\"tooLong\"}}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"wordId\":\"lesson-1-1\",\"sentence\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}"
+        },
+        "answer": {
+          "status": 422,
+          "setCookies": [],
+          "body": "{\"kind\":\"OwnSentenceRefused\",\"params\":{\"fault\":\"tooLong\"}}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"wordId\":\"lesson-1-1\",\"sentence\":\"111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111\"}"
+        },
+        "answer": {
+          "status": 422,
+          "setCookies": [],
+          "body": "{\"kind\":\"OwnSentenceRefused\",\"params\":{\"fault\":\"tooLong\"}}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"wordId\":\"lesson-1-1\",\"sentence\":\"寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿寿\"}"
+        },
+        "answer": {
+          "status": 422,
+          "setCookies": [],
+          "body": "{\"kind\":\"OwnSentenceRefused\",\"params\":{\"fault\":\"tooLong\"}}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"wordId\":\"lesson-1-1\",\"sentence\":\"123 ?!\"}"
+        },
+        "answer": {
+          "status": 422,
+          "setCookies": [],
+          "body": "{\"kind\":\"OwnSentenceRefused\",\"params\":{\"fault\":\"noLetter\"}}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"wordId\":\"lesson-1-1\",\"sentence\":\"😀\"}"
+        },
+        "answer": {
+          "status": 422,
+          "setCookies": [],
+          "body": "{\"kind\":\"OwnSentenceRefused\",\"params\":{\"fault\":\"noLetter\"}}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"wordId\":\"lesson-1-1\",\"sentence\":\"\"}"
+        },
+        "answer": {
+          "status": 422,
+          "setCookies": [],
+          "body": "{\"kind\":\"OwnSentenceRefused\",\"params\":{\"fault\":\"noLetter\"}}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"wordId\":\"lesson-1-1\",\"sentence\":\"I like 寿司.\"}"
+        },
+        "answer": {
+          "status": 422,
+          "setCookies": [],
+          "body": "{\"kind\":\"OwnSentenceRefused\",\"params\":{\"fault\":\"notLatin\"}}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"wordId\":\"lesson-1-1\",\"sentence\":\"I live in Москва.\"}"
+        },
+        "answer": {
+          "status": 422,
+          "setCookies": [],
+          "body": "{\"kind\":\"OwnSentenceRefused\",\"params\":{\"fault\":\"notLatin\"}}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"wordId\":\"word-999\",\"sentence\":\"123 ?!\"}"
+        },
+        "answer": {
+          "status": 422,
+          "setCookies": [],
+          "body": "{\"kind\":\"OwnSentenceRefused\",\"params\":{\"fault\":\"noLetter\"}}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"wordId\":\"word-999\",\"sentence\":\"This is my home.\"}"
+        },
+        "answer": {
+          "status": 409,
+          "setCookies": [],
+          "body": "{\"kind\":\"UnknownWord\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"wordId\":\"word-999\",\"sentence\":\"I go home.\"}"
+        },
+        "answer": {
+          "status": 409,
+          "setCookies": [],
+          "body": "{\"kind\":\"UnknownWord\"}"
+        }
+      }
+    ]
+  },
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es'), ('00000000-0000-4000-8000-00000000000b', 'bruno@example.com', 'x', '2026-12-01T08:00:00Z', 'none')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')",
+      "INSERT INTO sentence_feedback_requests (id, player_id, word_id, sentence, reading, asked_at, kind, correction, model_id, prompt_id, served_model, prompt_tokens, cached_tokens, completion_tokens) VALUES (gen_random_uuid(), '00000000-0000-4000-8000-00000000000b', 'word-1', 'x', 'this is my home .', '2026-12-01T08:00:00Z', 'natural', NULL, 'model', 'prompt', 'served', 400, 100, 80)",
+      "INSERT INTO sentence_feedback_requests (id, player_id, word_id, sentence, reading, asked_at, failure) VALUES (gen_random_uuid(), '00000000-0000-4000-8000-00000000000b', 'word-1', 'x', 'i don '' t know', '2026-11-30T08:00:00Z', 'TimedOut')",
+      "INSERT INTO sentence_feedback_requests (id, player_id, word_id, sentence, reading, asked_at, kind, correction, model_id, prompt_id, served_model, prompt_tokens, cached_tokens, completion_tokens) VALUES (gen_random_uuid(), '00000000-0000-4000-8000-00000000000b', 'word-1', 'x', 'i don '' t know', '2026-12-02T08:00:00Z', 'unclear', NULL, 'model', 'prompt', 'served', 400, 100, 80)",
+      "INSERT INTO sentence_feedback_requests (id, player_id, word_id, sentence, reading, asked_at, kind, correction, model_id, prompt_id, served_model, prompt_tokens, cached_tokens, completion_tokens) VALUES (gen_random_uuid(), '00000000-0000-4000-8000-00000000000b', 'word-1', 'x', 'i study english on monday .', '2026-12-03T08:00:00Z', 'corrected', 'I study English on Mondays — café.', 'model', 'prompt', 'served', 400, 100, 80)",
+      "INSERT INTO sentence_feedback_requests (id, player_id, word_id, sentence, reading, asked_at, kind, correction, model_id, prompt_id, served_model, prompt_tokens, cached_tokens, completion_tokens) VALUES (gen_random_uuid(), '00000000-0000-4000-8000-00000000000b', 'word-1', 'x', 'i study english on monday .', '2026-12-04T08:00:00Z', 'natural', NULL, 'model', 'prompt', 'served', 400, 100, 80)"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "cookie": "session=live-session"
+          },
+          "body": "{\"wordId\":\"lesson-1-1\",\"sentence\":\"This is my home.\"}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [
+            "session=live-session; Max-Age=2592000; Path=/; Expires=Fri, 08 Jan 2027 08:00:00 GMT; HttpOnly; Secure; SameSite=Lax"
+          ],
+          "body": "{\"kind\":\"natural\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"wordId\":\"word-32\",\"sentence\":\"  this IS my home . \"}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"kind\":\"natural\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"wordId\":\"lesson-1-1\",\"sentence\":\"I don’t know\"}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"kind\":\"unclear\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"wordId\":\"lesson-1-1\",\"sentence\":\"I study English on Monday.\"}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"kind\":\"corrected\",\"correction\":\"I study English on Mondays — café.\"}"
+        }
+      }
+    ]
+  },
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es'), ('00000000-0000-4000-8000-00000000000b', 'bruno@example.com', 'x', '2026-12-01T08:00:00Z', 'none')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')",
+      "INSERT INTO sentence_feedback_requests (id, player_id, word_id, sentence, reading, asked_at, failure) VALUES (gen_random_uuid(), '00000000-0000-4000-8000-00000000000b', 'word-1', 'x', 'i go home .', '2026-12-08T09:00:00Z', 'TimedOut')"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"wordId\":\"lesson-1-1\",\"sentence\":\"I go home.\"}"
+        },
+        "answer": {
+          "status": 503,
+          "setCookies": [],
+          "body": "{\"kind\":\"SentenceFeedbackUnavailable\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"wordId\":\"lesson-1-1\",\"sentence\":\"I go home.\"}"
+        },
+        "answer": {
+          "status": 503,
+          "setCookies": [],
+          "body": "{\"kind\":\"SentenceFeedbackUnavailable\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"wordId\":\"word-32\",\"sentence\":\"I study English on Monday.\"}"
+        },
+        "answer": {
+          "status": 503,
+          "setCookies": [],
+          "body": "{\"kind\":\"SentenceFeedbackUnavailable\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"wordId\":\"lesson-1-1\",\"sentence\":\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}"
+        },
+        "answer": {
+          "status": 503,
+          "setCookies": [],
+          "body": "{\"kind\":\"SentenceFeedbackUnavailable\"}"
+        }
+      }
+    ]
+  },
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es'), ('00000000-0000-4000-8000-00000000000b', 'bruno@example.com', 'x', '2026-12-01T08:00:00Z', 'none')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')",
+      "INSERT INTO sentence_feedback_requests (id, player_id, word_id, sentence, reading, asked_at, kind, correction, model_id, prompt_id, served_model, prompt_tokens, cached_tokens, completion_tokens) VALUES (gen_random_uuid(), '00000000-0000-4000-8000-00000000000b', 'word-1', 'x', 'this is my home .', '2026-12-01T08:00:00Z', 'natural', NULL, 'model', 'prompt', 'served', 400, 100, 80)",
+      "INSERT INTO sentence_feedback_requests (id, player_id, word_id, sentence, reading, asked_at) SELECT gen_random_uuid(), '00000000-0000-4000-8000-00000000000a', 'word-1', 'x', 'x', '2026-12-08T10:00:00.120987Z' FROM generate_series(1, 1)",
+      "INSERT INTO sentence_feedback_requests (id, player_id, word_id, sentence, reading, asked_at) SELECT gen_random_uuid(), '00000000-0000-4000-8000-00000000000a', 'word-1', 'x', 'x', '2026-12-08T20:00:00Z' FROM generate_series(1, 19)"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"wordId\":\"lesson-1-1\",\"sentence\":\"I go home.\"}"
+        },
+        "answer": {
+          "status": 429,
+          "setCookies": [],
+          "body": "{\"kind\":\"FeedbackBudgetSpent\",\"params\":{\"nextAt\":\"2026-12-09T10:00:00.120Z\"}}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"wordId\":\"lesson-1-1\",\"sentence\":\"This is my home.\"}"
+        },
+        "answer": {
+          "status": 200,
+          "setCookies": [],
+          "body": "{\"kind\":\"natural\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"wordId\":\"lesson-1-1\",\"sentence\":\"123 ?!\"}"
+        },
+        "answer": {
+          "status": 422,
+          "setCookies": [],
+          "body": "{\"kind\":\"OwnSentenceRefused\",\"params\":{\"fault\":\"noLetter\"}}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"wordId\":\"word-999\",\"sentence\":\"I go home.\"}"
+        },
+        "answer": {
+          "status": 409,
+          "setCookies": [],
+          "body": "{\"kind\":\"UnknownWord\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{}"
+        },
+        "answer": {
+          "status": 400,
+          "setCookies": [],
+          "body": ""
+        }
+      }
+    ]
+  },
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es'), ('00000000-0000-4000-8000-00000000000b', 'bruno@example.com', 'x', '2026-12-01T08:00:00Z', 'none')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')",
+      "INSERT INTO sentence_feedback_requests (id, player_id, word_id, sentence, reading, asked_at) SELECT gen_random_uuid(), '00000000-0000-4000-8000-00000000000b', 'word-1', 'x', 'x', '2026-12-08T09:30:00Z' FROM generate_series(1, 1)",
+      "INSERT INTO sentence_feedback_requests (id, player_id, word_id, sentence, reading, asked_at) SELECT gen_random_uuid(), '00000000-0000-4000-8000-00000000000b', 'word-1', 'x', 'x', '2026-12-08T21:00:00Z' FROM generate_series(1, 29)"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"wordId\":\"lesson-1-1\",\"sentence\":\"I go home.\"}"
+        },
+        "answer": {
+          "status": 429,
+          "setCookies": [],
+          "body": "{\"kind\":\"FeedbackBudgetSpent\",\"params\":{\"nextAt\":\"2026-12-09T09:30:00.000Z\"}}"
+        }
+      }
+    ]
+  },
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es'), ('00000000-0000-4000-8000-00000000000b', 'bruno@example.com', 'x', '2026-12-01T08:00:00Z', 'none')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')",
+      "INSERT INTO sentence_feedback_requests (id, player_id, word_id, sentence, reading, asked_at) SELECT gen_random_uuid(), '00000000-0000-4000-8000-00000000000b', 'word-1', 'x', 'x', '2026-12-08T09:30:00Z' FROM generate_series(1, 10)",
+      "INSERT INTO sentence_feedback_requests (id, player_id, word_id, sentence, reading, asked_at) SELECT gen_random_uuid(), '00000000-0000-4000-8000-00000000000a', 'word-1', 'x', 'x', '2026-12-08T11:00:00Z' FROM generate_series(1, 20)"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"wordId\":\"lesson-1-1\",\"sentence\":\"I go home.\"}"
+        },
+        "answer": {
+          "status": 429,
+          "setCookies": [],
+          "body": "{\"kind\":\"FeedbackBudgetSpent\",\"params\":{\"nextAt\":\"2026-12-09T11:00:00.000Z\"}}"
+        }
+      }
+    ]
+  },
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es'), ('00000000-0000-4000-8000-00000000000b', 'bruno@example.com', 'x', '2026-12-01T08:00:00Z', 'none')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')",
+      "INSERT INTO sentence_feedback_requests (id, player_id, word_id, sentence, reading, asked_at) SELECT gen_random_uuid(), '00000000-0000-4000-8000-00000000000a', 'word-1', 'x', 'x', '2026-12-08T08:00:00Z' FROM generate_series(1, 1)",
+      "INSERT INTO sentence_feedback_requests (id, player_id, word_id, sentence, reading, asked_at) SELECT gen_random_uuid(), '00000000-0000-4000-8000-00000000000a', 'word-1', 'x', 'x', '2026-12-08T20:00:00Z' FROM generate_series(1, 19)"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"wordId\":\"lesson-1-1\",\"sentence\":\"I go home.\"}"
+        },
+        "answer": {
+          "status": 503,
+          "setCookies": [],
+          "body": "{\"kind\":\"SentenceFeedbackUnavailable\"}"
+        }
+      },
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"wordId\":\"lesson-1-1\",\"sentence\":\"I go home.\"}"
+        },
+        "answer": {
+          "status": 429,
+          "setCookies": [],
+          "body": "{\"kind\":\"FeedbackBudgetSpent\",\"params\":{\"nextAt\":\"2026-12-09T20:00:00.000Z\"}}"
+        }
+      }
+    ]
+  },
+  {
+    "instant": "2026-12-09T08:00:00Z",
+    "seeds": [
+      "INSERT INTO players (id, email, password_hash, created_at, scaffold) VALUES ('00000000-0000-4000-8000-00000000000a', 'Ana@example.com', 'x', '2026-12-01T08:00:00Z', 'es'), ('00000000-0000-4000-8000-00000000000b', 'bruno@example.com', 'x', '2026-12-01T08:00:00Z', 'none')",
+      "INSERT INTO sessions (token_digest, player_id, expires_at) VALUES (encode(sha256('live-session'), 'hex'), '00000000-0000-4000-8000-00000000000a', '2026-12-10T08:00:00Z')",
+      "INSERT INTO sentence_feedback_requests (id, player_id, word_id, sentence, reading, asked_at) SELECT gen_random_uuid(), '00000000-0000-4000-8000-00000000000a', 'word-1', 'x', 'x', '2026-12-08T08:00:00.001Z' FROM generate_series(1, 1)",
+      "INSERT INTO sentence_feedback_requests (id, player_id, word_id, sentence, reading, asked_at) SELECT gen_random_uuid(), '00000000-0000-4000-8000-00000000000a', 'word-1', 'x', 'x', '2026-12-08T20:00:00Z' FROM generate_series(1, 19)"
+    ],
+    "exchanges": [
+      {
+        "request": {
+          "method": "POST",
+          "path": "/sentence-feedback",
+          "headers": {
+            "content-type": "application/json",
+            "authorization": "Bearer live-session"
+          },
+          "body": "{\"wordId\":\"lesson-1-1\",\"sentence\":\"I go home.\"}"
+        },
+        "answer": {
+          "status": 429,
+          "setCookies": [],
+          "body": "{\"kind\":\"FeedbackBudgetSpent\",\"params\":{\"nextAt\":\"2026-12-09T08:00:00.001Z\"}}"
+        }
+      }
+    ]
+  }
+]

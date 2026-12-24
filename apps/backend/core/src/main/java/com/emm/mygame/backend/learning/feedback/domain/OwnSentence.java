@@ -18,8 +18,7 @@ public final class OwnSentence {
   }
 
   public static OwnSentence of(String written) {
-    SentenceReading reading = SentenceReading.of(written);
-    if (reading.tokens().isEmpty()) {
+    if (SentenceReading.isBlank(written)) {
       throw new OwnSentenceRefusedException(OwnSentenceFault.BLANK);
     }
     if (written.codePointCount(0, written.length()) > MAXIMUM_CODE_POINTS) {
@@ -31,7 +30,7 @@ public final class OwnSentence {
     if (LETTER_OF_ANOTHER_SCRIPT.matcher(written).find()) {
       throw new OwnSentenceRefusedException(OwnSentenceFault.NOT_LATIN);
     }
-    return new OwnSentence(written, String.join(" ", reading.tokens()));
+    return new OwnSentence(written, String.join(" ", SentenceReading.of(written).tokens()));
   }
 
   public String text() {
