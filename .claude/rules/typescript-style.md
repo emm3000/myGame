@@ -24,7 +24,7 @@ None. No JSDoc, no `//`, no `/* */`, no commented-out code, no section banners. 
 ## Idioms
 
 - `const` everywhere; `let` only when reassignment is the point.
-- Named exports only. A file exports one primary thing whose name matches the file.
+- Named exports only, except in the files Next.js names (`page.tsx`, `layout.tsx`, `loading.tsx`, `error.tsx`) and in a tool's config, which need a default export, and in a test double of a default export, and in a file a tool loads by its default export (`tailwindTheme.ts`, `apps/api/src/index.ts`). A file exports one primary thing whose name matches the file.
 - No default parameters that hide a dependency (a clock, an id generator, a repository). Dependencies are passed.
 - Pure functions in `packages/domain`; a function that reads a port is a step of `application/`; a use case is a class there (ADR 054).
 - Control flow follows Flat control flow in `principles.md`; `biome.json` enforces part of it, and a finding is fixed by shape, never by a `biome-ignore`. A function longer than about 30 lines is split; the limits are in ADR 052, "The limits a check enforces": 250 lines a file, 50 a function, 30 production files a folder, 600 a test file, and the gate enforces them.
@@ -58,7 +58,7 @@ None. No JSDoc, no `//`, no `/* */`, no commented-out code, no section banners. 
 | Domain error member | past or present participle of the failure | `LessonAlreadyStudied`, `LessonNotFound` |
 | Contract schema | wire noun + `Schema` | `LearnerOverviewSchema`, `StartLessonRequestSchema` |
 | Contract type | the schema's noun | `LearnerOverview`, `StartLessonRequest` |
-| Web route | TanStack file route | `routes/_signedIn/learn.lessons.$lessonId.tsx` |
+| Web page | the file Next.js names, in the folder of its address | `app/(signed-in)/learn/texts/[textId]/page.tsx` |
 | Component | noun, PascalCase | `RadioChoice`, `LiveRegion` |
 | Hook | `use` + noun | `useReviews` |
 | Test | `<subject>.test.ts` beside the subject | `StartLesson.test.ts` |
