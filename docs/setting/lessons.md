@@ -406,7 +406,7 @@ A later frame puts its word in new company: no two frames of one entry share the
 - **Readiness.** *point out* is ready from lesson 32, because *point* is taught by lesson 31. *of course* is ready from lesson 32 (*course*, lesson 31), *a little* from lesson 37 (*little*, lesson 31), *a few* from lesson 42 (*few*, lesson 39) and *a number of* from lesson 42 (*number*, lesson 30). *set up* is ready from lesson 47 (*set*, lesson 43), *turn out* from lesson 47 (*turn*, lesson 44) and *in fact* from lesson 47 (*fact*, lesson 45). Every other word of a unit is a frame word or a card word taught by lesson 27 or earlier.
 - **Senses.** Each phrasal verb is taught in its PHaVE sense of the highest share: *come up* as *come up with*, 'produce an idea', so its gloss names the *with* every frame holds; *go back*, 'return'; *point out*, 'direct attention to'; *come out*, 'leave a place or appear from it'; *go out*, 'leave home for a social event'; *get out*, 'leave a car'; *come in*, 'enter'; *take on*, 'undertake a task'; *give up*, 'stop doing or having'; *set up*, 'establish'; *turn out*, 'prove to be'; *make up*, 'form the whole of'.
 - **Part of speech.** The lexicon's part of speech is one of noun, verb, adjective, adverb or phrase. So the prepositions *through*, *between* and *around*, and the conjunction *while*, are filed as adverbs. The determiners *both*, *another*, *each*, *few* and *every* are filed as adjectives, and the modals *might* and *must* as verbs. The phrases are filed as `phrase`, as in lesson 27.
-- **Shared glosses.** *each* and *every* are both glossed *cada*. They are taught in different lessons, and *each*'s frame, *Each of the workers has a job.*, leaves a gap that *every* cannot fill. *little* is glossed *pequeñito* and *small* *pequeño*, so those two cards share no gloss.
+- **Shared glosses.** *every* is glossed *cada (todos)*, since *each* has *cada* and fits *every*'s frame *I go to school every day.* (#3288). *every* fits no frame of *each*. *little* is glossed *pequeñito* and *small* *pequeño*, so those two cards share no gloss.
 
 ### Lesson 28
 
@@ -525,7 +525,7 @@ A later frame puts its word in new company: no two frames of one entry share the
 | come out | phave | verb | When will she come out of the office? | When will she ____ ____ of the office? | salir de | to leave a place and be seen |
 | go out | phave | verb | Do you want to go out after the lesson? | Do you want to ____ ____ after the lesson? | salir a divertirse | to leave home to meet people or have a good time |
 | get out | phave | verb | Get out of the truck here. | ____ ____ of the truck here. | bajarse | to leave a car |
-| a little | phrase | phrase | Can you wait a little longer? | Can you wait ____ ____ longer? | un poco | not much, but some |
+| a little | phrase | phrase | Can you wait a little longer? | Can you wait ____ ____ longer? | un poquito | a bit; not much, but some |
 | as well as | phrase | phrase | She works at the farm as well as the factory. | She works at the farm ____ ____ ____ the factory. | además de | and also |
 
 ### Lesson 38
@@ -549,7 +549,7 @@ A later frame puts its word in new company: no two frames of one entry share the
 | high | adjective | 148 | The hill is very high. | The hill is very ____. | alto | far up from the ground |
 | friend | noun | 208 | She's my best friend. | She's my best ____. | amigo o amiga | a person you know well and like |
 | few | adjective | 195 | Few people live here. | ____ people live here. | pocos | not many |
-| every | adjective | 180 | I go to school every day. | I go to school ____ day. | cada | all of a group, with not one left out |
+| every | adjective | 180 | I go to school every day. | I go to school ____ day. | cada (todos) | all of a group, with not one left out |
 | let | verb | 174 | Let me help you. | ____ me help you. | dejar | to say that someone can do something |
 
 ### Lesson 40
@@ -660,7 +660,7 @@ Each of the 25 entries of lessons 48 to 52, `word-231` to `word-255`, gains one 
 - **Order of the units.** Among the ready untaught PHRASE units marked `* * *` in speech and `X` in writing, *sort of* comes first, and *sort*'s anchor frame already teaches it (lesson 49). So lesson 52 takes the next two, *you see* and *something like that*.
 - **Senses.** *end up* is taught in its PHaVE sense, 'finally be in a place or state', *get back* as 'return to a place', and *look up* as 'raise one's eyes', each its list's sense of the highest share. *sort* is taught in *sort of*, the spoken hedge, and *bit* in *a bit of*, 'a small amount'. *quite* is taught with *not*, 'completely'.
 - **Part of speech.** *yes*, *yeah*, *sort*, *actually*, *probably*, *quite*, *maybe* and *else* are filed as adverbs. *okay* and *sure* are filed as adjectives, and *anything* as a noun, as *something* is. The PHRASE units are filed as `phrase`, as `word-204` and `word-205` are.
-- **Shared glosses.** *bit* shares *un poco* with *a little* (lesson 37). *bit*'s gap holds one word, so *a little* cannot fill it. *okay* shares *bien* with *well* (lesson 23), and *okay*'s frame, *Is it okay if I come in?*, leaves a gap that *well* cannot fill. *yeah* is glossed *ajá*, so it shares no gloss with *yes* (*sí*).
+- **Shared glosses.** *bit* has *un poco*, and *a little* (lesson 37) is glossed *un poquito*, since *a bit* fits its frames (#3288). *okay* is glossed *bien (sin problema)*, since *well* (lesson 23) has *bien* and *okay* fits its frames (#3288). *yeah* is glossed *ajá*, so it shares no gloss with *yes* (*sí*).
 
 ### Lesson 48
 
@@ -693,7 +693,7 @@ Each of the 25 entries of lessons 48 to 52, `word-231` to `word-255`, gains one 
 | Lemma | Part of speech | NGSL 1.2 rank | NGSL-Spoken 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|---|
 | actually | adverb | 291 | 97 | I actually like the new job. | I ____ like the new job. | en realidad | in fact; used when something is not what people think |
-| okay | adjective | 925 | 111 | Is it okay if I come in? | Is it ____ if I come in? | bien | good enough, or not a problem |
+| okay | adjective | 925 | 111 | Is it okay if I come in? | Is it ____ if I come in? | bien (sin problema) | good enough, or not a problem |
 | stuff | noun | 752 | 160 | I have a lot of stuff to do today. | I have a lot of ____ to do today. | cosas | things, when you do not say which ones |
 | test | noun | 332 | 172 | We have a test tomorrow. | We have a ____ tomorrow. | examen | a set of questions to see how much someone knows |
 | half | noun | 365 | 205 | Do you want half of it? | Do you want ____ of it? | mitad | one of 2 parts of something that are the same size |
@@ -758,7 +758,7 @@ Each of the 25 entries of lessons 53 to 57, `word-256` to `word-280`, gains one 
 | student | noun | 248 | 216 | Are you a student here? | Are you a ____ here? | estudiante | a person who studies at a school |
 | everything | noun | 422 | 212 | Is everything okay? | Is ____ okay? | todo | all the things |
 | sit | verb | 356 | 220 | Come and sit with us. | Come and ____ with us. | sentarse | to rest your body on something, not standing |
-| guess | verb | 901 | 217 | I guess you're right. | I ____ you're right. | suponer | to think something is true when you are not sure |
+| guess | verb | 901 | 217 | I guess you're right. | I ____ you're right. | suponer | to think something is true when you are not sure; people say it a lot when they talk |
 
 ### Lesson 55
 
@@ -876,7 +876,7 @@ Part 4 of the second content batch (ADR 049, its amendment of 2026-11-25, #2043)
 - **Order of the units.** *pick up* (2) became ready when lesson 64 taught *pick*. *go down* (26) is already taught by *down*'s anchor frame (lesson 28). *take off* (28) still waits for a word for clothes. *go up* (33) waits: *come down* fills any gap its sense of the highest share, 'increase', leaves (*the number will come down*), so the two in one lesson would be a pair of opposites. Among the ready untaught PHRASE units marked `* * *` in speech, *sort of* and *last night* are taught by anchor frames (lesson 49), and *kind of* waits: shipped frames use it in *kind*'s sense, 'type of' (*What kind of food do you like?*), not the list's hedge. So lesson 67 takes *that sort of thing* (`X` written), which waited in lesson 62 beside *or whatever*, and *go for* (`*` written).
 - **Senses.** *able* is glossed *poder*, the sense of *be able to*, and *once* is taught as 'one time' (*once a year*). *second* is taught as part of a minute (*Wait a second*), *line* as people waiting (*wait in line*), *either* as *tampoco*, *term* as a word that names a thing, and *answer* and *example* as nouns. *pick up*, *come down* and *look back* are each taught in their PHaVE sense of the highest share: 'get or take someone or something from a place' (70.5 %), 'move from a higher place to a lower one' (32.5 %) and 'think of something past again' (49.5 %). *go for* is taught as 'want', the sense of the list's own example.
 - **Part of speech.** *either*, *once*, *until* and *sometimes* are filed as adverbs, as *whether* is. *able* and *clear* are filed as adjectives, and *everybody* as a noun, as *somebody* is. *that sort of thing* and *go for* are filed as `phrase`.
-- **Shared glosses.** *suppose* is glossed *suponer (más formal)*, since *guess* (lesson 54) has *suponer* and no frame tells the two apart (#3288). *speak* shares *hablar* with *talk* (lesson 29), and the two are not in one lesson.
+- **Shared glosses.** *suppose* is glossed *suponer (más formal)*, since *guess* (lesson 54) has *suponer* and no frame tells the two apart (#3288). *speak* is glossed *hablar (más formal)*, since *talk* (lesson 29) has *hablar* and each fits the other's frames (#3288).
 
 ### Lesson 63
 
@@ -884,9 +884,9 @@ Part 4 of the second content batch (ADR 049, its amendment of 2026-11-25, #2043)
 
 | Lemma | Part of speech | NGSL 1.2 rank | NGSL-Spoken 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|---|
-| suppose | verb | 610 | 227 | I suppose I can come back tomorrow. | I ____ I can come back tomorrow. | suponer (más formal) | to think something is probably true, or to agree when you are not happy about it |
+| suppose | verb | 610 | 227 | I suppose I can come back tomorrow. | I ____ I can come back tomorrow. | suponer (más formal) | to guess something is true, or to agree when you are not happy about it |
 | able | adjective | 271 | 237 | The mayor won't be able to talk to you today. | The mayor won't be ____ to talk to you today. | poder | used after be and before to: to have what you need to do something |
-| speak | verb | 284 | 268 | Can I speak to the mayor, please? | Can I ____ to the mayor, please? | hablar | to say words to someone; used when you ask to talk with a person |
+| speak | verb | 284 | 268 | Can I speak to the mayor, please? | Can I ____ to the mayor, please? | hablar (más formal) | to talk to someone, often at work or about something important |
 | second | noun | 226 | 260 | Wait a second, she's on her way. | Wait a ____, she's on her way. | segundo | one of the 60 parts of a minute, or a very short time |
 | answer | noun | 355 | 302 | I still don't have an answer. | I still don't have an ____. | respuesta | what you say back when someone asks you something |
 
