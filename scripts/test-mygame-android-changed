@@ -42,6 +42,7 @@ android_inputs=(
   packages/domain/src/town/projection-cases.json
 )
 android_file_not_ascii=apps/android/app/src/main/res/raw/canción.txt
+android_file_with_a_quote='apps/android/app/src/main/res/raw/a"quote.txt'
 outside_file="$web/src/design-system/Button.tsx"
 outside_file_sorting_first=CONTEXT.md
 outside_file_sorting_last=pnpm-lock.yaml
@@ -104,6 +105,12 @@ runs_on_an_android_input() {
 
 runs_on_an_android_input_whose_name_is_not_ascii() {
   change "$android_file_not_ascii"
+  decide "$base" HEAD
+  expect true
+}
+
+runs_on_an_android_input_whose_name_holds_a_quote() {
+  change "$android_file_with_a_quote"
   decide "$base" HEAD
   expect true
 }
@@ -172,6 +179,7 @@ for input in "${android_inputs[@]}"; do
   run runs_on_an_android_input "$input"
 done
 run runs_on_an_android_input_whose_name_is_not_ascii
+run runs_on_an_android_input_whose_name_holds_a_quote
 run runs_on_an_android_input_between_files_outside_the_list
 run runs_on_an_android_input_moved_outside_the_list
 run skips_a_file_outside_the_list
