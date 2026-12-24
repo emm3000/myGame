@@ -7261,7 +7261,7 @@
       }
     ],
     "gloss": {
-      "es": "suponer"
+      "es": "suponer (más formal)"
     },
     "definition": "to think something is probably true, or to agree when you are not happy about it"
   },
@@ -7358,6 +7358,7 @@
       {
         "frame": "How much is this item?",
         "gappedFrame": "How much is this ____?",
+        "noCardSense": ["how"],
         "fromLessonId": "lesson-68"
       }
     ],

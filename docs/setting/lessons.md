@@ -876,7 +876,7 @@ Part 4 of the second content batch (ADR 049, its amendment of 2026-11-25, #2043)
 - **Order of the units.** *pick up* (2) became ready when lesson 64 taught *pick*. *go down* (26) is already taught by *down*'s anchor frame (lesson 28). *take off* (28) still waits for a word for clothes. *go up* (33) waits: *come down* fills any gap its sense of the highest share, 'increase', leaves (*the number will come down*), so the two in one lesson would be a pair of opposites. Among the ready untaught PHRASE units marked `* * *` in speech, *sort of* and *last night* are taught by anchor frames (lesson 49), and *kind of* waits: shipped frames use it in *kind*'s sense, 'type of' (*What kind of food do you like?*), not the list's hedge. So lesson 67 takes *that sort of thing* (`X` written), which waited in lesson 62 beside *or whatever*, and *go for* (`*` written).
 - **Senses.** *able* is glossed *poder*, the sense of *be able to*, and *once* is taught as 'one time' (*once a year*). *second* is taught as part of a minute (*Wait a second*), *line* as people waiting (*wait in line*), *either* as *tampoco*, *term* as a word that names a thing, and *answer* and *example* as nouns. *pick up*, *come down* and *look back* are each taught in their PHaVE sense of the highest share: 'get or take someone or something from a place' (70.5 %), 'move from a higher place to a lower one' (32.5 %) and 'think of something past again' (49.5 %). *go for* is taught as 'want', the sense of the list's own example.
 - **Part of speech.** *either*, *once*, *until* and *sometimes* are filed as adverbs, as *whether* is. *able* and *clear* are filed as adjectives, and *everybody* as a noun, as *somebody* is. *that sort of thing* and *go for* are filed as `phrase`.
-- **Shared glosses.** *suppose* shares *suponer* with *guess* (lesson 54), and *speak* shares *hablar* with *talk* (lesson 29). Neither pair is in one lesson.
+- **Shared glosses.** *suppose* is glossed *suponer (más formal)*, since *guess* (lesson 54) has *suponer* and no frame tells the two apart (#3288). *speak* shares *hablar* with *talk* (lesson 29), and the two are not in one lesson.
 
 ### Lesson 63
 
@@ -884,7 +884,7 @@ Part 4 of the second content batch (ADR 049, its amendment of 2026-11-25, #2043)
 
 | Lemma | Part of speech | NGSL 1.2 rank | NGSL-Spoken 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|---|
-| suppose | verb | 610 | 227 | I suppose I can come back tomorrow. | I ____ I can come back tomorrow. | suponer | to think something is probably true, or to agree when you are not happy about it |
+| suppose | verb | 610 | 227 | I suppose I can come back tomorrow. | I ____ I can come back tomorrow. | suponer (más formal) | to think something is probably true, or to agree when you are not happy about it |
 | able | adjective | 271 | 237 | The mayor won't be able to talk to you today. | The mayor won't be ____ to talk to you today. | poder | used after be and before to: to have what you need to do something |
 | speak | verb | 284 | 268 | Can I speak to the mayor, please? | Can I ____ to the mayor, please? | hablar | to say words to someone; used when you ask to talk with a person |
 | second | noun | 226 | 260 | Wait a second, she's on her way. | Wait a ____, she's on her way. | segundo | one of the 60 parts of a minute, or a very short time |
