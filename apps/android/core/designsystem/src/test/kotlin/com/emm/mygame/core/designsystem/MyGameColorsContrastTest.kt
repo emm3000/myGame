@@ -221,7 +221,7 @@ private val pairs: List<ColorPair> = listOf(
     ColorPair(PairKind.Graphic, { it.ink }, { it.surfaceSunken }, "icon in ink on a well, resource track fill"),
     ColorPair(PairKind.Graphic, { it.inkMuted }, { it.surface }, "icon in muted ink"),
     ColorPair(PairKind.Graphic, { it.inkMuted }, { it.surfaceRaised }, "icon in muted ink in a card"),
-    ColorPair(PairKind.Graphic, { it.inkMuted }, { it.surfaceSunken }, "MyGameSeasonMark icon"),
+    ColorPair(PairKind.Graphic, { it.inkMuted }, { it.surfaceSunken }, "busy MyGameButton dots, blocked one's lock"),
     ColorPair(PairKind.Text, { it.onGo }, { it.go }, GO_LABEL),
     ColorPair(PairKind.Boundary, { it.go }, { it.surfaceRaised }, GO_ON_RAISED),
     ColorPair(PairKind.Boundary, { it.go }, { it.surfaceSunken }, GO_ON_SUNKEN),

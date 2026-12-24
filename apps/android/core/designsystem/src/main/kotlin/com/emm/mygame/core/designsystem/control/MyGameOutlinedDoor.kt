@@ -37,7 +37,7 @@ internal fun outlinedDoorLook(colors: MyGameColors): MyGamePillLook =
 @Composable
 private fun MyGameOutlinedDoorPreview() {
     MyGamePreviewSurface {
-        MyGameOutlinedDoor(label = MyGameLabel(text = "Read all your words", translation = null), onClick = {})
+        MyGameOutlinedDoor(label = MyGameLabel(text = "See all your words", translation = null), onClick = {})
         MyGameOutlinedDoor(
             label = MyGameLabel(text = "Go to your lessons", translation = "Ir a tus lecciones"),
             onClick = {},
