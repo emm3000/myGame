@@ -7149,7 +7149,7 @@
         "fromLessonId": "lesson-63",
         "frame": "How many times did the kids get up last night?",
         "gappedFrame": "How many times did the kids ____ ____ last night?",
-        "noCardSense": ["times", "last"]
+        "noCardSense": ["how", "times", "last"]
       }
     ],
     "gloss": {
