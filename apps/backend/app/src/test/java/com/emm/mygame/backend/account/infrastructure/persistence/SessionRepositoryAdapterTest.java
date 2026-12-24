@@ -2,6 +2,7 @@ package com.emm.mygame.backend.account.infrastructure.persistence;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.emm.mygame.backend.RecordedStatements;
 import com.emm.mygame.backend.SharedPostgres;
 import com.emm.mygame.backend.account.AccountRows;
 import com.emm.mygame.backend.account.domain.PasswordHash;
@@ -14,56 +15,39 @@ import com.emm.mygame.backend.account.domain.SessionRepositoryContractTest;
 import com.emm.mygame.backend.account.domain.TokenDigest;
 import com.emm.mygame.backend.learning.scaffold.domain.Scaffold;
 import java.time.Instant;
-import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.CopyOnWriteArrayList;
-import org.hibernate.cfg.JdbcSettings;
-import org.hibernate.resource.jdbc.spi.StatementInspector;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.hibernate.autoconfigure.HibernatePropertiesCustomizer;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.support.TransactionOperations;
 
 @SpringBootTest
+@Import(RecordedStatements.Recorder.class)
 class SessionRepositoryAdapterTest extends SharedPostgres {
 
   private static final Instant EXPIRY = Instant.parse("2026-12-21T08:00:00Z");
   private static final TokenDigest PHONE = TokenDigest.of("phone-session");
-  private static final List<String> STATEMENTS = new CopyOnWriteArrayList<>();
 
   private final SessionRepository sessions;
   private final PlayerRepository players;
   private final JdbcClient jdbc;
+  private final RecordedStatements statements;
   private final TransactionOperations transactions;
 
   SessionRepositoryAdapterTest(
       SessionRepository sessions,
       PlayerRepository players,
       JdbcClient jdbc,
+      RecordedStatements statements,
       TransactionOperations transactions) {
     this.sessions = sessions;
     this.players = players;
     this.jdbc = jdbc;
+    this.statements = statements;
     this.transactions = transactions;
-  }
-
-  @TestConfiguration
-  static class RecordedStatements {
-
-    @Bean
-    HibernatePropertiesCustomizer recordStatements() {
-      StatementInspector inspector =
-          sql -> {
-            STATEMENTS.add(sql);
-            return sql;
-          };
-      return properties -> properties.put(JdbcSettings.STATEMENT_INSPECTOR, inspector);
-    }
   }
 
   @BeforeEach
@@ -74,11 +58,11 @@ class SessionRepositoryAdapterTest extends SharedPostgres {
   @Test
   void opens_a_session_with_one_insert_and_no_select() {
     AccountRows.register(jdbc, AccountRows.ANA);
-    STATEMENTS.clear();
+    statements.clear();
 
     sessions.open(new Session(PHONE, AccountRows.ANA, EXPIRY));
 
-    assertThat(STATEMENTS)
+    assertThat(statements.sent())
         .singleElement()
         .asString()
         .startsWithIgnoringCase("insert into sessions");
@@ -115,11 +99,11 @@ class SessionRepositoryAdapterTest extends SharedPostgres {
     AccountRows.register(jdbc, AccountRows.ANA);
     AccountRows.openSession(jdbc, PHONE, EXPIRY);
     AccountRows.openSession(jdbc, TokenDigest.of("laptop-session"), EXPIRY);
-    STATEMENTS.clear();
+    statements.clear();
 
     sessions.closeSessions(AccountRows.ANA);
 
-    assertThat(STATEMENTS).singleElement().asString().startsWith("delete from sessions");
+    assertThat(statements.sent()).singleElement().asString().startsWith("delete from sessions");
   }
 
   @Nested

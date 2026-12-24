@@ -3,6 +3,7 @@ package com.emm.mygame.backend.learning.infrastructure.persistence;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.emm.mygame.backend.RecordedStatements;
 import com.emm.mygame.backend.SharedPostgres;
 import com.emm.mygame.backend.account.AccountRows;
 import com.emm.mygame.backend.learning.domain.CardRepository;
@@ -15,50 +16,35 @@ import com.emm.mygame.backend.learning.memory.domain.RecalledMemory;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
-import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.IntStream;
-import org.hibernate.cfg.JdbcSettings;
-import org.hibernate.resource.jdbc.spi.StatementInspector;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.springframework.boot.hibernate.autoconfigure.HibernatePropertiesCustomizer;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.support.TransactionOperations;
 
 @SpringBootTest
+@Import(RecordedStatements.Recorder.class)
 class CardRepositoryAdapterTest extends SharedPostgres {
-
-  private static final List<String> STATEMENTS = new CopyOnWriteArrayList<>();
 
   private final CardRepository cards;
   private final JdbcClient jdbc;
+  private final RecordedStatements statements;
   private final TransactionOperations transactions;
 
   CardRepositoryAdapterTest(
-      CardRepository cards, JdbcClient jdbc, TransactionOperations transactions) {
+      CardRepository cards,
+      JdbcClient jdbc,
+      RecordedStatements statements,
+      TransactionOperations transactions) {
     this.cards = cards;
     this.jdbc = jdbc;
+    this.statements = statements;
     this.transactions = transactions;
-  }
-
-  @TestConfiguration
-  static class RecordedStatements {
-
-    @Bean
-    HibernatePropertiesCustomizer recordStatements() {
-      StatementInspector inspector =
-          sql -> {
-            STATEMENTS.add(sql);
-            return sql;
-          };
-      return properties -> properties.put(JdbcSettings.STATEMENT_INSPECTOR, inspector);
-    }
   }
 
   @BeforeEach
@@ -85,11 +71,11 @@ class CardRepositoryAdapterTest extends SharedPostgres {
     var card = new EnteredCard(Instant.parse("2026-12-20T08:00:00Z"));
     List<HeldCard> lesson =
         IntStream.rangeClosed(1, 40).mapToObj(n -> new HeldCard("word-" + n, card)).toList();
-    STATEMENTS.clear();
+    statements.clear();
 
     cards.saveAll(AccountRows.ANA, lesson);
 
-    assertThat(STATEMENTS).singleElement().asString().startsWith("insert into cards");
+    assertThat(statements.sent()).singleElement().asString().startsWith("insert into cards");
     assertThat(cards.findCards(AccountRows.ANA)).hasSize(40);
   }
 

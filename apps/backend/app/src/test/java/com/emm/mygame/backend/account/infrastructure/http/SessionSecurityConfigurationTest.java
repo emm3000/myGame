@@ -2,6 +2,7 @@ package com.emm.mygame.backend.account.infrastructure.http;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.emm.mygame.backend.RecordedStatements;
 import com.emm.mygame.backend.SharedPostgres;
 import com.emm.mygame.backend.account.AccountRows;
 import com.emm.mygame.backend.account.domain.TokenDigest;
@@ -12,53 +13,36 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
-import java.util.List;
-import java.util.concurrent.CopyOnWriteArrayList;
-import org.hibernate.cfg.JdbcSettings;
-import org.hibernate.resource.jdbc.spi.StatementInspector;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.springframework.boot.hibernate.autoconfigure.HibernatePropertiesCustomizer;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpHeaders;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.bean.override.convention.TestBean;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@Import(RecordedStatements.Recorder.class)
 class SessionSecurityConfigurationTest extends SharedPostgres {
 
   private static final Instant NOW = Instant.parse("2026-12-20T08:00:00Z");
   private static final Instant TOMORROW = NOW.plus(Duration.ofDays(1));
   private static final TokenDigest PHONE = TokenDigest.of("phone-session");
-  private static final List<String> STATEMENTS = new CopyOnWriteArrayList<>();
 
   @TestBean private Clock clock;
 
   private final JdbcClient jdbc;
+  private final RecordedStatements statements;
   private final int port;
 
-  SessionSecurityConfigurationTest(JdbcClient jdbc, @LocalServerPort int port) {
+  SessionSecurityConfigurationTest(
+      JdbcClient jdbc, RecordedStatements statements, @LocalServerPort int port) {
     this.jdbc = jdbc;
+    this.statements = statements;
     this.port = port;
-  }
-
-  @TestConfiguration
-  static class RecordedStatements {
-
-    @Bean
-    HibernatePropertiesCustomizer recordStatements() {
-      StatementInspector inspector =
-          sql -> {
-            STATEMENTS.add(sql);
-            return sql;
-          };
-      return properties -> properties.put(JdbcSettings.STATEMENT_INSPECTOR, inspector);
-    }
   }
 
   static Clock clock() {
@@ -70,7 +54,6 @@ class SessionSecurityConfigurationTest extends SharedPostgres {
     AccountRows.clear(jdbc);
     AccountRows.register(jdbc, AccountRows.ANA);
     AccountRows.openSession(jdbc, PHONE, TOMORROW);
-    STATEMENTS.clear();
   }
 
   @ParameterizedTest
@@ -88,10 +71,12 @@ class SessionSecurityConfigurationTest extends SharedPostgres {
 
   @Test
   void a_signed_in_request_renews_its_session_with_one_update() throws Exception {
+    statements.clear();
+
     HttpResponse<String> signedOut = send("POST", "/auth/sign-out");
 
     assertThat(signedOut.statusCode()).isEqualTo(204);
-    assertThat(STATEMENTS)
+    assertThat(statements.sent())
         .satisfiesExactly(
             renewal -> assertThat(renewal).startsWith("update sessions set expires_at"),
             closing -> assertThat(closing).startsWith("delete from sessions"));
@@ -99,10 +84,12 @@ class SessionSecurityConfigurationTest extends SharedPostgres {
 
   @Test
   void reading_the_session_asks_for_the_renewal_the_player_and_the_progress() throws Exception {
+    statements.clear();
+
     HttpResponse<String> read = send("GET", "/auth/session");
 
     assertThat(read.statusCode()).isEqualTo(200);
-    assertThat(STATEMENTS)
+    assertThat(statements.sent())
         .satisfiesExactly(
             renewal -> assertThat(renewal).startsWith("update sessions set expires_at"),
             player -> assertThat(player).contains("from players"),
@@ -111,6 +98,8 @@ class SessionSecurityConfigurationTest extends SharedPostgres {
 
   @Test
   void changing_the_scaffold_reads_no_player_before_or_after_its_one_update() throws Exception {
+    statements.clear();
+
     HttpResponse<String> changed =
         send(
             "PUT",
@@ -118,7 +107,7 @@ class SessionSecurityConfigurationTest extends SharedPostgres {
             HttpRequest.BodyPublishers.ofString("{\"scaffold\":\"none\"}"));
 
     assertThat(changed.statusCode()).isEqualTo(200);
-    assertThat(STATEMENTS)
+    assertThat(statements.sent())
         .satisfiesExactly(
             renewal -> assertThat(renewal).startsWith("update sessions set expires_at"),
             change -> assertThat(change).startsWith("update players").contains("returning"),

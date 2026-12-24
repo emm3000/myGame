@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.emm.mygame.backend.SharedPostgres;
 import com.emm.mygame.backend.account.AccountRows;
 import com.emm.mygame.backend.account.domain.TokenDigest;
+import com.emm.mygame.backend.learning.LearnerRows;
 import com.emm.mygame.backend.learning.domain.CardRepository;
 import com.emm.mygame.backend.learning.domain.HeldCard;
 import com.emm.mygame.backend.learning.memory.domain.CardInReview;
@@ -18,7 +19,6 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -33,15 +33,6 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 class ReadKeepGoingFramesControllerTest extends SharedPostgres {
 
   private static final Instant NOW = Instant.parse("2026-12-20T08:00:00Z");
-  private static final List<String> LEARNER_TABLES =
-      List.of(
-          "players",
-          "cards",
-          "review_log",
-          "pending_reviews",
-          "retained_lessons",
-          "band_starts",
-          "placement_scores");
 
   @TestBean private Clock clock;
 
@@ -78,7 +69,7 @@ class ReadKeepGoingFramesControllerTest extends SharedPostgres {
         AccountRows.ANA, List.of(farFromItsReview("word-38"), farFromItsReview("word-62")));
     pendingReviews.saveAll(
         AccountRows.ANA, Map.of("word-38", new PendingReview(true, null, null, null)));
-    List<String> before = findLearnerRows();
+    List<String> before = LearnerRows.findAll(jdbc);
 
     assertThat(
             mvc.get()
@@ -91,23 +82,11 @@ class ReadKeepGoingFramesControllerTest extends SharedPostgres {
         .asArray()
         .containsExactlyInAnyOrder("word-38", "word-62");
 
-    assertThat(findLearnerRows()).isEqualTo(before);
+    assertThat(LearnerRows.findAll(jdbc)).isEqualTo(before);
   }
 
   private static HeldCard farFromItsReview(String wordId) {
     var memory = new RecalledMemory(30, 5, NOW, MemoryRating.GOOD);
     return new HeldCard(wordId, new CardInReview(NOW, memory, false));
-  }
-
-  private List<String> findLearnerRows() {
-    return LEARNER_TABLES.stream().flatMap(this::findRows).toList();
-  }
-
-  private Stream<String> findRows(String table) {
-    return jdbc
-        .sql("select cast(stored as text) from " + table + " stored order by 1")
-        .query(String.class)
-        .list()
-        .stream();
   }
 }
