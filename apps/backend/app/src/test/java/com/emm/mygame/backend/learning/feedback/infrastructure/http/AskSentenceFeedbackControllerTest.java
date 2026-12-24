@@ -15,10 +15,13 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.boot.logging.LogLevel;
+import org.springframework.boot.logging.LoggingSystem;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
@@ -28,12 +31,11 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
-@SpringBootTest(
-    webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-    properties = "logging.level.org.springframework.web.servlet.mvc.method.annotation=DEBUG")
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ExtendWith(OutputCaptureExtension.class)
 class AskSentenceFeedbackControllerTest extends SharedPostgres {
 
+  private static final String SPRING_WEB = "org.springframework.web";
   private static final Duration LONGEST_REFUSAL = Duration.ofSeconds(5);
   private static final String CORRECTED =
       """
@@ -45,10 +47,13 @@ class AskSentenceFeedbackControllerTest extends SharedPostgres {
   private static SentenceFeedbackStub stub;
 
   private final JdbcClient jdbc;
+  private final LoggingSystem logging;
   private final int port;
 
-  AskSentenceFeedbackControllerTest(JdbcClient jdbc, @LocalServerPort int port) {
+  AskSentenceFeedbackControllerTest(
+      JdbcClient jdbc, LoggingSystem logging, @LocalServerPort int port) {
     this.jdbc = jdbc;
+    this.logging = logging;
     this.port = port;
   }
 
@@ -65,6 +70,16 @@ class AskSentenceFeedbackControllerTest extends SharedPostgres {
   @DynamicPropertySource
   static void ask_the_stub(DynamicPropertyRegistry registry) {
     registry.add("AI_SERVICE_URL", () -> stub.url());
+  }
+
+  @BeforeEach
+  void write_springs_web_debug_lines() {
+    logging.setLogLevel(SPRING_WEB, LogLevel.DEBUG);
+  }
+
+  @AfterEach
+  void write_springs_web_lines_as_before() {
+    logging.setLogLevel(SPRING_WEB, null);
   }
 
   @BeforeEach

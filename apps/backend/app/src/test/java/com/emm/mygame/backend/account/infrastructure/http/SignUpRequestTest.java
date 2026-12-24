@@ -7,9 +7,9 @@ import org.junit.jupiter.api.Test;
 class SignUpRequestTest {
 
   @Test
-  void prints_neither_its_email_nor_its_password() {
-    assertThat(new SignUpRequest("ana@example.com", "piedra-y-oro", "es"))
+  void prints_no_value_it_was_sent() {
+    assertThat(new SignUpRequest("ana@example.com", "piedra-y-oro", "sent-scaffold"))
         .asString()
-        .doesNotContain("ana@example.com", "piedra-y-oro");
+        .doesNotContain("ana@example.com", "piedra-y-oro", "sent-scaffold");
   }
 }
