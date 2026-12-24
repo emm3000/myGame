@@ -32,5 +32,11 @@ export const inMemoryPendingReviews = (): PendingReviewRepository => {
       pendingOf(playerId).delete(wordId)
       return ok(undefined)
     },
+    deleteShown: async (playerId, wordId, shownFrame) => {
+      if (pendingOf(playerId).get(wordId)?.shownFrame === shownFrame) {
+        pendingOf(playerId).delete(wordId)
+      }
+      return ok(undefined)
+    },
   }
 }

@@ -86,6 +86,53 @@ export const pendingReviewRepositoryContract = (
       expect(await pendingReviews.pendingReviewOf(ana, 'school')).toBeUndefined()
     })
 
+    it('forgets a pending review by the frame it shows', async () => {
+      const { pendingReviews, registerPlayers, registerCards } = await arrange()
+      await registerPlayers([ana])
+      await registerCards(ana, ['school'])
+      await pendingReviews.save(ana, 'school', typedSchool)
+
+      await pendingReviews.deleteShown(ana, 'school', 'I walk to ____ every day.')
+
+      expect(await pendingReviews.pendingReviewOf(ana, 'school')).toBeUndefined()
+    })
+
+    it('keeps a pending review that shows another frame than the one to forget', async () => {
+      const { pendingReviews, registerPlayers, registerCards } = await arrange()
+      await registerPlayers([ana])
+      await registerCards(ana, ['school'])
+      await pendingReviews.save(ana, 'school', shownSchool)
+
+      await pendingReviews.deleteShown(ana, 'school', 'We went to ____ by bus.')
+
+      expect(await pendingReviews.pendingReviewOf(ana, 'school')).toEqual(shownSchool)
+    })
+
+    it('forgets the frame of one word and keeps the same frame of another', async () => {
+      const { pendingReviews, registerPlayers, registerCards } = await arrange()
+      await registerPlayers([ana])
+      await registerCards(ana, ['school', 'food'])
+      await pendingReviews.save(ana, 'school', shownSchool)
+      await pendingReviews.save(ana, 'food', shownSchool)
+
+      await pendingReviews.deleteShown(ana, 'school', 'I walk to ____ every day.')
+
+      expect(await pendingReviews.pendingReviewsOf(ana)).toEqual(new Map([['food', shownSchool]]))
+    })
+
+    it('forgets the frame of one player and keeps the same frame of another', async () => {
+      const { pendingReviews, registerPlayers, registerCards } = await arrange()
+      await registerPlayers([ana, bruno])
+      await registerCards(ana, ['school'])
+      await registerCards(bruno, ['school'])
+      await pendingReviews.save(ana, 'school', shownSchool)
+      await pendingReviews.save(bruno, 'school', shownSchool)
+
+      await pendingReviews.deleteShown(ana, 'school', 'I walk to ____ every day.')
+
+      expect(await pendingReviews.pendingReviewOf(bruno, 'school')).toEqual(shownSchool)
+    })
+
     it('keeps the pending review of one word from another', async () => {
       const { pendingReviews, registerPlayers, registerCards } = await arrange()
       await registerPlayers([ana])

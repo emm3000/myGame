@@ -73,4 +73,21 @@ export class DrizzlePendingReviewRepository implements PendingReviewRepository {
       .where(and(eq(pendingReviews.playerId, playerId), eq(pendingReviews.wordId, wordId)))
     return ok(undefined)
   }
+
+  async deleteShown(
+    playerId: PlayerId,
+    wordId: WordId,
+    shownFrame: string,
+  ): Promise<Result<void, DomainError>> {
+    await this.database
+      .delete(pendingReviews)
+      .where(
+        and(
+          eq(pendingReviews.playerId, playerId),
+          eq(pendingReviews.wordId, wordId),
+          eq(pendingReviews.shownFrame, shownFrame),
+        ),
+      )
+    return ok(undefined)
+  }
 }
