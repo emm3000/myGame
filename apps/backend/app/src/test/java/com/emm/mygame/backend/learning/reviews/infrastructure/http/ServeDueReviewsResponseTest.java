@@ -2,6 +2,7 @@ package com.emm.mygame.backend.learning.reviews.infrastructure.http;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.emm.mygame.backend.learning.frames.infrastructure.http.TextSpanResponse;
 import java.util.List;
 import java.util.stream.Stream;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -10,8 +11,8 @@ import org.junit.jupiter.params.provider.MethodSource;
 class ServeDueReviewsResponseTest {
 
   private static final String DUE_AT = "2026-12-20T09:00:00.000Z";
-  private static final List<PromptSpanResponse> FRAME =
-      List.of(new PromptSpanResponse("Eat your food.", null));
+  private static final List<TextSpanResponse> FRAME =
+      List.of(new TextSpanResponse("Eat your food.", null));
 
   @ParameterizedTest
   @MethodSource("reviewsOfEachMode")

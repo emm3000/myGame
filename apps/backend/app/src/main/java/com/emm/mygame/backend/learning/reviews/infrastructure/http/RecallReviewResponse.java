@@ -1,5 +1,6 @@
 package com.emm.mygame.backend.learning.reviews.infrastructure.http;
 
+import com.emm.mygame.backend.learning.frames.infrastructure.http.TextSpanResponse;
 import com.emm.mygame.backend.learning.prompts.domain.PromptedReview;
 import com.emm.mygame.backend.learning.prompts.domain.RecallPrompt;
 import com.emm.mygame.backend.platform.infrastructure.http.WireInstant;
@@ -11,7 +12,7 @@ record RecallReviewResponse(
     String dueAt,
     String mode,
     String gloss,
-    List<PromptSpanResponse> gappedFrame)
+    List<TextSpanResponse> gappedFrame)
     implements DueReviewResponse {
 
   RecallReviewResponse {
@@ -25,6 +26,6 @@ record RecallReviewResponse(
         WireInstant.toText(review.dueAt()),
         "recall",
         prompt.meaning(),
-        prompt.gappedFrame().stream().map(PromptSpanResponse::from).toList());
+        prompt.gappedFrame().stream().map(TextSpanResponse::from).toList());
   }
 }

@@ -2,6 +2,7 @@ package com.emm.mygame.backend.learning.reviews.infrastructure.http;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.emm.mygame.backend.learning.frames.infrastructure.http.TextSpanResponse;
 import com.emm.mygame.backend.learning.frames.infrastructure.http.WordSupportResponse;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -18,7 +19,7 @@ class ServeDueReviewsHintsTest {
         RecognitionReviewResponse.class,
         RecallReviewResponse.class,
         SentenceReviewResponse.class,
-        PromptSpanResponse.class,
+        TextSpanResponse.class,
         WordSupportResponse.class,
         OfferedMeaningResponse.class,
         SentenceComparisonResponse.class,
