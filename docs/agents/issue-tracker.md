@@ -5,7 +5,7 @@ Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all o
 ## Conventions
 
 - **Create an issue**: `gh issue create --title "..." --body "..." --label ready-for-agent`. Use a heredoc for multi-line bodies.
-- **Read an issue**: `gh issue view <number> --comments`, never the bare form: the body alone misses corrections that live in comments.
+- **Read an issue**: `gh issue view <number> --json title,body,comments`. The bare form misses the corrections that live in comments; `--comments`, outside a terminal, prints the comments and leaves the body out.
 - **List issues**: `gh issue list --state open --label ready-for-agent`; with `--json number,title,labels,body` when a script consumes it.
 - **Comment on an issue**: `gh issue comment <number> --body "..."`.
 - **Apply / remove labels**: `gh issue edit <number> --add-label "..."` / `--remove-label "..."`.
@@ -21,7 +21,7 @@ Create a GitHub issue with the layout in `.claude/agents/ticket-writer.md`: titl
 
 ## When a skill says "fetch the relevant ticket"
 
-Run `gh issue view <number> --comments`.
+Run `gh issue view <number> --json title,body,comments`.
 
 ## Wayfinding operations
 

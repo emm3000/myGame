@@ -4,7 +4,7 @@ The one playbook a dispatched peer session reads, beside its issue and the docs 
 
 ## The ticket
 
-- The issue's `Done when` list is the contract and wins over any file list in the dispatch. Read it with `gh issue view <n> --comments`: corrections to a stale body live in the comments. Run every criterion before opening the PR.
+- The issue's `Done when` list is the contract and wins over any file list in the dispatch. Read it with `gh issue view <n> --json title,body,comments`: corrections to a stale body live in the comments. Run every criterion before opening the PR.
 - One ticket, one small PR. When the work outgrows the ticket, stop and report.
 - Past about 60% context without a PR: commit, open a partial PR, report.
 
