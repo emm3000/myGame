@@ -110,6 +110,7 @@ class VerifyEmailRaceTest extends SharedPostgres {
   private Race<Void> raceASecondRedemptionAgainst(Runnable firstMutation) {
     return race(
         transactions,
+        jdbc,
         firstMutation,
         () -> CompletableFuture.runAsync(() -> secondVerifyEmail.execute(VERIFY_LINK)));
   }

@@ -72,6 +72,7 @@ class SubmitSentenceGradeRaceTest extends SharedPostgres {
     Race<MvcTestResult> race =
         race(
             transactions,
+            jdbc,
             () -> assertThat(gradeWith("phone-session", "close")).hasStatus(200),
             () -> CompletableFuture.supplyAsync(() -> gradeWith("tablet-session", "missed")));
 

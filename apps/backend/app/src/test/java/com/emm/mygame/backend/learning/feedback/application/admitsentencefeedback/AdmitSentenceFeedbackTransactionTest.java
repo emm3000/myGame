@@ -77,6 +77,7 @@ class AdmitSentenceFeedbackTransactionTest extends SharedPostgres {
     Race<FeedbackAdmission> race =
         race(
             transactions,
+            jdbc,
             () -> ask("I go to school."),
             () -> CompletableFuture.supplyAsync(() -> ask("I go home.")));
 
@@ -96,6 +97,7 @@ class AdmitSentenceFeedbackTransactionTest extends SharedPostgres {
     Race<FeedbackAdmission> race =
         race(
             transactions,
+            jdbc,
             () -> players.lock(AccountRows.ANA),
             () -> CompletableFuture.supplyAsync(() -> ask("I go home.")));
 

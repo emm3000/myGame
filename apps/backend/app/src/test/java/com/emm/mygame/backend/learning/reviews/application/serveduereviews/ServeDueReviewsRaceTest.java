@@ -64,6 +64,7 @@ class ServeDueReviewsRaceTest extends SharedPostgres {
     Race<DueReviews> race =
         race(
             transactions,
+            jdbc,
             () -> {
               first.set(serve());
               cards.saveAll(AccountRows.ANA, List.of(GLASS_THAT_OPENS_LESSON_THREE));

@@ -47,6 +47,7 @@ class SkipPlacementRaceTest extends SharedPostgres {
     Race<Integer> race =
         race(
             transactions,
+            jdbc,
             () -> assertThat(statusOfSkipWith("phone-session")).isEqualTo(200),
             () -> CompletableFuture.supplyAsync(() -> statusOfSkipWith("tablet-session")));
 

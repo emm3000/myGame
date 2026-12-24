@@ -145,7 +145,7 @@ class PlayerRepositoryAdapterTest extends SharedPostgres {
           players.add(ANA, PASSWORD, SIGNED_UP_AT);
           CompletableFuture<Void> waiting =
               CompletableFuture.runAsync(() -> players.add(SECOND_ANA, PASSWORD, SIGNED_UP_AT));
-          assertThat(statementWaitingOnALockBefore(waiting)).isPresent();
+          assertThat(statementWaitingOnALockBefore(jdbc, waiting)).isPresent();
           return waiting;
         });
 
@@ -165,7 +165,7 @@ class PlayerRepositoryAdapterTest extends SharedPostgres {
           assertThat(versionAfterChangingTo(Scaffold.NONE)).isEqualTo(1);
           CompletableFuture<Integer> waiting =
               CompletableFuture.supplyAsync(() -> versionAfterChangingTo(Scaffold.ES));
-          assertThat(statementWaitingOnALockBefore(waiting)).isPresent();
+          assertThat(statementWaitingOnALockBefore(jdbc, waiting)).isPresent();
           return waiting;
         });
 

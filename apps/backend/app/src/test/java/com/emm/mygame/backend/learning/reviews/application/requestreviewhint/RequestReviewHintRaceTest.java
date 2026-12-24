@@ -58,6 +58,7 @@ class RequestReviewHintRaceTest extends SharedPostgres {
     Race<Integer> race =
         race(
             transactions,
+            jdbc,
             () -> assertThat(statusOfHintWith("phone-session")).isEqualTo(200),
             () -> CompletableFuture.supplyAsync(() -> statusOfHintWith("tablet-session")));
 

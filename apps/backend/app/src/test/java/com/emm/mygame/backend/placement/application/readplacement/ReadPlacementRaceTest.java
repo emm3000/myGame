@@ -89,6 +89,7 @@ class ReadPlacementRaceTest extends SharedPostgres {
   private Race<PlacementView> raceAReadAgainst(Runnable firstMutation) {
     return race(
         transactions,
+        jdbc,
         firstMutation,
         () -> CompletableFuture.supplyAsync(() -> readPlacement.execute(ANA_READS)));
   }
