@@ -9379,8 +9379,8 @@
       },
       {
         "fromLessonId": "lesson-83",
-        "frame": "Do you see that woman with the map? Let's go over and help her.",
-        "gappedFrame": "Do you see that woman with the map? Let's ____ ____ and help her.",
+        "frame": "Let's go over to the market in my car. I don't want to walk.",
+        "gappedFrame": "Let's ____ ____ to the market in my car. I don't want to walk.",
         "noCardSense": ["let"]
       }
     ],
@@ -9476,7 +9476,7 @@
     "gloss": {
       "es": "solución"
     },
-    "definition": "a way to fix a problem or to deal with something hard"
+    "definition": "what you do to fix a problem or to deal with something hard; an answer is more for a question"
   },
   {
     "id": "word-410",
@@ -9500,14 +9500,14 @@
     "partOfSpeech": "adverb",
     "frames": [
       {
-        "frame": "Perhaps we should ask the team before we change anything.",
-        "gappedFrame": "____ we should ask the team before we change anything."
+        "frame": "Perhaps we should ask the whole team first.",
+        "gappedFrame": "____ we should ask the whole team first."
       }
     ],
     "gloss": {
       "es": "tal vez (más formal)"
     },
-    "definition": "used to say that something may be true or may be a good idea, more at work than with friends"
+    "definition": "used to say that something may be true or may be a good idea; less common than maybe when people talk"
   },
   {
     "id": "word-412",
@@ -9585,7 +9585,7 @@
     "gloss": {
       "es": "pasar por (algo difícil)"
     },
-    "definition": "to have a lot of problems or something bad in your life for some time"
+    "definition": "to have something hard or bad happen in your life for some time"
   },
   {
     "id": "word-417",
@@ -9599,7 +9599,7 @@
       }
     ],
     "gloss": {
-      "es": "terminar (una relación)"
+      "es": "separarse (una pareja)"
     },
     "definition": "to end a love relationship and stop being together"
   },
@@ -9634,7 +9634,7 @@
     "gloss": {
       "es": "acumular (poco a poco)"
     },
-    "definition": "to get more and more of something, a little at a time"
+    "definition": "to make something grow a little at a time, such as your money or what you know"
   },
   {
     "id": "word-420",
