@@ -97,6 +97,16 @@ class FinishedTalksFileTest {
     }
 
     @Test
+    fun `a finished line cut short by a dead process leaves the log its other talks`() = runTest {
+        file.writeText("\nstarted 2026-12-28T09:00:00Z\n\nfinished Bug 2026-12-28T09:00:00Z\n\nfinished Help 2026-12-2")
+
+        talks().add(TalkTask.Change, secondDraw)
+        runCurrent()
+
+        assertEquals(TalkLog(periodStartedAt = firstDraw, listOf(firstDraw, secondDraw)), talks().log())
+    }
+
+    @Test
     fun `the log of a phone that has drawn no talk is empty`() = runTest {
         assertEquals(TalkLog(periodStartedAt = null, finishedAt = emptyList()), talks().log())
     }
