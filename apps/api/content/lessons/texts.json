@@ -17,7 +17,7 @@
       "Before I leave, I put my new words on a list.",
       "I think this town is a great place to live."
     ],
-    "noCardSense": ["before"]
+    "noCardSense": ["before", "station"]
   },
   {
     "id": "text-2",

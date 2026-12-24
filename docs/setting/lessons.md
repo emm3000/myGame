@@ -155,7 +155,7 @@ Each frame follows the frame rule as lesson 1's does: its lemma once, in its own
 | earn | verb | 926 | I earn money at the farm. | I ____ money at the farm. | ganar (más formal) |
 | river | noun | 1176 | Our town is on a river. | Our town is on a ____. | río |
 | ready | adjective | 774 | Is the food ready? | Is the food ____? | listo |
-| station | noun | 709 | She works at the power station. | She works at the power ____. | estación |
+| station | noun | 709 | They'll build a station in our city. | They'll build a ____ in our city. | estación |
 
 ### Lesson 10
 
@@ -246,7 +246,7 @@ Each frame follows the frame rule as lesson 1's does: its lemma once, in its own
 `chrome.md`'s Spanish column is the chrome's label; a gloss names the word in the sense its frame and definition use, so five differ, for the content review:
 
 - *come* is glossed *venir*; the chrome's *volver* labels *come back*.
-- *station* is glossed *estación*; the chrome's *central* labels *power station*.
+- *station* is glossed *estación*, a place for trains and buses; the chrome's *central* labelled *power station*.
 - *field* and *hill* are glossed in the singular, *campo* and *colina*, as their frames use them; the terrain labels stay *Campos* and *Colinas*.
 - *mayor* is glossed *alcalde o alcaldesa*: the gloss is content, never the chrome, which never names the player with a gendered noun (ADR 040).
 - *job* is glossed *trabajo*, which is also the first gloss of the noun *work*; lesson 1 glosses *work* as the verb, *trabajar*, so no card asks for both. The owner decides it on the pull request.
@@ -1099,7 +1099,7 @@ Round 3 of ADR 064 (#2748), drafted by Claude Opus 5.5: a work lesson, a band le
 | hold up | phave | verb | I can't see it from here. Can you hold up your phone? | I can't see it from here. Can you ____ ____ your phone? | sostener en alto | to keep something high in your hand so that people can see it |
 | move on | phave | verb | I learned a lot at that job, but it was time to move on. | I learned a lot at that job, but it was time to ____ ____. | pasar a otra cosa | to stop what you are doing and start something new |
 | put out | phave | verb | Does your company put out a report every year? | Does your company ____ ____ a report every year? | publicar | to make something public, such as news or a report |
-| go in | phave | verb | You can't go in yet. They're doing an interview in there. | You can't ____ ____ yet. They're doing an interview in there. | entrar (ahí) | to enter a room or a building, said by someone who is not in it |
+| go in | phave | verb | Don't go in yet. They're doing an interview in there. | Don't ____ ____ yet. They're doing an interview in there. | entrar (ahí) | to enter a room or a building, said by someone who is not in it |
 | break down | phave | verb | I hope my car doesn't break down on the way to the interview. | I hope my car doesn't ____ ____ on the way to the interview. | averiarse | to stop working, as a car or a machine sometimes does |
 
 ## Lessons 77 to 79
@@ -1386,6 +1386,24 @@ Round 8 of ADR 064 (#3311), drafted by Claude Opus 5.6: a work lesson, a band le
 | walk out | phave | verb | You can't just walk out of a meeting every time somebody doesn't agree with you. | You can't just ____ ____ of a meeting every time somebody doesn't agree with you. | salirse (por enojo) | to leave a place or a meeting suddenly, before it ends, because of something you do not like |
 | hold back | phave | verb | Tell me what you really think of my idea. Don't hold back. | Tell me what you really think of my idea. Don't ____ ____. | contenerse (de decir o hacer algo) | to decide not to say or do something that you want to say or do |
 | move up | phave | verb | How long did it take you to move up to manager? | How long did it take you to ____ ____ to manager? | ascender (en el trabajo) | to get a better or more important job in the same company |
+
+## Frames replaced on 2026-12-24
+
+Eleven shipped frames of eight entries taught a false sense or failed a right answer, so each was replaced in its place (#3301; ADR 064, amendment of 2026-12-24). *station* changed its sense with them, from a place that makes power to a place for trains and buses.
+
+| Lemma | From | New frame |
+|---|---|---|
+| full | lesson-18 | The city is full of people in the summer. |
+| station | anchor | They'll build a station in our city. |
+| station | lesson-18 | I'll wait for you in the station. |
+| station | lesson-21 | What time does the station close? |
+| try | lesson-25 | Can you try to find my report? |
+| well | lesson-44 | The lesson went very well today. |
+| down | lesson-29 | Can you take this down to the truck? |
+| something | lesson-35 | I have something for you. |
+| turn out | lesson-51 | Did the new house turn out to be too small? |
+| turn out | lesson-53 | The course didn't turn out to be very good. |
+| go in | anchor | Don't go in yet. They're doing an interview in there. |
 
 ## Texts
 
