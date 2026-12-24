@@ -1,4 +1,4 @@
-FROM eclipse-temurin:25-jdk-noble@sha256:0538ad255ad3893e3598b0b46f0314ae258481d483428c28f0ec3743602ac210 AS build
+FROM mirror.gcr.io/library/eclipse-temurin:25-jdk-noble@sha256:0538ad255ad3893e3598b0b46f0314ae258481d483428c28f0ec3743602ac210 AS build
 WORKDIR /build
 COPY . .
 RUN ./gradlew --no-daemon --console=plain -Dorg.gradle.java.installations.auto-download=false -PnativeImage :app:bootJar
@@ -10,7 +10,7 @@ COPY --from=build /build/extracted/ ./
 ARG NATIVE_BUILD_LIMITS="-J-Xmx5g --parallelism=2"
 RUN native-image ${NATIVE_BUILD_LIMITS} -jar myGame-backend.jar -o myGame-backend
 
-FROM ubuntu:24.04@sha256:b70dd3c4c01054b2d52f59986b17a9b070612a0a8eee1bc8a8dde885bd120e18
+FROM mirror.gcr.io/library/ubuntu:24.04@sha256:b70dd3c4c01054b2d52f59986b17a9b070612a0a8eee1bc8a8dde885bd120e18
 RUN useradd --system --uid 10001 --no-create-home backend
 WORKDIR /service
 COPY --from=native /native/myGame-backend ./
