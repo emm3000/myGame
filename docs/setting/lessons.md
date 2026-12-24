@@ -728,6 +728,8 @@ Part 2 of the second content batch (ADR 049, its amendment of 2026-11-25, #2041)
 
 The part also gives each of `word-201` to `word-230` its second later frame, written for one of lessons 53 to 56 (ADR 044).
 
+Each of the 25 entries of lessons 53 to 57, `word-256` to `word-280`, gains one later frame in #3277, drafted by Claude Opus 5.6: lesson 53's are written for lesson 54, lesson 54's for lesson 55, lesson 55's for lesson 56, and those of lessons 56 and 57 for lesson 58 (ADR 044, ADR 049).
+
 - **Readiness.** *sit* is taught by lesson 54, *take* by lesson 18, *come* by lesson 4, *down* by lesson 28 and *lot* by lesson 24. *out*, *on*, *and*, *all*, *that* and *a* are frame words admitted at lesson 1.
 - **Order of the units.** *get up* (PHaVE 23) waits for the next unit lesson. It is the reverse move of *sit down*, so the two would form a pair whose frames each fill the other's gap (ADR 037, no semantic set). For the same reason, *that sort of thing* waits too. It comes after *and all that* among the ready PHRASE units marked `* * *` in speech and `X` in writing, and it means the same thing. So lesson 57 takes the next unit in order, *a lot* (`* * *` spoken, `*` written).
 - **Senses.** *pound* is taught as the American measure of weight, never the British money. *though* is taught as speech puts it, at the end of what is said. *anyway* is taught as 'even so', *pretty* as 'more than a little', and *guess* in *I guess*, 'suppose'. *idea*'s anchor frame, *I have no idea.*, teaches the PHRASE unit *no idea*. *sit down*, *take out* and *come on* are each taught in their PHaVE sense of the highest share: 'move to a sitting position' (100 %), 'remove something from somewhere' (50.5 %) and 'said to encourage someone' (50 %).
