@@ -2610,9 +2610,9 @@
       }
     ],
     "gloss": {
-      "es": "problema"
+      "es": "problema (más común que «trouble»)"
     },
-    "definition": "something that is not right and needs work"
+    "definition": "something that is not right and needs work; more common than trouble"
   },
   {
     "id": "word-105",
@@ -6686,7 +6686,7 @@
       }
     ],
     "gloss": {
-      "es": "¡vamos!"
+      "es": "¡vamos! (para que alguien se esfuerce o se apure)"
     },
     "definition": "said to tell someone to try harder, or to go faster"
   },
@@ -10718,6 +10718,11 @@
       {
         "frame": "The main thing I changed is how the system sends emails.",
         "gappedFrame": "The ____ thing I changed is how the system sends emails."
+      },
+      {
+        "frame": "Is your main office here or in another city?",
+        "gappedFrame": "Is your ____ office here or in another city?",
+        "fromLessonId": "lesson-98"
       }
     ],
     "gloss": {
@@ -10734,6 +10739,11 @@
       {
         "frame": "When did you realize something was wrong?",
         "gappedFrame": "When did you ____ something was wrong?"
+      },
+      {
+        "frame": "I didn't realize it was this late. I have to go.",
+        "gappedFrame": "I didn't ____ it was this late. I have to go.",
+        "fromLessonId": "lesson-98"
       }
     ],
     "gloss": {
@@ -10751,6 +10761,12 @@
         "frame": "How much did your team grow last year?",
         "gappedFrame": "How much did your team ____ last year?",
         "noCardSense": ["how", "last"]
+      },
+      {
+        "frame": "Kids grow a lot in a year! Look how big she is now.",
+        "gappedFrame": "Kids ____ a lot in a year! Look how big she is now.",
+        "fromLessonId": "lesson-98",
+        "noCardSense": ["how"]
       }
     ],
     "gloss": {
@@ -10767,6 +10783,11 @@
       {
         "frame": "Will this bug block you, or can you work on another task?",
         "gappedFrame": "Will this bug ____ you, or can you work on another task?"
+      },
+      {
+        "frame": "You can start without my part. I don't want to block you.",
+        "gappedFrame": "You can start without my part. I don't want to ____ you.",
+        "fromLessonId": "lesson-98"
       }
     ],
     "gloss": {
@@ -10787,6 +10808,12 @@
       {
         "frame": "I'm stuck on this bug. I don't know what else to try.",
         "gappedFrame": "I'm ____ on this bug. I don't know what else to try."
+      },
+      {
+        "frame": "If you're stuck, just ask. We all need help sometimes.",
+        "gappedFrame": "If you're ____, just ask. We all need help sometimes.",
+        "fromLessonId": "lesson-98",
+        "noCardSense": ["just", "ask", "help"]
       }
     ],
     "gloss": {
@@ -10802,12 +10829,17 @@
       {
         "frame": "My main concern is the deadline. Everything else seems okay.",
         "gappedFrame": "My main ____ is the deadline. Everything else seems okay."
+      },
+      {
+        "frame": "I have a concern about the new plan. What if our customers don't like it?",
+        "gappedFrame": "I have a ____ about the new plan. What if our customers don't like it?",
+        "fromLessonId": "lesson-98"
       }
     ],
     "gloss": {
-      "es": "preocupación"
+      "es": "preocupación (parecido a «worry»)"
     },
-    "definition": "something that you think about a lot, because you feel that it may go wrong"
+    "definition": "something that you think about a lot, because you feel that it may go wrong; worry can mean the same"
   },
   {
     "id": "word-472",
@@ -10817,6 +10849,12 @@
       {
         "frame": "What program did you use to make this map?",
         "gappedFrame": "What ____ did you use to make this map?"
+      },
+      {
+        "frame": "This program is really hard to use. Do you know a better one?",
+        "gappedFrame": "This ____ is really hard to use. Do you know a better one?",
+        "fromLessonId": "lesson-98",
+        "noCardSense": ["really", "know", "one"]
       }
     ],
     "gloss": {
@@ -10832,6 +10870,11 @@
       {
         "frame": "You'll understand when you're a parent.",
         "gappedFrame": "You'll understand when you're a ____."
+      },
+      {
+        "frame": "Every parent thinks their kid is the best.",
+        "gappedFrame": "Every ____ thinks their kid is the best.",
+        "fromLessonId": "lesson-98"
       }
     ],
     "gloss": {
@@ -10848,6 +10891,12 @@
         "frame": "I want to spend less time on my phone.",
         "gappedFrame": "I want to spend ____ time on my phone.",
         "noCardSense": ["spend"]
+      },
+      {
+        "frame": "We have less money this month, so let's eat at home.",
+        "gappedFrame": "We have ____ money this month, so let's eat at home.",
+        "fromLessonId": "lesson-98",
+        "noCardSense": ["let"]
       }
     ],
     "gloss": {
@@ -10864,6 +10913,11 @@
         "frame": "Do I have to be a member to come in?",
         "gappedFrame": "Do I have to be a ____ to come in?",
         "noCardSense": ["come"]
+      },
+      {
+        "frame": "Meet the newest member of our family! She came home yesterday.",
+        "gappedFrame": "Meet the newest ____ of our family! She came home yesterday.",
+        "fromLessonId": "lesson-98"
       }
     ],
     "gloss": {
@@ -10881,6 +10935,11 @@
         "frame": "Did you grow up here, or did you move here for work?",
         "gappedFrame": "Did you ____ ____ here, or did you move here for work?",
         "noCardSense": ["work"]
+      },
+      {
+        "frame": "What do you want to be when you grow up?",
+        "gappedFrame": "What do you want to be when you ____ ____?",
+        "fromLessonId": "lesson-98"
       }
     ],
     "gloss": {
@@ -10897,6 +10956,11 @@
       {
         "frame": "We can't take in another person. Our house is full.",
         "gappedFrame": "We can't ____ ____ another person. Our house is full."
+      },
+      {
+        "frame": "My parents always take in kids who need a home.",
+        "gappedFrame": "My parents always ____ ____ kids who need a home.",
+        "fromLessonId": "lesson-98"
       }
     ],
     "gloss": {
@@ -10913,6 +10977,12 @@
       {
         "frame": "Don't give in. You're right, and they know it.",
         "gappedFrame": "Don't ____ ____. You're right, and they know it."
+      },
+      {
+        "frame": "If you give in to your kids every time, they'll never learn.",
+        "gappedFrame": "If you ____ ____ to your kids every time, they'll never learn.",
+        "fromLessonId": "lesson-98",
+        "noCardSense": ["time"]
       }
     ],
     "gloss": {
@@ -10929,6 +10999,11 @@
       {
         "frame": "We can't put off this decision again. They need an answer today.",
         "gappedFrame": "We can't ____ ____ this decision again. They need an answer today."
+      },
+      {
+        "frame": "I always put off the hard stuff. Then I have to work all night.",
+        "gappedFrame": "I always ____ ____ the hard stuff. Then I have to work all night.",
+        "fromLessonId": "lesson-98"
       }
     ],
     "gloss": {
@@ -10946,11 +11021,259 @@
         "frame": "They can't just close down the factory! Half the town works there.",
         "gappedFrame": "They can't just ____ ____ the factory! Half the town works there.",
         "noCardSense": ["just"]
+      },
+      {
+        "frame": "They might have to close down the market. Not enough people go there now.",
+        "gappedFrame": "They might have to ____ ____ the market. Not enough people go there now.",
+        "fromLessonId": "lesson-98"
       }
     ],
     "gloss": {
       "es": "cerrar (para siempre)"
     },
     "definition": "to end a business, such as a company or a market, so that it never opens again"
+  },
+  {
+    "id": "word-481",
+    "lemma": "ahead",
+    "partOfSpeech": "adverb",
+    "source": "work",
+    "frames": [
+      {
+        "frame": "We're ahead of schedule, so we might deploy this week.",
+        "gappedFrame": "We're ____ of schedule, so we might deploy this week."
+      }
+    ],
+    "gloss": {
+      "es": "adelantado (con «of»)"
+    },
+    "definition": "(followed by of) further on than you planned to be"
+  },
+  {
+    "id": "word-482",
+    "lemma": "trouble",
+    "partOfSpeech": "noun",
+    "source": "work",
+    "frames": [
+      {
+        "frame": "Do you have a minute? I'm having trouble with this bug.",
+        "gappedFrame": "Do you have a minute? I'm having ____ with this bug."
+      }
+    ],
+    "gloss": {
+      "es": "dificultades (para hacer algo)"
+    },
+    "definition": "used after have, with no a before it: when something is hard for you to do or to use"
+  },
+  {
+    "id": "word-483",
+    "lemma": "slow",
+    "partOfSpeech": "adjective",
+    "source": "work",
+    "frames": [
+      {
+        "frame": "The site isn't down, but it's really slow today.",
+        "gappedFrame": "The site isn't down, but it's really ____ today.",
+        "noCardSense": ["site", "down", "really"]
+      }
+    ],
+    "gloss": {
+      "es": "lento"
+    },
+    "definition": "taking a lot of time to do something or to move; not fast"
+  },
+  {
+    "id": "word-484",
+    "lemma": "rule",
+    "partOfSpeech": "noun",
+    "source": "work",
+    "frames": [
+      {
+        "frame": "You can't merge your own change. That's a rule on our team.",
+        "gappedFrame": "You can't merge your own change. That's a ____ on our team.",
+        "noCardSense": ["change"]
+      }
+    ],
+    "gloss": {
+      "es": "regla"
+    },
+    "definition": "something that says what you must do or must not do, at work, at school or in a game"
+  },
+  {
+    "id": "word-485",
+    "lemma": "proud",
+    "partOfSpeech": "adjective",
+    "source": "work",
+    "frames": [
+      {
+        "frame": "What project are you most proud of?",
+        "gappedFrame": "What project are you most ____ of?"
+      }
+    ],
+    "gloss": {
+      "es": "orgulloso (con «of»)"
+    },
+    "definition": "(followed by of) feeling very good about something that you did well, or about someone you love"
+  },
+  {
+    "id": "word-486",
+    "lemma": "lose",
+    "partOfSpeech": "verb",
+    "frames": [
+      {
+        "frame": "Did you lose your phone again? Look in the car.",
+        "gappedFrame": "Did you ____ your phone again? Look in the car."
+      }
+    ],
+    "gloss": {
+      "es": "perder"
+    },
+    "definition": "to not know where something of yours is, so that you cannot find it"
+  },
+  {
+    "id": "word-487",
+    "lemma": "worry",
+    "partOfSpeech": "verb",
+    "frames": [
+      {
+        "frame": "Don't worry about the interview. You'll be great.",
+        "gappedFrame": "Don't ____ about the interview. You'll be great."
+      }
+    ],
+    "gloss": {
+      "es": "preocuparse"
+    },
+    "definition": "to feel bad because you think that something may go wrong"
+  },
+  {
+    "id": "word-488",
+    "lemma": "form",
+    "partOfSpeech": "noun",
+    "frames": [
+      {
+        "frame": "Can you help me with this form? I don't know what to write here.",
+        "gappedFrame": "Can you help me with this ____? I don't know what to write here."
+      }
+    ],
+    "gloss": {
+      "es": "formulario"
+    },
+    "definition": "a paper or a page with questions, where you write your name and other information for an office or a company"
+  },
+  {
+    "id": "word-489",
+    "lemma": "front",
+    "partOfSpeech": "noun",
+    "frames": [
+      {
+        "frame": "There's a truck in front of my house. Is it yours?",
+        "gappedFrame": "There's a truck in ____ of my house. Is it yours?",
+        "noCardSense": ["there"]
+      }
+    ],
+    "gloss": {
+      "es": "delante de (con «in» y «of»)"
+    },
+    "definition": "(used after in and before of) the place just outside a house, a car or another thing, on the side that you see first"
+  },
+  {
+    "id": "word-490",
+    "lemma": "along",
+    "partOfSpeech": "adverb",
+    "frames": [
+      {
+        "frame": "Do you want to walk along the river after work?",
+        "gappedFrame": "Do you want to walk ____ the river after work?",
+        "noCardSense": ["work"]
+      }
+    ],
+    "gloss": {
+      "es": "a lo largo de"
+    },
+    "definition": "from one end of something long toward the other, such as a road"
+  },
+  {
+    "id": "word-491",
+    "lemma": "go ahead",
+    "partOfSpeech": "verb",
+    "source": "phave",
+    "frames": [
+      {
+        "frame": "You can go ahead and deploy it. I don't have any more questions.",
+        "gappedFrame": "You can ____ ____ and deploy it. I don't have any more questions."
+      }
+    ],
+    "gloss": {
+      "es": "hacerlo ya (sin esperar más)"
+    },
+    "definition": "to start to do something without waiting any longer, often because someone says that it is okay"
+  },
+  {
+    "id": "word-492",
+    "lemma": "slow down",
+    "partOfSpeech": "verb",
+    "source": "phave",
+    "frames": [
+      {
+        "frame": "Can you slow down a little? There's a school here.",
+        "gappedFrame": "Can you ____ ____ a little? There's a school here.",
+        "noCardSense": ["little", "there"]
+      }
+    ],
+    "gloss": {
+      "es": "ir más despacio"
+    },
+    "definition": "to move or do something less fast than before"
+  },
+  {
+    "id": "word-493",
+    "lemma": "rule out",
+    "partOfSpeech": "verb",
+    "source": "phave",
+    "frames": [
+      {
+        "frame": "We can rule out my change. The bug was already there last week.",
+        "gappedFrame": "We can ____ ____ my change. The bug was already there last week.",
+        "noCardSense": ["change", "last"]
+      }
+    ],
+    "gloss": {
+      "es": "descartar (una causa)"
+    },
+    "definition": "to decide that something is not the cause of a problem, or that it is not possible"
+  },
+  {
+    "id": "word-494",
+    "lemma": "come along",
+    "partOfSpeech": "verb",
+    "source": "phave",
+    "frames": [
+      {
+        "frame": "She's great. Friends like that don't come along every day.",
+        "gappedFrame": "She's great. Friends like that don't ____ ____ every day.",
+        "noCardSense": ["like"]
+      }
+    ],
+    "gloss": {
+      "es": "llegar (a la vida de alguien; parecido a «come around»)"
+    },
+    "definition": "to start to be part of your life, as a new person or a new job, often when you did not expect it"
+  },
+  {
+    "id": "word-495",
+    "lemma": "break off",
+    "partOfSpeech": "verb",
+    "source": "phave",
+    "frames": [
+      {
+        "frame": "Can you break off a little bit for me? I don't want the whole thing.",
+        "gappedFrame": "Can you ____ ____ a little bit for me? I don't want the whole thing.",
+        "noCardSense": ["little"]
+      }
+    ],
+    "gloss": {
+      "es": "partir (un pedazo, con las manos)"
+    },
+    "definition": "to use your hands to get a small part from something bigger, such as something you eat"
   }
 ]

@@ -408,6 +408,11 @@
       "pastParticiple": "left"
     },
     {
+      "lemma": "lose",
+      "past": "lost",
+      "pastParticiple": "lost"
+    },
+    {
       "lemma": "make",
       "past": "made",
       "pastParticiple": "made"

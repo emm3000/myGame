@@ -324,7 +324,7 @@ The first band 1 batch (ADR 037, #742), drafted by Claude Sonnet 5.5. Each lesso
 | see | verb | 50 | Can you see the river? | Can you ____ the river? | ver |
 | find | verb | 81 | Can you find the office? | Can you ____ the office? | encontrar |
 | change | verb | 113 | Can you change this word? | Can you ____ this word? | cambiar |
-| problem | noun | 120 | We have a problem at the factory. | We have a ____ at the factory. | problema |
+| problem | noun | 120 | We have a problem at the factory. | We have a ____ at the factory. | problema (más común que «trouble») |
 | right | adjective | 92 | Is this the right way? | Is this the ____ way? | correcto |
 
 ### Lesson 23
@@ -792,7 +792,7 @@ Each of the 25 entries of lessons 53 to 57, `word-256` to `word-280`, gains one 
 |---|---|---|---|---|---|---|
 | sit down | phave | verb | Come in and sit down. | Come in and ____ ____. | sentarse | to stop standing and rest your body on something |
 | take out | phave | verb | Okay, take out your books. | Okay, ____ ____ your books. | sacar | to move something out of the place where it is, such as a box |
-| come on | phave | verb | Come on, you can do it! | ____ ____, you can do it! | ¡vamos! | said to tell someone to try harder, or to go faster |
+| come on | phave | verb | Come on, you can do it! | ____ ____, you can do it! | ¡vamos! (para que alguien se esfuerce o se apure) | said to tell someone to try harder, or to go faster |
 | and all that | phrase | phrase | We talked about the kids and all that. | We talked about the kids ____ ____ ____. | y todo eso | and other things of the same kind |
 | a lot | phrase | phrase | I go to the market a lot. | I go to the market ____ ____. | mucho | often, or very much |
 
@@ -1485,7 +1485,7 @@ Round 10 of ADR 064 (#3331), drafted by Claude Opus 5.6: a work lesson, a band l
 
 | Lemma | Part of speech | NGSL 1.2 rank | NGSL-Spoken 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|---|
-| concern | noun | 303 | 335 | My main concern is the deadline. Everything else seems okay. | My main ____ is the deadline. Everything else seems okay. | preocupación | something that you think about a lot, because you feel that it may go wrong |
+| concern | noun | 303 | 335 | My main concern is the deadline. Everything else seems okay. | My main ____ is the deadline. Everything else seems okay. | preocupación (parecido a «worry») | something that you think about a lot, because you feel that it may go wrong; worry can mean the same |
 | program | noun | 240 | 347 | What program did you use to make this map? | What ____ did you use to make this map? | programa | something that you open on a computer to do one kind of work, such as writing a report |
 | parent | noun | 297 | 348 | You'll understand when you're a parent. | You'll understand when you're a ____. | padre o madre | a mother or a father |
 | less | adjective | 253 | 406 | I want to spend less time on my phone. | I want to spend ____ time on my phone. | menos | a smaller amount of something; not as much |
@@ -1502,6 +1502,64 @@ Round 10 of ADR 064 (#3331), drafted by Claude Opus 5.6: a work lesson, a band l
 | give in | phave | verb | Don't give in. You're right, and they know it. | Don't ____ ____. You're right, and they know it. | ceder | to stop fighting or saying no, and let someone else have what they want |
 | put off | phave | verb | We can't put off this decision again. They need an answer today. | We can't ____ ____ this decision again. They need an answer today. | posponer | to decide to do something at a later time, not now |
 | close down | phave | verb | They can't just close down the factory! Half the town works there. | They can't just ____ ____ the factory! Half the town works there. | cerrar (para siempre) | to end a business, such as a company or a market, so that it never opens again |
+
+## Lessons 98 to 100
+
+Round 11 of ADR 064 (#3334), drafted by Claude Opus 5.6: a work lesson, a band lesson and a unit lesson, appended at positions 98 to 100, around how the work is going, for the tasks of ADR 071. No text: `text-13` closed round 10, and a text closes every second round. The owner signs the work words and the units by merging the pull request (ADR 064, section 5).
+
+- **Work words.** Lesson 98 teaches five words for a daily, a request for help, a bug, a change and an interview, each with `source: work`: the learner's work names them, and the owner's signature is their evidence. All five are headwords, so none is off-list: *rule* (NGSL 415), *trouble* (832) and *ahead* (974) of band 1, and *slow* (1118) and *proud* (1890) of band 2, taken ahead of their band. Each still counts in its band. *ahead*, *slow* and *rule* each make a unit of lesson 100 ready.
+- **Band lesson.** Lesson 99 holds *lose*, the head of band 1's window in NGSL-Spoken 1.2 order (spoken 344), and four more of its 30: *along* (392), *form* (394), *worry* (407) and *front* (412). *lose* is taught as not knowing where a thing is, *form* as the paper to complete, and *front* in *in front of*. *worry* waited one round, since it is *concern*'s own meaning. *along* takes the place of *head* (378), because it makes *come along* ready. *road* still waits: it is right in *way*'s *Is this the way to the river?*
+- **`grammar.json` gains one row**, *lose*, *lost*, *lost*, in `irregularVerbs`. The theme of lesson 65 holds *lost*, which reads as a form of *lose* once a lesson teaches the verb.
+- **Readiness.** *ahead*, *slow* and *rule* are taught by lesson 98, *along* by lesson 99, *go* by lesson 2, *down* by lesson 28, *come* by lesson 4, *break* by lesson 70 and *off* by lesson 28. *out* is a frame word admitted at lesson 1.
+- **Order of the units.** Lesson 100 takes PHaVE's *go ahead* (32), *slow down* (68), *come along* (112), *rule out* (123) and *break off* (145). The ranks and the senses were read on 2026-12-24 in the list its authors publish, outside the repository. Passed over, with the reason:
+  - *catch up* (53): its first sense is only *be caught up*, a form no frame can hold.
+  - *reach out* (59): its first sense is to stretch an arm, and the work one is second (ADR 064, *Not decided*).
+  - *shut down* (66): it is right in the frame of *close down*, a signed row.
+  - *hang up* (75): it is right in both frames of *put up*, a signed row.
+  - *give out* (142): it is right in both frames of *put out*, a signed row, *Does your company put out a report every year?* and *They should put out an update about the new manager.*
+  - *go along* (144): it shares its verb with *go ahead*.
+  - The verbs lessons 77 to 97 pass over stay out for the reasons given there.
+- **Senses.** Each unit is taught in its PHaVE sense of the highest share: *go ahead*, start without waiting (99 %); *slow down*, go at a slower pace (88.5 %); *come along*, appear or arrive (72.5 %), not go somewhere with somebody (20.5 %); *rule out*, decide that something is not the cause (93.5 %); *break off*, separate a part from a larger piece (40 %), not stop speaking (28 %).
+- **Three shipped cards changed.** *worry* fits both frames of *concern* (`word-471`), so its gloss is now *preocupación (parecido a «worry»)* and its definition ends *worry can mean the same*. *trouble* fits *No problem, I can help you.*, so *problem* (`word-104`) is now *problema (más común que «trouble»)*, and its definition ends *more common than trouble*. *go ahead* fits *Come on, you can do it!*, so *come on* (`word-278`) is now *¡vamos! (para que alguien se esfuerce o se apure)*, as its definition already said. The shipped frames of the three are unchanged, and none is a signed row.
+- **Pairs with earlier words and units.** *ahead* against *early*, *sure* and *part*: none goes before *of schedule* there. *trouble* against *problem* and *issue*: they need *a* after *having*, and the definition says so. *slow* against *bad* and *late*: the gloss and the definition. *rule* against *reason*, *process* and *problem*: the definition says what you must or must not do. *proud* against *sure*: the gloss and the definition. *lose* against *break*, *leave* and *sell*: *Look in the car* follows, and the definition says that you cannot find it. *along* against *by*, *to* and *around*: the definition goes from one end toward the other. *form* against *report*, *test* and *request*: the definition names your information and an office. *worry* against *think*, *care* and *ask*: the definition says that you feel bad. *front* against *back*: the definition names the side that you see first. *go ahead* against *go on*, *go in* and *go back*: *go on* has *pasar*, and the definition says *without waiting*. *slow down* against *hold on*, *sit down* and *turn around*, and *come along* against *come up* and *show up*: *show up every day* is to be present daily, *come up* is not said of a friend, and the gloss names *come around*. *rule out* against *take out*, *find out* and *point out*: the definition says that it is not the cause. *break off* against *break up*, *break down* and *take out*: the definition names a small part of something bigger, taken with the hands.
+- **Later frames.** Each of the 15 entries of lessons 95 to 97 gains one later frame, written for lesson 98.
+- **Glosses.** *ahead* is glossed *adelantado (con «of»)*, and *trouble* *dificultades (para hacer algo)*, since *problem* has *problema*. *front* is glossed *delante de (con «in» y «of»)*, the sense of the whole phrase. *go ahead* is glossed *hacerlo ya (sin esperar más)*, *come along* *llegar (a la vida de alguien; parecido a «come around»)*, since *show up* has *aparecer*, and *break off* *partir (un pedazo, con las manos)*.
+
+### Lesson 98
+
+**Theme:** *How the work is going*, es *Cómo va el trabajo*. A work lesson.
+
+| Lemma | Part of speech | Source | NGSL 1.2 rank | Frame | Gapped form | es gloss | Definition |
+|---|---|---|---|---|---|---|---|
+| ahead | adverb | work | 974 | We're ahead of schedule, so we might deploy this week. | We're ____ of schedule, so we might deploy this week. | adelantado (con «of») | (followed by of) further on than you planned to be |
+| trouble | noun | work | 832 | Do you have a minute? I'm having trouble with this bug. | Do you have a minute? I'm having ____ with this bug. | dificultades (para hacer algo) | used after have, with no a before it: when something is hard for you to do or to use |
+| slow | adjective | work | 1118 | The site isn't down, but it's really slow today. | The site isn't down, but it's really ____ today. | lento | taking a lot of time to do something or to move; not fast |
+| rule | noun | work | 415 | You can't merge your own change. That's a rule on our team. | You can't merge your own change. That's a ____ on our team. | regla | something that says what you must do or must not do, at work, at school or in a game |
+| proud | adjective | work | 1890 | What project are you most proud of? | What project are you most ____ of? | orgulloso (con «of») | (followed by of) feeling very good about something that you did well, or about someone you love |
+
+### Lesson 99
+
+**Theme:** *The day of the interview*, es *El día de la entrevista*.
+
+| Lemma | Part of speech | NGSL 1.2 rank | NGSL-Spoken 1.2 rank | Frame | Gapped form | es gloss | Definition |
+|---|---|---|---|---|---|---|---|
+| lose | verb | 305 | 344 | Did you lose your phone again? Look in the car. | Did you ____ your phone again? Look in the car. | perder | to not know where something of yours is, so that you cannot find it |
+| worry | verb | 653 | 407 | Don't worry about the interview. You'll be great. | Don't ____ about the interview. You'll be great. | preocuparse | to feel bad because you think that something may go wrong |
+| form | noun | 257 | 394 | Can you help me with this form? I don't know what to write here. | Can you help me with this ____? I don't know what to write here. | formulario | a paper or a page with questions, where you write your name and other information for an office or a company |
+| front | noun | 488 | 412 | There's a truck in front of my house. Is it yours? | There's a truck in ____ of my house. Is it yours? | delante de (con «in» y «of») | (used after in and before of) the place just outside a house, a car or another thing, on the side that you see first |
+| along | adverb | 388 | 392 | Do you want to walk along the river after work? | Do you want to walk ____ the river after work? | a lo largo de | from one end of something long toward the other, such as a road |
+
+### Lesson 100
+
+**Theme:** *Take your time*, es *Tómate tu tiempo*. A unit lesson.
+
+| Unit | Source | Part of speech | Frame | Gapped form | es gloss | Definition |
+|---|---|---|---|---|---|---|
+| go ahead | phave | verb | You can go ahead and deploy it. I don't have any more questions. | You can ____ ____ and deploy it. I don't have any more questions. | hacerlo ya (sin esperar más) | to start to do something without waiting any longer, often because someone says that it is okay |
+| slow down | phave | verb | Can you slow down a little? There's a school here. | Can you ____ ____ a little? There's a school here. | ir más despacio | to move or do something less fast than before |
+| rule out | phave | verb | We can rule out my change. The bug was already there last week. | We can ____ ____ my change. The bug was already there last week. | descartar (una causa) | to decide that something is not the cause of a problem, or that it is not possible |
+| come along | phave | verb | She's great. Friends like that don't come along every day. | She's great. Friends like that don't ____ ____ every day. | llegar (a la vida de alguien; parecido a «come around») | to start to be part of your life, as a new person or a new job, often when you did not expect it |
+| break off | phave | verb | Can you break off a little bit for me? I don't want the whole thing. | Can you ____ ____ a little bit for me? I don't want the whole thing. | partir (un pedazo, con las manos) | to use your hands to get a small part from something bigger, such as something you eat |
 
 ## Frames replaced on 2026-12-24
 
