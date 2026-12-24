@@ -1322,7 +1322,7 @@ Round 7 of ADR 064 (#3305), drafted by Claude Opus 5.6: a work lesson, a band le
 | Unit | Source | Part of speech | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
 | move in | phave | verb | You got the house? That's great! When do you move in? | You got the house? That's great! When do you ____ ____? | instalarse (en una casa nueva) | to take your things into a new house or another new place and start to live in it |
-| call out | phave | verb | Did somebody just call out my name from the other side of the river? | Did somebody just ____ ____ my name from the other side of the river? | decir en voz alta (para que te oigan) | to say something in a strong voice, so that people can hear you from far away |
+| call out | phave | verb | Did somebody just call out my name from that car over there? | Did somebody just ____ ____ my name from that car over there? | decir en voz alta (para que te oigan) | to say something in a strong voice, so that people can hear you from far away |
 | sit up | phave | verb | Can you sit up a little? I have some water for you. | Can you ____ ____ a little? I have some water for you. | incorporarse (en la cama) | to raise the top half of your body when you are in bed, but not leave the bed |
 | turn down | phave | verb | Why did you turn down the offer? It's a great company. | Why did you ____ ____ the offer? It's a great company. | rechazar | to say no to something that someone wants to give you, such as a job |
 | run out | phave | verb | Did we run out of paper again? | Did we ____ ____ of paper again? | quedarse sin (con «of») | (followed by of) to use all of something, so that you have no more of it |

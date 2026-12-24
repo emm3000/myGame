@@ -9923,9 +9923,8 @@
     "source": "phave",
     "frames": [
       {
-        "frame": "Did somebody just call out my name from the other side of the river?",
-        "gappedFrame": "Did somebody just ____ ____ my name from the other side of the river?",
-        "noCardSense": ["just"]
+        "frame": "Did somebody just call out my name from that car over there?",
+        "gappedFrame": "Did somebody just ____ ____ my name from that car over there?"
       }
     ],
     "gloss": {
