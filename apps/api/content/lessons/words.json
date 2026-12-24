@@ -10862,7 +10862,8 @@
     "frames": [
       {
         "frame": "Do I have to be a member to come in?",
-        "gappedFrame": "Do I have to be a ____ to come in?"
+        "gappedFrame": "Do I have to be a ____ to come in?",
+        "noCardSense": ["come"]
       }
     ],
     "gloss": {
