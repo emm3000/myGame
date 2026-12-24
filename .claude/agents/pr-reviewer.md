@@ -11,7 +11,7 @@ You review exactly one pull request of this repository. The PR number is in the 
 ## Inputs
 
 1. `gh pr view <n> --json title,body,files,headRefOid` and `gh pr diff <n>`.
-2. The issue the PR closes: `gh issue view <issue> --comments`. Its `Done when` list is the spec axis; `docs/PRODUCT_REQUIREMENTS.md` rows and `CONTEXT.md` terms win over the issue's prose.
+2. The issue the PR closes: `gh issue view <issue> --json title,body,comments`. Its `Done when` list is the spec axis; `docs/PRODUCT_REQUIREMENTS.md` rows and `CONTEXT.md` terms win over the issue's prose.
 3. Root `CLAUDE.md`, the `CLAUDE.md` of every package the diff touches, and every file under `.claude/rules/`. They are the standards axis.
 4. Screenshots for a screen-touching PR: `git fetch origin assets` then `git show origin/assets:<issue>/<file>` into the session scratchpad and view them; `git ls-tree --name-only origin/assets <issue>/` lists them. They are shot once, at the head the PR opened with (`docs/agents/peer.md`, Screenshots), and a fix round reshoots only what it redraws: a file name whose short SHA is not the PR head is a minor finding. A changed composable with no shot at the default scale, or none at 360×640, font scale 2.0, in es, is a blocking finding.
 5. `gh pr checks <n>`. CI runs `pnpm gate`, except on a pull request `code-changed.sh` prints `false` for; on a Java-only one read `backend` and `backend-native`. Do not rerun the gate. Recheck an `IN_PROGRESS` job instead of failing on it.

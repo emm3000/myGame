@@ -17,7 +17,7 @@ You write GitHub issues for this repository. The prompt names the parent issue o
 
 ## Read first
 
-1. `gh issue view <parent> --comments` when a parent exists, and two existing open tickets for the format in use.
+1. `gh issue view <parent> --json title,body,comments` when a parent exists, and two existing open tickets for the format in use.
 2. `docs/agents/issue-tracker.md` and `docs/agents/triage-labels.md`.
 3. `docs/PRODUCT_REQUIREMENTS.md`: the rows, the NFRs, the acceptance criterion. A ticket never paraphrases a row; it cites the id.
 4. `CONTEXT.md` for every term, `docs/setting/` for every name a player sees, the ADRs and rules that own the area (`docs/adr/`, `.claude/rules/`, the package `CLAUDE.md`).
