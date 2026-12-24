@@ -9684,10 +9684,9 @@
         "gappedFrame": "You're a great manager. You really ____ ____ the best in people."
       },
       {
-        "frame": "Why does a long meeting always bring out the worst in me?",
-        "gappedFrame": "Why does a long meeting always ____ ____ the worst in me?",
-        "fromLessonId": "lesson-86",
-        "noCardSense": ["meeting"]
+        "frame": "Why does this job always bring out the worst in me?",
+        "gappedFrame": "Why does this job always ____ ____ the worst in me?",
+        "fromLessonId": "lesson-86"
       }
     ],
     "gloss": {
@@ -9710,7 +9709,7 @@
         "frame": "How long does it take to build up a week of time off?",
         "gappedFrame": "How long does it take to ____ ____ a week of time off?",
         "fromLessonId": "lesson-86",
-        "noCardSense": ["long", "take", "off"]
+        "noCardSense": ["how", "long", "take", "off"]
       }
     ],
     "gloss": {
@@ -9730,10 +9729,10 @@
         "noCardSense": ["okay", "let", "business"]
       },
       {
-        "frame": "You still haven't started? It's time to get down to work.",
-        "gappedFrame": "You still haven't started? It's time to ____ ____ to work.",
+        "frame": "Why do we always talk for an hour before we actually get down to business?",
+        "gappedFrame": "Why do we always talk for an hour before we actually ____ ____ to business?",
         "fromLessonId": "lesson-86",
-        "noCardSense": ["time", "work"]
+        "noCardSense": ["before", "business"]
       }
     ],
     "gloss": {
@@ -9831,8 +9830,7 @@
     "frames": [
       {
         "frame": "I can't type and talk at the same time.",
-        "gappedFrame": "I can't ____ and talk at the same time.",
-        "noCardSense": ["time"]
+        "gappedFrame": "I can't ____ and talk at the same time."
       }
     ],
     "gloss": {
@@ -9909,7 +9907,8 @@
     "frames": [
       {
         "frame": "You got the house? That's great! When do you move in?",
-        "gappedFrame": "You got the house? That's great! When do you ____ ____?"
+        "gappedFrame": "You got the house? That's great! When do you ____ ____?",
+        "noCardSense": ["got"]
       }
     ],
     "gloss": {
@@ -9924,8 +9923,9 @@
     "source": "phave",
     "frames": [
       {
-        "frame": "They'll call out your name when your food is ready.",
-        "gappedFrame": "They'll ____ ____ your name when your food is ready."
+        "frame": "Did somebody just call out my name from the other side of the river?",
+        "gappedFrame": "Did somebody just ____ ____ my name from the other side of the river?",
+        "noCardSense": ["just"]
       }
     ],
     "gloss": {
