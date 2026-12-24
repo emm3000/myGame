@@ -371,7 +371,8 @@ class SettingsRouteTest {
     private fun assertTalksBetween(above: String, below: String) {
         val top: Dp = composeRule.onNode(talksLine).getUnclippedBoundsInRoot().top
         val tops: Map<String, Dp> = rowTops()
-        assertTrue("the talks stand between $above and $below", top > tops.getValue(above) && top < tops.getValue(below))
+        val isBetween: Boolean = top > tops.getValue(above) && top < tops.getValue(below)
+        assertTrue("the talks stand between $above and $below", isBetween)
     }
 
     private fun assertRowsStayWhen(answer: RestoreResult) {
