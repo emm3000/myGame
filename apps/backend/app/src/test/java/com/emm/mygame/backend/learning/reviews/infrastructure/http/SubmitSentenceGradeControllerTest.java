@@ -18,11 +18,14 @@ import java.net.http.HttpResponse;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.boot.logging.LogLevel;
+import org.springframework.boot.logging.LoggingSystem;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
@@ -32,13 +35,11 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 
 @SpringBootTest(
     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-    properties = {
-      "mygame.lessons=classpath:record-lessons/",
-      "logging.level.org.springframework.web.servlet.mvc.method.annotation=DEBUG"
-    })
+    properties = "mygame.lessons=classpath:record-lessons/")
 @ExtendWith(OutputCaptureExtension.class)
 class SubmitSentenceGradeControllerTest extends SharedPostgres {
 
+  private static final String SPRING_WEB = "org.springframework.web";
   private static final Instant ENTERED_AT = Instant.parse("2026-11-10T09:00:00Z");
   private static final String WRITTEN = "word-32";
   private static final String TYPED = "This my privateSentence";
@@ -46,17 +47,30 @@ class SubmitSentenceGradeControllerTest extends SharedPostgres {
   private final CardRepository cards;
   private final PendingReviewRepository pendingReviews;
   private final JdbcClient jdbc;
+  private final LoggingSystem logging;
   private final int port;
 
   SubmitSentenceGradeControllerTest(
       CardRepository cards,
       PendingReviewRepository pendingReviews,
       JdbcClient jdbc,
+      LoggingSystem logging,
       @LocalServerPort int port) {
     this.cards = cards;
     this.pendingReviews = pendingReviews;
     this.jdbc = jdbc;
+    this.logging = logging;
     this.port = port;
+  }
+
+  @BeforeEach
+  void write_springs_web_debug_lines() {
+    logging.setLogLevel(SPRING_WEB, LogLevel.DEBUG);
+  }
+
+  @AfterEach
+  void write_springs_web_lines_as_before() {
+    logging.setLogLevel(SPRING_WEB, null);
   }
 
   @BeforeEach

@@ -22,4 +22,9 @@ record AnswerPlacementRequest(
   PlacementAnswers toAnswers() {
     return new PlacementAnswers(answers.stream().map(PlacementAnswerRequest::toAnswer).toList());
   }
+
+  @Override
+  public String toString() {
+    return "AnswerPlacementRequest[band=redacted, answers=redacted]";
+  }
 }

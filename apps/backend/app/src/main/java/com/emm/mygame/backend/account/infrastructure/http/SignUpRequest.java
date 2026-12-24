@@ -24,6 +24,6 @@ record SignUpRequest(
 
   @Override
   public String toString() {
-    return "SignUpRequest[email=redacted, password=redacted, scaffold=" + scaffold + "]";
+    return "SignUpRequest[email=redacted, password=redacted, scaffold=redacted]";
   }
 }
