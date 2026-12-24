@@ -21,4 +21,10 @@ public record LearnerOverviewResponse(
     texts = List.copyOf(texts);
     bandLines = List.copyOf(bandLines);
   }
+
+  @Override
+  public String toString() {
+    return "LearnerOverviewResponse[lessons=redacted, texts=redacted, nextStep=redacted, "
+        + "nextDueAt=%s, readAt=%s]".formatted(nextDueAt, readAt);
+  }
 }

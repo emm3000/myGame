@@ -15,10 +15,12 @@ class ServeDueReviewsResponseTest {
 
   @ParameterizedTest
   @MethodSource("reviewsOfEachMode")
-  void never_prints_a_word_a_frame_a_meaning_or_what_was_typed(DueReviewResponse review) {
+  void never_prints_a_word_a_lesson_a_frame_a_meaning_or_what_was_typed(DueReviewResponse review) {
     var response = new ServeDueReviewsResponse(List.of(review), List.of("lesson-3"), null, DUE_AT);
 
-    assertThat(response).asString().doesNotContain("word-38", "food", "comida", "Eat", "now");
+    assertThat(response)
+        .asString()
+        .doesNotContain("word-38", "lesson-3", "food", "comida", "Eat", "now");
   }
 
   private static Stream<DueReviewResponse> reviewsOfEachMode() {

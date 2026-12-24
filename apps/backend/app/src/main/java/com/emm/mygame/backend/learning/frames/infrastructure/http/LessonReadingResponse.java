@@ -15,4 +15,10 @@ record LessonReadingResponse(String lessonId, List<ReadableWordResponse> words, 
         reading.words().stream().map(ReadableWordResponse::of).toList(),
         reading.keptCount());
   }
+
+  @Override
+  public String toString() {
+    return "LessonReadingResponse[lessonId=redacted, words=redacted, keptCount=%d]"
+        .formatted(keptCount);
+  }
 }
