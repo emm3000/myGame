@@ -202,15 +202,25 @@ class RequestReviewHintTest {
   }
 
   @Test
-  void a_second_hint_answers_and_stores_what_the_first_did() {
+  void a_second_hint_answers_what_the_first_did() {
     teach("school", "school");
     hold("school", DUE_RECALL);
-    waitOn("school", new PendingReview(false, "My ____ is new.", "scool", null));
 
     ReviewHint first = hint("school");
     ReviewHint second = hint("school");
 
     assertThat(second).isEqualTo(first);
+  }
+
+  @Test
+  void a_second_hint_stores_what_the_first_did() {
+    teach("school", "school");
+    hold("school", DUE_RECALL);
+    waitOn("school", new PendingReview(false, "My ____ is new.", "scool", null));
+
+    hint("school");
+    hint("school");
+
     assertThatAnaWaitsOn("school", new PendingReview(true, "My ____ is new.", "scool", null));
   }
 

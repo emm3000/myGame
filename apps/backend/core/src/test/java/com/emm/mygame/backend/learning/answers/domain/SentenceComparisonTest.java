@@ -77,7 +77,7 @@ class SentenceComparisonTest {
   }
 
   @Test
-  void a_marked_word_keeps_the_capitals_and_the_curly_apostrophe_it_was_typed_with() {
+  void a_marked_word_keeps_its_text_as_typed() {
     assertThat(extraWordsOf("I know.", "I Don\u2019t know.")).containsExactly("Don\u2019t");
   }
 

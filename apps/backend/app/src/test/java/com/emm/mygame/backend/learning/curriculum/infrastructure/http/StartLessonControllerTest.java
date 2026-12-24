@@ -15,6 +15,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -105,11 +106,16 @@ class StartLessonControllerTest extends SharedPostgres {
 
   @Test
   void a_refused_start_stores_nothing() {
-    cards.saveAll(AccountRows.ANA, List.of(entered("word-62", YESTERDAY)));
+    List<HeldCard> everyWordOfLesson3 =
+        Stream.of("word-32", "word-38", "word-48", "word-53", "word-60", "word-61")
+            .map(wordId -> entered(wordId, YESTERDAY))
+            .toList();
+    cards.saveAll(AccountRows.ANA, everyWordOfLesson3);
 
-    assertThat(post("{\"lessonId\":\"lesson-4\"}")).hasStatus(409);
+    assertThat(post("{\"lessonId\":\"lesson-3\"}")).hasStatus(409);
 
-    assertThat(cards.findCards(AccountRows.ANA)).containsExactly(entered("word-62", YESTERDAY));
+    assertThat(cards.findCards(AccountRows.ANA))
+        .containsExactlyInAnyOrderElementsOf(everyWordOfLesson3);
     assertThat(bandStarts.findStarts(AccountRows.ANA)).isEmpty();
   }
 

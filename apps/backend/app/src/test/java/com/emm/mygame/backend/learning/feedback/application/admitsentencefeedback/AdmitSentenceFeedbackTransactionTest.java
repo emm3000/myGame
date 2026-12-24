@@ -73,7 +73,7 @@ class AdmitSentenceFeedbackTransactionTest extends SharedPostgres {
   }
 
   @Test
-  void of_two_requests_at_once_with_one_left_the_second_is_refused_and_one_row_is_stored() {
+  void of_two_requests_at_once_with_one_left_the_second_is_refused() {
     Race<FeedbackAdmission> race =
         race(
             transactions,

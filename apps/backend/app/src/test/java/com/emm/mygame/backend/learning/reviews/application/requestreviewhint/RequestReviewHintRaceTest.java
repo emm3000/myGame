@@ -54,7 +54,7 @@ class RequestReviewHintRaceTest extends SharedPostgres {
   }
 
   @Test
-  void of_two_hints_at_once_the_second_waits_for_the_first_and_one_row_is_stored() {
+  void of_two_hints_at_once_the_second_waits_for_the_first() {
     Race<Integer> race =
         race(
             transactions,

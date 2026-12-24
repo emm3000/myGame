@@ -123,16 +123,26 @@ public abstract class LearnerWordsReaderContractTest {
   }
 
   @Test
-  void leaves_out_the_cards_and_reviews_of_another_player() {
+  void leaves_out_the_cards_of_another_player() {
+    register(ANA, Scaffold.ES);
+    register(BRUNO, Scaffold.ES);
+    hold(ANA, List.of(WORK));
+    hold(BRUNO, List.of(SCHOOL));
+
+    assertThat(cardsOf(BRUNO)).extracting(CardWithReviews::held).containsExactly(SCHOOL);
+  }
+
+  @Test
+  void leaves_out_the_reviews_of_another_player() {
     LoggedRating brunosReview = review(MemoryRating.GOOD, 1);
     register(ANA, Scaffold.ES);
     register(BRUNO, Scaffold.ES);
-    hold(ANA, List.of(SCHOOL, WORK));
+    hold(ANA, List.of(SCHOOL));
     hold(BRUNO, List.of(SCHOOL));
     log(ANA, "school", List.of(review(MemoryRating.AGAIN, 2)));
     log(BRUNO, "school", List.of(brunosReview));
 
-    assertThat(cardsOf(BRUNO)).containsExactly(new CardWithReviews(SCHOOL, List.of(brunosReview)));
+    assertThat(cardsOf(BRUNO).getFirst().latestReviews()).containsExactly(brunosReview);
   }
 
   private List<CardWithReviews> cardsOf(PlayerId playerId) {

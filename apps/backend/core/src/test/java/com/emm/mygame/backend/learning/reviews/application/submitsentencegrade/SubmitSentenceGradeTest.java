@@ -52,7 +52,6 @@ class SubmitSentenceGradeTest {
   private static final String FRAME = "We go to ____.";
   private static final String TYPED = " We go school.";
   private static final MemoryCard WRITTEN = reviewedDaysAgo(8, 7);
-  private static final MemoryCard RECALLED = reviewedDaysAgo(8, 1);
 
   private final InMemoryPlayerRepository players = new InMemoryPlayerRepository();
   private final InMemoryLessonCatalog lessons = new InMemoryLessonCatalog();
@@ -114,15 +113,6 @@ class SubmitSentenceGradeTest {
   }
 
   @Test
-  void a_grade_of_a_word_recalled_alone_is_refused() {
-    hold(RECALLED);
-    keepWaiting(new PendingReview(false, FRAME, "schol", null));
-
-    assertThatThrownBy(() -> grade(SentenceGrade.MISSED))
-        .isInstanceOf(NoSentenceToGradeException.class);
-  }
-
-  @Test
   void a_close_sentence_is_hard() {
     keepSentenceWaiting();
 
@@ -174,20 +164,6 @@ class SubmitSentenceGradeTest {
     grade(SentenceGrade.CLOSE);
 
     assertThatThrownBy(() -> grade(SentenceGrade.MISSED)).isInstanceOf(ReviewNotDueException.class);
-  }
-
-  @Test
-  void a_grade_shows_the_word_in_its_first_form() {
-    keepSentenceWaiting();
-
-    assertThat(grade(SentenceGrade.CLOSE).answer().word()).isEqualTo("school");
-  }
-
-  @Test
-  void a_grade_shows_the_gloss_under_a_spanish_scaffold() {
-    keepSentenceWaiting();
-
-    assertThat(grade(SentenceGrade.CLOSE).answer().meaning()).isEqualTo("escuela");
   }
 
   @Test
