@@ -515,7 +515,8 @@ jobs:
               --env AI_SERVICE_TOKEN=made-up-token \
               --env LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_WEB_SERVLET_MVC_METHOD_ANNOTATION=DEBUG \
               "${@:3}" \
-              backend-native
+              backend-native \
+              --logging.level.org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver=DEBUG
           }
           await() {
             local name="$1" port="$2" attempt state
