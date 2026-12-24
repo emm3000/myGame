@@ -12,6 +12,7 @@ import com.emm.mygame.core.designsystem.text.MyGameText
 import com.emm.mygame.core.designsystem.theme.MyGameSpacing
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.designsystem.theme.MyGameTypography
+import com.emm.mygame.core.model.learning.talk.TalkPlace
 import com.emm.mygame.core.ui.chromeResource
 import com.emm.mygame.core.ui.fixedCopyResource
 import com.emm.mygame.core.ui.voice.RecordButton
@@ -23,21 +24,13 @@ import com.emm.mygame.feature.learning.learningDurationCopy
 @Composable
 internal fun TakeControls(
     taking: TalkUiState.Taking,
+    hasTakeLine: Boolean,
     onIntent: (TalkIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step3), modifier = modifier) {
         taking.lost?.let { lost: TalkUiState.LostTake -> MyGameInlineAlert(message = fixedCopyResource(lost.line)) }
-        MyGameText(
-            text = fixedCopyResource(
-                R.string.talk_take,
-                "number" to (taking.place.ordinal + 1).toString(),
-                "seconds" to taking.place.longest.inWholeSeconds.toString(),
-            ),
-            style = MyGameTypography.body,
-            color = MyGameTheme.colors.inkMuted,
-            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        )
+        if (hasTakeLine) TakeLine(place = taking.place)
         RecordButton(
             recorder = taking.recorder,
             longest = taking.place.longest,
@@ -50,4 +43,18 @@ internal fun TakeControls(
             RecordSettingsLink(onOpen = { onIntent(TalkIntent.RecordSettingsTapped) })
         }
     }
+}
+
+@Composable
+internal fun TakeLine(place: TalkPlace, modifier: Modifier = Modifier) {
+    MyGameText(
+        text = fixedCopyResource(
+            R.string.talk_take,
+            "number" to (place.ordinal + 1).toString(),
+            "seconds" to place.longest.inWholeSeconds.toString(),
+        ),
+        style = MyGameTypography.body,
+        color = MyGameTheme.colors.inkMuted,
+        modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
+    )
 }

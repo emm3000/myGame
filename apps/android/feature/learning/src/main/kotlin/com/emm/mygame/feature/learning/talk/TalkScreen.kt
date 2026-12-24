@@ -25,7 +25,7 @@ import com.emm.mygame.core.ui.R as CoreUiR
 internal fun TalkScreen(state: TalkUiState, onIntent: (TalkIntent) -> Unit, modifier: Modifier = Modifier) {
     val taking: TalkUiState.Taking? = state as? TalkUiState.Taking
     val awake: Modifier = if (taking?.isRecording == true) Modifier.keepScreenOn() else Modifier
-    val areControlsPinned: Boolean = !isLargeType()
+    val isTakeLineScrolled: Boolean = isLargeType()
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -42,32 +42,47 @@ internal fun TalkScreen(state: TalkUiState, onIntent: (TalkIntent) -> Unit, modi
             modifier = Modifier.padding(horizontal = MyGameSpacing.step4),
         )
         if (taking?.isAskingToLeave == true) LeaveQuestion(onIntent = onIntent)
-        val step: Int = openPartOf(state)
-        val scroll: ScrollState = rememberSaveable(step, state is TalkUiState.Ended, saver = ScrollState.Saver) {
-            ScrollState(initial = 0)
-        }
-        Column(
-            verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step4),
-            modifier = Modifier
-                .weight(1f)
-                .verticalScroll(scroll)
-                .padding(horizontal = MyGameSpacing.step5, vertical = MyGameSpacing.step4),
-        ) {
-            when (state) {
-                TalkUiState.Opening -> Unit
-                is TalkUiState.Taking -> {
-                    TalkPage(taking = state)
-                    if (!areControlsPinned) TakeControls(taking = state, onIntent = onIntent)
-                }
-                is TalkUiState.Ended -> TalkEnd(ended = state, onIntent = onIntent)
-            }
-        }
-        if (taking != null && areControlsPinned) {
+        TalkStep(
+            state = state,
+            isTakeLineScrolled = isTakeLineScrolled,
+            onIntent = onIntent,
+            modifier = Modifier.weight(1f),
+        )
+        if (taking != null) {
             TakeControls(
                 taking = taking,
+                hasTakeLine = !isTakeLineScrolled,
                 onIntent = onIntent,
                 modifier = Modifier.padding(horizontal = MyGameSpacing.step5, vertical = MyGameSpacing.step4),
             )
+        }
+    }
+}
+
+@Composable
+private fun TalkStep(
+    state: TalkUiState,
+    isTakeLineScrolled: Boolean,
+    onIntent: (TalkIntent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val scroll: ScrollState =
+        rememberSaveable(openPartOf(state), state is TalkUiState.Ended, saver = ScrollState.Saver) {
+            ScrollState(initial = 0)
+        }
+    Column(
+        verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step4),
+        modifier = modifier
+            .verticalScroll(scroll)
+            .padding(horizontal = MyGameSpacing.step5, vertical = MyGameSpacing.step4),
+    ) {
+        when (state) {
+            TalkUiState.Opening -> Unit
+            is TalkUiState.Taking -> {
+                if (isTakeLineScrolled) TakeLine(place = state.place)
+                TalkPage(taking = state)
+            }
+            is TalkUiState.Ended -> TalkEnd(ended = state, onIntent = onIntent)
         }
     }
 }
