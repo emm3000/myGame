@@ -206,7 +206,10 @@ class MeViewModelTest {
         advanceTimeBy(1.hours)
         runCurrent()
 
-        assertEquals(learnedExample.toMe().copy(learnedLast = emptyList(), hasFailedRead = true), viewModel.state.value)
+        assertEquals(
+            learnedExample.toMe().copy(learnedLast = emptyList(), lastRead = MeUiState.LastRead.Failed),
+            viewModel.state.value,
+        )
     }
 
     @Test
@@ -221,6 +224,40 @@ class MeViewModelTest {
         runCurrent()
 
         assertEquals(learnedExample.toMe(), viewModel.state.value)
+    }
+
+    @Test
+    fun `Me says it is reading from Try again until the answer, and keeps its counts`() = runTest {
+        val viewModel: MeViewModel = reading(learnedExample)
+        words.answerWords(LearnerWordsResult.Unreachable)
+        advanceTimeBy(1.hours)
+        runCurrent()
+
+        viewModel.onIntent(MeIntent.RetryTapped)
+        val whileReading: MeUiState = viewModel.state.value
+        words.answerWords(LearnerWordsResult.Read(learnedExample))
+        runCurrent()
+
+        val named: MeUiState.Content = learnedExample.toMe()
+        val reading: MeUiState = named.copy(learnedLast = emptyList(), lastRead = MeUiState.LastRead.Reading)
+        assertEquals(reading to named, whileReading to viewModel.state.value)
+    }
+
+    @Test
+    fun `a try again that fails too is told beside the counts`() = runTest {
+        val viewModel: MeViewModel = reading(learnedExample)
+        words.answerWords(LearnerWordsResult.Unreachable)
+        advanceTimeBy(1.hours)
+        runCurrent()
+
+        viewModel.onIntent(MeIntent.RetryTapped)
+        words.answerWords(LearnerWordsResult.Unreachable)
+        runCurrent()
+
+        assertEquals(
+            learnedExample.toMe().copy(learnedLast = emptyList(), lastRead = MeUiState.LastRead.Failed),
+            viewModel.state.value,
+        )
     }
 
     private val exampleKept: LearnerWords =

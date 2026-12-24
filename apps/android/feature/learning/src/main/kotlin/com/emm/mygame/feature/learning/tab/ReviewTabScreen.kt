@@ -4,23 +4,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntSize
 import com.emm.mygame.core.designsystem.control.MyGameErrorBanner
 import com.emm.mygame.core.designsystem.control.MyGameOutlinedDoor
+import com.emm.mygame.core.designsystem.frame.MyGameNeverShorter
 import com.emm.mygame.core.designsystem.frame.MyGameSkeleton
 import com.emm.mygame.core.designsystem.frame.MyGameSkeletonBlocks
 import com.emm.mygame.core.designsystem.navigation.MyGameTabHeader
@@ -83,24 +75,22 @@ private fun ReviewTabContent(
     navigation: ReviewTabNavigation,
     modifier: Modifier = Modifier,
 ) {
-    var tallestDrawn: Int by remember { mutableIntStateOf(0) }
-    val heldHeight: Dp = with(LocalDensity.current) { tallestDrawn.toDp() }
-    Column(
-        verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step6),
-        modifier = modifier
-            .heightIn(min = heldHeight)
-            .onSizeChanged { drawn: IntSize -> tallestDrawn = maxOf(tallestDrawn, drawn.height) },
-    ) {
-        ReviewsCard(reviews = content.reviews, navigation = navigation)
-        content.toWorkOn?.let { toWorkOn: ReviewTabUiState.ToWorkOn ->
-            WordsToWorkOn(
-                toWorkOn = toWorkOn,
-                isMainAction = content.reviews !is ReviewTabUiState.Reviews.Due,
-                onPracticeOpen = navigation.onPracticeOpen,
-                onRetry = { onIntent(ReviewTabIntent.RetryTapped) },
-            )
+    MyGameNeverShorter(modifier = modifier) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step6),
+            modifier = Modifier.revealWhenOffScreen(key = content.toWorkOn == null),
+        ) {
+            ReviewsCard(reviews = content.reviews, navigation = navigation)
+            content.toWorkOn?.let { toWorkOn: ReviewTabUiState.ToWorkOn ->
+                WordsToWorkOn(
+                    toWorkOn = toWorkOn,
+                    isMainAction = content.reviews !is ReviewTabUiState.Reviews.Due,
+                    onPracticeOpen = navigation.onPracticeOpen,
+                    onRetry = { onIntent(ReviewTabIntent.RetryTapped) },
+                )
+            }
+            if (content.texts.isNotEmpty()) OpenTexts(content = content, onTextOpen = navigation.onTextOpen)
         }
-        if (content.texts.isNotEmpty()) OpenTexts(content = content, onTextOpen = navigation.onTextOpen)
     }
 }
 

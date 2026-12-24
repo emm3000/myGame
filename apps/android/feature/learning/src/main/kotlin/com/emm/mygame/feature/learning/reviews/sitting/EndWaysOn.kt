@@ -8,6 +8,7 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import com.emm.mygame.core.designsystem.control.MyGameInlineAlert
 import com.emm.mygame.core.designsystem.control.MyGameOutlinedDoor
+import com.emm.mygame.core.designsystem.frame.MyGameNeverShorter
 import com.emm.mygame.core.designsystem.frame.MyGameSkeleton
 import com.emm.mygame.core.designsystem.frame.MyGameSkeletonBlocks
 import com.emm.mygame.core.designsystem.navigation.MyGameWayOn
@@ -33,10 +34,10 @@ internal fun EndWaysOn(
     modifier: Modifier = Modifier,
 ) {
     val isStartFilled: Boolean = end.isStartFilled()
-    NeverShorter(modifier = modifier) {
+    MyGameNeverShorter(modifier = modifier) {
         Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step3)) {
             key(end.wayOn == ReviewUiState.EndWayOn.Reading) {
-                NeverShorter {
+                MyGameNeverShorter {
                     FirstWayOn(
                         end = end,
                         isStartFilled = isStartFilled,

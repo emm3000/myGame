@@ -12,8 +12,14 @@ sealed interface MeUiState {
     data class Content(
         val learnedLast: List<LearnedWord>,
         val counts: List<WordCount>,
-        val hasFailedRead: Boolean,
+        val lastRead: LastRead,
     ) : MeUiState
+
+    enum class LastRead {
+        Answered,
+        Failed,
+        Reading,
+    }
 
     data class WordCount(val group: WordGroup, val count: Int)
 }

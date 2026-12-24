@@ -11,5 +11,5 @@ internal fun LearnerWords.toMe(): MeUiState.Content = MeUiState.Content(
     counts = WordGroup.entries
         .map { group: WordGroup -> MeUiState.WordCount(group, count = wordsIn(group).size + keptIn(group)) }
         .filter { counted: MeUiState.WordCount -> counted.count > 0 },
-    hasFailedRead = false,
+    lastRead = MeUiState.LastRead.Answered,
 )
