@@ -154,6 +154,7 @@ const fixedCopyKeyList = [
   'android.learning.review_wrong',
   'android.learning.review_yours',
   'android.learning.talk_about',
+  'android.learning.talk_another',
   'android.learning.talk_bug_opening',
   'android.learning.talk_bug_question_1',
   'android.learning.talk_bug_question_2',

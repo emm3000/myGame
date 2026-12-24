@@ -199,6 +199,7 @@
   "android.learning.review_wrong": "That is not correct.",
   "android.learning.review_yours": "Your answer: {answer}",
   "android.learning.talk_about": "Talk about this:",
+  "android.learning.talk_another": "Talk about something else",
   "android.learning.talk_bug_opening": "So, there's a bug in…",
   "android.learning.talk_bug_question_1": "What's going wrong, and who does it affect?",
   "android.learning.talk_bug_question_2": "What do you think is causing it?",

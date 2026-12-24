@@ -1,12 +1,17 @@
 package com.emm.mygame.feature.learning.talk
 
 import com.emm.mygame.core.model.learning.talk.TalkPlace
+import com.emm.mygame.core.model.learning.talk.TalkTask
 
 sealed interface TalkIntent {
 
     data object ScreenShown : TalkIntent
 
     data object ScreenHidden : TalkIntent
+
+    data object SomethingElseTapped : TalkIntent
+
+    data class TaskTapped(val task: TalkTask) : TalkIntent
 
     data object RecordTapped : TalkIntent
 

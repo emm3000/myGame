@@ -51,6 +51,7 @@ class TalkScreenTest {
         recorder = Recorder.Ready,
         lost = null,
         isAskingToLeave = false,
+        isPickingTask = false,
     )
 
     private val ended: TalkUiState.Ended = TalkUiState.Ended(
@@ -67,7 +68,7 @@ class TalkScreenTest {
     private val opening: List<String> = listOf("Empieza así:", "Yesterday I worked on…", "Ayer trabajé en…")
 
     @Test
-    fun `before take 1 the page holds the situation, the questions, the opening line and the help`() {
+    fun `before take 1 the page holds the situation, the questions, the opening line, the help and the link`() {
         draw(ready)
 
         assertEquals(
@@ -76,6 +77,7 @@ class TalkScreenTest {
                     "Si te quedas en blanco, lee la siguiente pregunta y respóndela.",
                     "¿Te falta una palabra? Dila en español y sigue.",
                     "No se envía nada. Se queda en este teléfono.",
+                    "Hablar de otra cosa",
                     "Toma 1 de 3. Tienes 60 segundos.",
                     "Grabar",
                 ),

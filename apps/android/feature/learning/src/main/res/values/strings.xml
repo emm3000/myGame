@@ -109,6 +109,7 @@
     <string name="review_wrong">That is not correct.</string>
     <string name="review_yours">Your answer: {answer}</string>
     <string name="talk_about">Talk about this:</string>
+    <string name="talk_another">Talk about something else</string>
     <string name="talk_bug_opening">So, there\'s a bug in…</string>
     <string name="talk_bug_question_1">What\'s going wrong, and who does it affect?</string>
     <string name="talk_bug_question_2">What do you think is causing it?</string>

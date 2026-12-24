@@ -20,11 +20,13 @@ private val previewReady: TalkUiState.Taking = TalkUiState.Taking(
     recorder = Recorder.Ready,
     lost = null,
     isAskingToLeave = false,
+    isPickingTask = false,
 )
 
 private class TalkStates : PreviewParameterProvider<TalkUiState> {
     override val values: Sequence<TalkUiState> = sequenceOf(
         previewReady,
+        previewReady.copy(isPickingTask = true),
         previewReady.copy(recorder = Recorder.Recording(left = 42.seconds)),
         previewReady.copy(recorder = Recorder.Denied),
         previewReady.copy(keptLengths = listOf(58.seconds), lost = TalkUiState.LostTake.Cut, isAskingToLeave = true),

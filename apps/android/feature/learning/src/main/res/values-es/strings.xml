@@ -109,6 +109,7 @@
     <string name="review_wrong">No es correcto.</string>
     <string name="review_yours">Tu respuesta: {answer}</string>
     <string name="talk_about">Habla de esto:</string>
+    <string name="talk_another">Hablar de otra cosa</string>
     <string name="talk_bug_opening">Bueno, hay un bug en…</string>
     <string name="talk_bug_question_1">¿Qué está fallando y a quién afecta?</string>
     <string name="talk_bug_question_2">¿Cuál crees que es la causa?</string>
