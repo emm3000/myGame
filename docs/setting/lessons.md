@@ -1158,6 +1158,61 @@ Round 4 of ADR 064 (#3275), drafted by Claude Opus 5.6: a work lesson, a band le
 | go off | phave | verb | You can't go off to another meeting now! We need you here. | You can't ____ ____ to another meeting now! We need you here. | irse (a hacer algo) | to leave for another place, often to do something there |
 | set out | phave | verb | Did you do everything you set out to do this year? | Did you do everything you ____ ____ to do this year? | proponerse | to decide on a goal and start working to make it happen |
 
+## Lessons 80 to 82
+
+Round 5 of ADR 064 (#3291), drafted by Claude Opus 5.6: a work lesson, a band lesson and a unit lesson, appended at positions 80 to 82, around planning work. No text: `text-10` closed round 4, and a text closes every second round. The owner signs the work words and the units by merging the pull request (ADR 064, section 5).
+
+- **Work words.** Lesson 80 teaches five words of planning work, each with `source: work`: the learner's work names them, and the owner's signature is their evidence. All five are headwords, so none is off-list: *task* (NGSL 854) and *estimate* (999) of band 1, and *request* (1011), *delay* (1310) and *priority* (1793) of band 2, taken ahead of their band. Each still counts in its band. *estimate*, *delay* and *request* are taught as nouns, never as verbs.
+- **Band lesson.** Lesson 81 holds *certainly*, the head of band 1's window in NGSL-Spoken 1.2 order (spoken 306), and four more of its 30: *matter* (317), *water* (346), *door* (353) and *drive* (354). *matter* and *drive* are taught as verbs. Passed over: *perhaps* (312), which every frame of *maybe* takes; *type* (316), which every frame of *kind* takes; and *someone* (328) and *lose* (344), for round 4's reasons.
+- **Readiness.** *pay* is taught by lesson 3, *off* by lesson 28, *line* by lesson 64, *take* by lesson 18, *back* by lesson 11, *go* by lesson 2 and *hold* by lesson 75. *up*, *over* and *on* are frame words admitted at lesson 1.
+- **Order of the units.** Lesson 82 takes PHaVE's *line up* (71), *take back* (72), *go over* (74), *hold on* (77) and *pay off* (78), the five most frequent ready verbs left that share no verb. The ranks and the senses were read on 2026-12-24 in the list its authors publish, outside the repository. Passed over, with the reason:
+  - *turn over* (67): every natural frame of its sense of the highest share, 'hand control to somebody', takes *hand over* as well, two words the learner knows. *pay off* (78) takes its place.
+  - *turn up* (70): *show up* (lesson 62, *aparecer*) fits the frames of its sense of the highest share, a thing that is found, *Don't worry, it'll turn up.*
+  - *clean up* (65): already taught by *clean*'s later frame, *We need to clean up the river.*
+  - *go through* (76) and *hold out* (79): each shares its verb with a unit lesson 82 takes, *go over* and *hold on*.
+  - *go down* (26), *take off* (28), *stand up* (30), *bring back* (44), *look around* (52) and *turn back* (62): out for the reasons lessons 77 to 79 give.
+  - *cut off* (61), *shut down* (66), *slow down* (68), *wind up* (69), *lay out* (73) and *hang up* (75) are not ready: no lesson teaches *cut*, *shut*, *slow*, *wind*, *lay* or *hang*. Nor are the verbs lessons 77 to 79 list as not ready.
+- **Senses.** Each unit is taught in its PHaVE sense of the highest share: *line up*, form a line (75 %); *take back*, take to where it was before (50 %), not regain; *go over*, move towards a place or a person (63 %), not review; *hold on*, not let go (57 %), not wait; *pay off*, pay the whole of what is owed (49 %), not bring a good result (48.5 %).
+- **Pairs with earlier words and units.** *task* against *project* and *job*: the frame names the project the task belongs to, and *job* is *trabajo*. *delay* against *wait*: *We can't have another wait* is not said. *estimate* against *guess*: the gap follows *an*. *matter* against *mind* and *care*: neither takes *it* for its subject here. *take back* against *bring back*: the listener is about to leave, and *bring* is *traer*. *go over* against *go back* (*regresar*) and *come over*: the speaker is not at her house. *line up* against *stand up* and *sit down*: the gloss names the line.
+- **Later frames.** Each of the 15 entries of lessons 77 to 79 gains one later frame, written for lesson 80, or for lesson 81 when it holds a word of lesson 80.
+- **Glosses.** *matter* is glossed *tener importancia*, since *mind* and *care* have *importar*. *delay* is glossed *demora*, the usual word in much of Latin America, where *retraso* is as clear. *certainly* is glossed *sin duda (más formal)*, as *speak* and *suppose* are marked: in speech *definitely* is the more usual word, and no lesson teaches it. *drive* is glossed *manejar*, the Latin American word, not *conducir*. *line up* is glossed *hacer fila*, since *line* has *fila*. *take back* is glossed *llevar de vuelta*, since *go back* has *regresar*. *go over* is glossed *acercarse (a un lugar)*, *hold on* *agarrarse (de algo)*, since *hold* has *sostener*, and *pay off* *terminar de pagar*, since *pay* has *pago*.
+
+### Lesson 80
+
+**Theme:** *Planning the work*, es *Planificar el trabajo*. A work lesson.
+
+| Lemma | Part of speech | Source | NGSL 1.2 rank | Frame | Gapped form | es gloss | Definition |
+|---|---|---|---|---|---|---|---|
+| task | noun | work | 854 | What's the next task on the list for this project? | What's the next ____ on the list for this project? | tarea | a piece of work that someone has to do, often a small part of a bigger job |
+| priority | noun | work | 1793 | This bug is our top priority right now. The report can wait. | This bug is our top ____ right now. The report can wait. | prioridad | the thing that you have to do or deal with before anything else |
+| estimate | noun | work | 999 | It's just an estimate, but the work should take about a month. | It's just an ____, but the work should take about a month. | estimación | what you think the time or the cost of something will be, before you know for sure |
+| delay | noun | work | 1310 | We can't have another delay. The deadline is tomorrow. | We can't have another ____. The deadline is tomorrow. | demora | a time when something happens later than it should |
+| request | noun | work | 1011 | Did they approve your request for a day off? | Did they approve your ____ for a day off? | solicitud | what you say or write when you ask for something, often in an official way |
+
+### Lesson 81
+
+**Theme:** *Somebody at the door*, es *Alguien en la puerta*.
+
+| Lemma | Part of speech | NGSL 1.2 rank | NGSL-Spoken 1.2 rank | Frame | Gapped form | es gloss | Definition |
+|---|---|---|---|---|---|---|---|
+| certainly | adverb | 536 | 306 | You can certainly try, but it won't be easy. | You can ____ try, but it won't be easy. | sin duda (más formal) | a more official way to say that something is true and you are sure about it |
+| matter | verb | 340 | 317 | It doesn't matter who did it. Let's just fix the problem. | It doesn't ____ who did it. Let's just fix the problem. | tener importancia | to be important, or to make a difference |
+| water | noun | 322 | 346 | I'm going to get some water. Do you want some? | I'm going to get some ____. Do you want some? | agua | what people drink most, and what you clean things with |
+| door | noun | 490 | 353 | Can you close the door, please? I'm on a call. | Can you close the ____, please? I'm on a call. | puerta | what you open to go in or out of a room, a house or a car |
+| drive | verb | 387 | 354 | I don't know how to drive, so I walk to work. | I don't know how to ____, so I walk to work. | manejar | to make a car move and go where you want |
+
+### Lesson 82
+
+**Theme:** *Out of the office*, es *Fuera de la oficina*. A unit lesson.
+
+| Unit | Source | Part of speech | Frame | Gapped form | es gloss | Definition |
+|---|---|---|---|---|---|---|
+| pay off | phave | verb | When we pay off the house, we'll have a lot more money every month. | When we ____ ____ the house, we'll have a lot more money every month. | terminar de pagar | to give all the money that you still have to give for something, such as a house |
+| line up | phave | verb | Do we have to line up here, or can we just go in? | Do we have to ____ ____ here, or can we just go in? | hacer fila | to go and stand one behind another to wait for your turn |
+| take back | phave | verb | Before you go, which of these books do you have to take back to the office? | Before you go, which of these books do you have to ____ ____ to the office? | llevar de vuelta | to go away from here with a thing or a person, to the place where they were before |
+| go over | phave | verb | Do you want to go over to her house after work? | Do you want to ____ ____ to her house after work? | acercarse (a un lugar) | to cross a room, a street or a town to get to a person or a place |
+| hold on | phave | verb | Hold on to my hand. There are a lot of people here. | ____ ____ to my hand. There are a lot of people here. | agarrarse (de algo) | (followed by to) to keep your hand on something or someone and not let go |
+
 ## Texts
 
 One text closes each run of four band lessons from lesson 31 through lesson 66 (ADR 049, #1273, #1276), and from lesson 68 one closes every second round, written for its band lesson (ADR 064). It holds every card word of the last four lessons that are no unit lesson, up to and including its `fromLessonId`: four band lessons through lesson 66, two work lessons and two band lessons from lesson 68, in any form the grammar admits, and no token unknown at its lesson. The gate checks both. Its length, 80 to 150 tokens in band 1 as `tokensOf` counts the title and the sentences, is checked by the review of check 7. Each text is told in the first person and names no one: through `text-8` by someone who lives in the town, and from `text-9` by someone at the workplace of `workplace.md`.
