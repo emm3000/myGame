@@ -3,6 +3,7 @@ package com.emm.mygame.feature.lessons.words
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.voice.PhoneRecorder
 import com.emm.mygame.core.model.voice.PhoneSound
+import com.emm.mygame.core.model.voice.TakeName
 import com.emm.mygame.core.testing.FakePhoneRecorder
 import com.emm.mygame.core.testing.FakePhoneVoice
 import com.emm.mygame.core.testing.FakeLearnerRepository
@@ -170,9 +171,9 @@ private class MicrophoneSeenAtPlay(private val recorder: FakePhoneRecorder) : Ph
     val wasOpenAtPlays: List<Boolean>
         get() = _wasOpenAtPlays.toList()
 
-    override fun play(frame: String): PhoneSound {
+    override fun play(take: TakeName): PhoneSound {
         _wasOpenAtPlays += recorder.isRecording
-        return recorder.play(frame)
+        return recorder.play(take)
     }
 }
 

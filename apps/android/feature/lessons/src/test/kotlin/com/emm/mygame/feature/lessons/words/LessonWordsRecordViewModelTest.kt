@@ -3,6 +3,7 @@ package com.emm.mygame.feature.lessons.words
 import app.cash.turbine.test
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.voice.PhoneRecorder
+import com.emm.mygame.core.model.voice.TakeName
 import com.emm.mygame.core.testing.FakePhoneRecorder
 import com.emm.mygame.core.testing.FakePhoneVoice
 import com.emm.mygame.core.testing.FakeLearnerRepository
@@ -396,8 +397,8 @@ private class VoiceHearingRecorder(
     val voiceHeardAtStarts: List<Boolean>
         get() = _voiceHeardAtStarts.toList()
 
-    override suspend fun record(frame: String, longest: Duration, onEnded: () -> Unit): Boolean {
+    override suspend fun record(take: TakeName, longest: Duration, onEnded: () -> Unit): Boolean {
         _voiceHeardAtStarts += voice.isSpeaking
-        return recorder.record(frame, longest, onEnded)
+        return recorder.record(take, longest, onEnded)
     }
 }

@@ -3,6 +3,7 @@ package com.emm.mygame.core.ui.voice
 import com.emm.mygame.core.model.voice.PhoneRecorder
 import com.emm.mygame.core.model.voice.PhoneSound
 import com.emm.mygame.core.model.voice.PhoneVoice
+import com.emm.mygame.core.model.voice.TakeName
 import com.emm.mygame.core.ui.voice.VoiceControlsState.Sounding
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -41,7 +42,7 @@ internal class FrameSounds(
     }
 
     fun tapPlayTake(frame: SpokenFrame, closeMicrophone: suspend () -> Unit) {
-        startOrStop(recorder.isSounding.value, closeMicrophone) { recorder.play(frame.text) }
+        startOrStop(recorder.isSounding.value, closeMicrophone) { recorder.play(TakeName.OfFrame(frame.text)) }
     }
 
     fun silenceOwn() {

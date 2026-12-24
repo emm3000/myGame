@@ -2,7 +2,10 @@ package com.emm.mygame.core.testing
 
 import com.emm.mygame.core.model.voice.PhoneRecorder
 import com.emm.mygame.core.model.voice.PhoneSound
+import com.emm.mygame.core.model.voice.TakeEnd
+import com.emm.mygame.core.model.voice.TakeName
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -18,7 +21,9 @@ class FakePhoneRecorder(isAllowed: Boolean) : PhoneRecorder {
 
     private var recording: Recording? = null
 
-    private val takes: MutableMap<String, Int> = mutableMapOf()
+    private var heard: Duration = 12.seconds
+
+    private val takes: MutableMap<TakeName, Int> = mutableMapOf()
 
     private var playRequests: Int = 0
 
@@ -43,7 +48,10 @@ class FakePhoneRecorder(isAllowed: Boolean) : PhoneRecorder {
         private set
 
     val heldFrames: Set<String>
-        get() = takes.keys.toSet()
+        get() = takes.keys.filterIsInstance<TakeName.OfFrame>().map(TakeName.OfFrame::frame).toSet()
+
+    val heldTalkTakes: Set<TakeName.OfTalk>
+        get() = takes.keys.filterIsInstance<TakeName.OfTalk>().toSet()
 
     val played: List<Int>
         get() = _played.toList()
@@ -60,8 +68,16 @@ class FakePhoneRecorder(isAllowed: Boolean) : PhoneRecorder {
     }
 
     fun holdTake(frame: String) {
+        holdTake(TakeName.OfFrame(frame))
+    }
+
+    fun holdTake(take: TakeName) {
         takeCount += 1
-        takes[frame] = takeCount
+        takes[take] = takeCount
+    }
+
+    fun hear(length: Duration) {
+        heard = length
     }
 
     fun reachLongest() {
@@ -82,23 +98,23 @@ class FakePhoneRecorder(isAllowed: Boolean) : PhoneRecorder {
         queue.resume()
     }
 
-    override suspend fun holdsTake(frame: String): Boolean = queue.answerOf { frame in takes }
+    override suspend fun holdsTake(take: TakeName): Boolean = queue.answerOf { take in takes }
 
-    override suspend fun record(frame: String, longest: Duration, onEnded: () -> Unit): Boolean = queue.answerOf {
+    override suspend fun record(take: TakeName, longest: Duration, onEnded: () -> Unit): Boolean = queue.answerOf {
         finishPlaying()
         _longests += longest
         if (microphone == Microphone.Busy) return@answerOf false
         takeCount += 1
-        recording = Recording(frame, takeCount, onEnded)
+        recording = Recording(take, takeCount, onEnded)
         true
     }
 
-    override suspend fun stop(): Boolean = queue.answerOf {
-        val stopped: Recording = recording ?: return@answerOf false
+    override suspend fun stop(): TakeEnd = queue.answerOf {
+        val stopped: Recording = recording ?: return@answerOf TakeEnd.Cut
         recording = null
-        if (microphone == Microphone.Silent) return@answerOf false
-        takes[stopped.frame] = stopped.take
-        true
+        if (microphone == Microphone.Silent) return@answerOf TakeEnd.Cut
+        takes[stopped.name] = stopped.take
+        TakeEnd.Kept(heard)
     }
 
     override suspend fun dropTake() {
@@ -110,13 +126,13 @@ class FakePhoneRecorder(isAllowed: Boolean) : PhoneRecorder {
         _isSounding.value = false
     }
 
-    override fun play(frame: String): PhoneSound {
+    override fun play(take: TakeName): PhoneSound {
         playRequests += 1
         val request: Int = playRequests
         _isSounding.value = false
         queue.run {
-            val take: Int = takes[frame] ?: return@run
-            _played += take
+            val held: Int = takes[take] ?: return@run
+            _played += held
             isPlaying = true
             _isSounding.value = true
         }
@@ -126,6 +142,13 @@ class FakePhoneRecorder(isAllowed: Boolean) : PhoneRecorder {
     override fun stopPlaying() {
         _isSounding.value = false
         queue.run(::finishPlaying)
+    }
+
+    override fun delete(takes: Set<TakeName>) {
+        queue.run {
+            if (recording?.name in takes) recording = null
+            this.takes -= takes
+        }
     }
 
     override fun deleteTakes() {
@@ -138,7 +161,7 @@ class FakePhoneRecorder(isAllowed: Boolean) : PhoneRecorder {
 
     enum class Microphone { Hearing, Busy, Silent }
 
-    private data class Recording(val frame: String, val take: Int, val onEnded: () -> Unit)
+    private data class Recording(val name: TakeName, val take: Int, val onEnded: () -> Unit)
 }
 
 private class PausableQueue {

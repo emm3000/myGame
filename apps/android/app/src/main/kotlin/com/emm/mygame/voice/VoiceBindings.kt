@@ -28,6 +28,7 @@ val voiceBindings: Module
                 newRecorder = { mediaRecorderOf(androidContext()) },
                 newPlayer = ::MediaPlayer,
                 dispatcher = Dispatchers.IO,
+                lengthOf = ::recordedLengthOf,
             )
         } bind PhoneRecorder::class
     }

@@ -8,6 +8,8 @@ import android.media.MediaRecorder
 import androidx.core.content.ContextCompat
 import com.emm.mygame.core.model.voice.PhoneRecorder
 import com.emm.mygame.core.model.voice.PhoneSound
+import com.emm.mygame.core.model.voice.TakeEnd
+import com.emm.mygame.core.model.voice.TakeName
 import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
@@ -24,6 +26,7 @@ internal class MediaPhoneRecorder(
     private val newRecorder: () -> MediaRecorder,
     private val newPlayer: () -> MediaPlayer,
     dispatcher: CoroutineDispatcher,
+    private val lengthOf: (File) -> Duration?,
 ) : PhoneRecorder {
 
     private val queue: CoroutineScope = CoroutineScope(SupervisorJob() + dispatcher.limitedParallelism(1))
@@ -45,26 +48,34 @@ internal class MediaPhoneRecorder(
 
     override val isSounding: StateFlow<Boolean> = mark.isSounding
 
-    override suspend fun holdsTake(frame: String): Boolean = answerOf { takeOf(frame).exists() }
+    override suspend fun holdsTake(take: TakeName): Boolean = answerOf { fileOf(take).exists() }
 
-    override suspend fun record(frame: String, longest: Duration, onEnded: () -> Unit): Boolean =
-        answerOf { hasStartedTake(frame, longest, onEnded) }
+    override suspend fun record(take: TakeName, longest: Duration, onEnded: () -> Unit): Boolean =
+        answerOf { hasStartedTake(take, longest, onEnded) }
 
-    override suspend fun stop(): Boolean = answerOf(::hasKeptTake)
+    override suspend fun stop(): TakeEnd = answerOf(::endTake)
 
     override suspend fun dropTake() {
         answerOf(::dropUnfinishedTake)
     }
 
-    override fun play(frame: String): PhoneSound {
+    override fun play(take: TakeName): PhoneSound {
         val request: Int = mark.newRequest()
-        queue.launch { startPlaying(frame, request) }
+        queue.launch { startPlaying(take, request) }
         return PhoneSound { if (mark.isLatest(request)) stopPlaying() }
     }
 
     override fun stopPlaying() {
         mark.newRequest()
         queue.launch { dropPlaying() }
+    }
+
+    override fun delete(takes: Set<TakeName>) {
+        queue.launch {
+            if (playing?.take in takes) dropPlaying()
+            if (recording == null || recording?.take in takes) dropUnfinishedTake()
+            takes.forEach { take: TakeName -> fileOf(take).delete() }
+        }
     }
 
     override fun deleteTakes() {
@@ -77,13 +88,13 @@ internal class MediaPhoneRecorder(
 
     private suspend fun <T> answerOf(work: () -> T): T = queue.async { work() }.await()
 
-    private fun hasStartedTake(frame: String, longest: Duration, onEnded: () -> Unit): Boolean {
+    private fun hasStartedTake(take: TakeName, longest: Duration, onEnded: () -> Unit): Boolean {
         dropPlaying()
         takes.mkdirs()
         val started: MediaRecorder = newRecorder()
         val tellEnded: (MediaRecorder) -> Unit = { ended: MediaRecorder -> if (isRecordingWith(ended)) onEnded() }
         val dropFailed: (MediaRecorder) -> Unit = { failed: MediaRecorder -> dropFailedTake(failed, onEnded) }
-        recording = Recording(started, takeOf(frame))
+        recording = Recording(started, take)
         if (started.hasStartedInto(unfinishedTake, longest, tellEnded, dropFailed)) return true
         dropRecording()
         return false
@@ -97,12 +108,14 @@ internal class MediaPhoneRecorder(
 
     private fun isRecordingWith(recorder: MediaRecorder): Boolean = recording?.recorder === recorder
 
-    private fun hasKeptTake(): Boolean {
-        val stopped: Recording = recording ?: return false
+    private fun endTake(): TakeEnd {
+        val stopped: Recording = recording ?: return TakeEnd.Cut
         recording = null
         val isTakeHeard: Boolean = stopped.recorder.hasHeardTake()
         stopped.recorder.release()
-        return isTakeHeard && unfinishedTake.renameTo(stopped.take)
+        if (!isTakeHeard) return TakeEnd.Cut
+        val length: Duration = lengthOf(unfinishedTake) ?: return TakeEnd.Cut.also { unfinishedTake.delete() }
+        return if (unfinishedTake.renameTo(fileOf(stopped.take))) TakeEnd.Kept(length) else TakeEnd.Cut
     }
 
     private fun dropUnfinishedTake() {
@@ -115,12 +128,12 @@ internal class MediaPhoneRecorder(
         recording = null
     }
 
-    private fun startPlaying(frame: String, request: Int) {
+    private fun startPlaying(take: TakeName, request: Int) {
         dropPlaying()
         val player: MediaPlayer = newPlayer()
         val releaseEnded: (MediaPlayer) -> Unit = { ended: MediaPlayer -> queue.launch { release(ended) } }
-        if (!player.hasStartedFrom(takeOf(frame), onEnd = releaseEnded)) return player.release()
-        playing = Playing(player, request)
+        if (!player.hasStartedFrom(fileOf(take), onEnd = releaseEnded)) return player.release()
+        playing = Playing(player, request, take)
         mark.started(request)
     }
 
@@ -136,11 +149,16 @@ internal class MediaPhoneRecorder(
         ended.release()
     }
 
-    private fun takeOf(frame: String): File = File(takes, "${sha256Of(frame)}.m4a")
+    private fun fileOf(take: TakeName): File = File(takes, "${fileNameOf(take)}.m4a")
 
-    private class Recording(val recorder: MediaRecorder, val take: File)
+    private class Recording(val recorder: MediaRecorder, val take: TakeName)
 
-    private class Playing(val player: MediaPlayer, val request: Int)
+    private class Playing(val player: MediaPlayer, val request: Int, val take: TakeName)
+}
+
+private fun fileNameOf(take: TakeName): String = when (take) {
+    is TakeName.OfFrame -> sha256Of(take.frame)
+    is TakeName.OfTalk -> "talk-${take.task.name}-${take.place.name}"
 }
 
 private fun sha256Of(frame: String): String =

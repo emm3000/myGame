@@ -3,6 +3,7 @@ package com.emm.mygame.voice
 import android.app.Application
 import android.media.MediaPlayer
 import android.media.MediaRecorder
+import com.emm.mygame.core.model.voice.TakeName
 import java.io.File
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineStart
@@ -33,6 +34,7 @@ class MediaPhoneRecorderEndedTakeTest {
         newRecorder = { HearingRecorder(application).also(recorders::add) },
         newPlayer = ::MediaPlayer,
         dispatcher = StandardTestDispatcher(testScheduler),
+        lengthOf = { 2.seconds },
     )
 
     private fun TestScope.ask(ask: suspend () -> Unit) {
@@ -42,7 +44,7 @@ class MediaPhoneRecorderEndedTakeTest {
     @Test
     fun `tells when the take recording reaches its longest`() = runTest {
         var longestCount: Int = 0
-        phoneRecorder().record(HOME_FRAME, longest = 15.seconds, onEnded = { longestCount += 1 })
+        phoneRecorder().record(homeFrame, longest = 15.seconds, onEnded = { longestCount += 1 })
 
         reachLongest(recorders.single())
 
@@ -53,7 +55,7 @@ class MediaPhoneRecorderEndedTakeTest {
     fun `tells nothing when a take already stopped reaches its longest`() = runTest {
         var longestCount: Int = 0
         val phone: MediaPhoneRecorder = phoneRecorder()
-        phone.record(HOME_FRAME, longest = 15.seconds, onEnded = { longestCount += 1 })
+        phone.record(homeFrame, longest = 15.seconds, onEnded = { longestCount += 1 })
         val stopped: MediaRecorder = recorders.single()
         val listener: MediaRecorder.OnInfoListener? = shadowOf(stopped).infoListener
         phone.stop()
@@ -66,7 +68,7 @@ class MediaPhoneRecorderEndedTakeTest {
     @Test
     fun `a recorder error ends the take, releases the microphone and puts Record back`() = runTest {
         var endedCount: Int = 0
-        phoneRecorder().record(HOME_FRAME, longest = 15.seconds, onEnded = { endedCount += 1 })
+        phoneRecorder().record(homeFrame, longest = 15.seconds, onEnded = { endedCount += 1 })
 
         failRecording(recorders.single())
         runCurrent()
@@ -81,7 +83,7 @@ class MediaPhoneRecorderEndedTakeTest {
     fun `tells nothing when a take already stopped fails`() = runTest {
         var endedCount: Int = 0
         val phone: MediaPhoneRecorder = phoneRecorder()
-        phone.record(HOME_FRAME, longest = 15.seconds, onEnded = { endedCount += 1 })
+        phone.record(homeFrame, longest = 15.seconds, onEnded = { endedCount += 1 })
         val stopped: MediaRecorder = recorders.single()
         val listener: MediaRecorder.OnErrorListener? = shadowOf(stopped).errorListener
         phone.stop()
@@ -94,9 +96,9 @@ class MediaPhoneRecorderEndedTakeTest {
     @Test
     fun `a take that fails while it stops leaves the next take recording`() = runTest {
         val phone: MediaPhoneRecorder = phoneRecorder()
-        phone.record(HOME_FRAME, longest = 15.seconds, onEnded = {})
+        phone.record(homeFrame, longest = 15.seconds, onEnded = {})
         ask { phone.stop() }
-        ask { phone.record(WATER_FRAME, longest = 15.seconds, onEnded = {}) }
+        ask { phone.record(waterFrame, longest = 15.seconds, onEnded = {}) }
 
         failRecording(recorders.single())
         runCurrent()
@@ -113,6 +115,6 @@ private fun failRecording(recorder: MediaRecorder) {
     shadowOf(recorder).errorListener?.onError(recorder, MediaRecorder.MEDIA_RECORDER_ERROR_UNKNOWN, 0)
 }
 
-private const val HOME_FRAME: String = "This is my home."
+private val homeFrame: TakeName = TakeName.OfFrame("This is my home.")
 
-private const val WATER_FRAME: String = "I drink water."
+private val waterFrame: TakeName = TakeName.OfFrame("I drink water.")
