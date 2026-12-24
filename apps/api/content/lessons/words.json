@@ -9094,6 +9094,11 @@
       {
         "frame": "What's the next task on the list for this project?",
         "gappedFrame": "What's the next ____ on the list for this project?"
+      },
+      {
+        "fromLessonId": "lesson-83",
+        "frame": "Which task should I do first, the report or the emails?",
+        "gappedFrame": "Which ____ should I do first, the report or the emails?"
       }
     ],
     "gloss": {
@@ -9111,6 +9116,11 @@
         "frame": "This bug is our top priority right now. The report can wait.",
         "gappedFrame": "This bug is our top ____ right now. The report can wait.",
         "noCardSense": ["right"]
+      },
+      {
+        "fromLessonId": "lesson-83",
+        "frame": "My family is my top priority, so I can't work every night.",
+        "gappedFrame": "My family is my top ____, so I can't work every night."
       }
     ],
     "gloss": {
@@ -9128,6 +9138,11 @@
         "frame": "It's just an estimate, but the work should take about a month.",
         "gappedFrame": "It's just an ____, but the work should take about a month.",
         "noCardSense": ["just", "work", "take"]
+      },
+      {
+        "fromLessonId": "lesson-83",
+        "frame": "Can you give me an estimate before you fix my car?",
+        "gappedFrame": "Can you give me an ____ before you fix my car?"
       }
     ],
     "gloss": {
@@ -9144,6 +9159,12 @@
       {
         "frame": "We can't have another delay. The deadline is tomorrow.",
         "gappedFrame": "We can't have another ____. The deadline is tomorrow."
+      },
+      {
+        "fromLessonId": "lesson-83",
+        "frame": "There was a delay at the station, so I'll be home late.",
+        "gappedFrame": "There was a ____ at the station, so I'll be home late.",
+        "noCardSense": ["there"]
       }
     ],
     "gloss": {
@@ -9161,6 +9182,11 @@
         "frame": "Did they approve your request for a day off?",
         "gappedFrame": "Did they approve your ____ for a day off?",
         "noCardSense": ["off"]
+      },
+      {
+        "fromLessonId": "lesson-83",
+        "frame": "Where do I send a request for a new phone?",
+        "gappedFrame": "Where do I send a ____ for a new phone?"
       }
     ],
     "gloss": {
@@ -9176,6 +9202,11 @@
       {
         "frame": "You can certainly try, but it won't be easy.",
         "gappedFrame": "You can ____ try, but it won't be easy."
+      },
+      {
+        "fromLessonId": "lesson-84",
+        "frame": "That's certainly one solution. Do we have any others?",
+        "gappedFrame": "That's ____ one solution. Do we have any others?"
       }
     ],
     "gloss": {
@@ -9192,6 +9223,11 @@
         "frame": "It doesn't matter who did it. Let's just fix the problem.",
         "gappedFrame": "It doesn't ____ who did it. Let's just fix the problem.",
         "noCardSense": ["let", "just"]
+      },
+      {
+        "fromLessonId": "lesson-83",
+        "frame": "Does it matter which door we use?",
+        "gappedFrame": "Does it ____ which door we use?"
       }
     ],
     "gloss": {
@@ -9208,6 +9244,11 @@
         "frame": "I'm going to get some water. Do you want some?",
         "gappedFrame": "I'm going to get some ____. Do you want some?",
         "noCardSense": ["going", "get"]
+      },
+      {
+        "fromLessonId": "lesson-83",
+        "frame": "Did you bring enough water for everybody?",
+        "gappedFrame": "Did you bring enough ____ for everybody?"
       }
     ],
     "gloss": {
@@ -9224,6 +9265,12 @@
         "frame": "Can you close the door, please? I'm on a call.",
         "gappedFrame": "Can you close the ____, please? I'm on a call.",
         "noCardSense": ["call"]
+      },
+      {
+        "fromLessonId": "lesson-83",
+        "frame": "There's somebody at the door. Can you see who it is?",
+        "gappedFrame": "There's somebody at the ____. Can you see who it is?",
+        "noCardSense": ["there"]
       }
     ],
     "gloss": {
@@ -9240,6 +9287,11 @@
         "frame": "I don't know how to drive, so I walk to work.",
         "gappedFrame": "I don't know how to ____, so I walk to work.",
         "noCardSense": ["work"]
+      },
+      {
+        "fromLessonId": "lesson-83",
+        "frame": "You drive, and I'll look at the map.",
+        "gappedFrame": "You ____, and I'll look at the map."
       }
     ],
     "gloss": {
@@ -9256,6 +9308,12 @@
       {
         "frame": "When we pay off the house, we'll have a lot more money every month.",
         "gappedFrame": "When we ____ ____ the house, we'll have a lot more money every month."
+      },
+      {
+        "fromLessonId": "lesson-83",
+        "frame": "I can't get a new phone until I pay off this one.",
+        "gappedFrame": "I can't get a new phone until I ____ ____ this one.",
+        "noCardSense": ["get", "one"]
       }
     ],
     "gloss": {
@@ -9273,6 +9331,12 @@
         "frame": "Do we have to line up here, or can we just go in?",
         "gappedFrame": "Do we have to ____ ____ here, or can we just go in?",
         "noCardSense": ["just", "go"]
+      },
+      {
+        "fromLessonId": "lesson-83",
+        "frame": "Okay, kids, line up at the door. It's time to go.",
+        "gappedFrame": "Okay, kids, ____ ____ at the door. It's time to go.",
+        "noCardSense": ["okay", "time"]
       }
     ],
     "gloss": {
@@ -9290,6 +9354,12 @@
         "frame": "I have to take back this phone before they close. It doesn't work.",
         "gappedFrame": "I have to ____ ____ this phone before they close. It doesn't work.",
         "noCardSense": ["before", "work"]
+      },
+      {
+        "fromLessonId": "lesson-83",
+        "frame": "Are you going to the school today? Can you take back the books we used last week?",
+        "gappedFrame": "Are you going to the school today? Can you ____ ____ the books we used last week?",
+        "noCardSense": ["last"]
       }
     ],
     "gloss": {
@@ -9306,6 +9376,12 @@
       {
         "frame": "Do you still go over to her house a lot?",
         "gappedFrame": "Do you still ____ ____ to her house a lot?"
+      },
+      {
+        "fromLessonId": "lesson-83",
+        "frame": "Do you see that woman with the map? Let's go over and help her.",
+        "gappedFrame": "Do you see that woman with the map? Let's ____ ____ and help her.",
+        "noCardSense": ["let"]
       }
     ],
     "gloss": {
@@ -9323,11 +9399,258 @@
         "frame": "Hold on to my hand. There are a lot of people here.",
         "gappedFrame": "____ ____ to my hand. There are a lot of people here.",
         "noCardSense": ["there"]
+      },
+      {
+        "fromLessonId": "lesson-83",
+        "frame": "You'll have to hold on to something when the truck starts moving.",
+        "gappedFrame": "You'll have to ____ ____ to something when the truck starts moving.",
+        "noCardSense": ["moving"]
       }
     ],
     "gloss": {
       "es": "agarrarse (de algo)"
     },
     "definition": "(followed by to) to keep your hand on something or someone and not let go"
+  },
+  {
+    "id": "word-406",
+    "lemma": "explain",
+    "partOfSpeech": "verb",
+    "source": "work",
+    "frames": [
+      {
+        "frame": "Can you explain to me how the new system works?",
+        "gappedFrame": "Can you ____ to me how the new system works?",
+        "noCardSense": ["works"]
+      }
+    ],
+    "gloss": {
+      "es": "explicar"
+    },
+    "definition": "to make something clear or easy to understand by saying more about it"
+  },
+  {
+    "id": "word-407",
+    "lemma": "suggest",
+    "partOfSpeech": "verb",
+    "source": "work",
+    "frames": [
+      {
+        "frame": "What do you suggest we do about this delay?",
+        "gappedFrame": "What do you ____ we do about this delay?"
+      }
+    ],
+    "gloss": {
+      "es": "sugerir"
+    },
+    "definition": "to tell people about an idea or a plan that you think they should try"
+  },
+  {
+    "id": "word-408",
+    "lemma": "discuss",
+    "partOfSpeech": "verb",
+    "source": "work",
+    "frames": [
+      {
+        "frame": "Can we discuss this tomorrow? I'm late for another meeting.",
+        "gappedFrame": "Can we ____ this tomorrow? I'm late for another meeting.",
+        "noCardSense": ["late", "meeting"]
+      }
+    ],
+    "gloss": {
+      "es": "discutir (un tema)"
+    },
+    "definition": "to talk about something with other people, often before you make a decision"
+  },
+  {
+    "id": "word-409",
+    "lemma": "solution",
+    "partOfSpeech": "noun",
+    "source": "work",
+    "frames": [
+      {
+        "frame": "We need a better solution to this problem. Do you have any ideas?",
+        "gappedFrame": "We need a better ____ to this problem. Do you have any ideas?"
+      }
+    ],
+    "gloss": {
+      "es": "solución"
+    },
+    "definition": "a way to fix a problem or to deal with something hard"
+  },
+  {
+    "id": "word-410",
+    "lemma": "opinion",
+    "partOfSpeech": "noun",
+    "source": "work",
+    "frames": [
+      {
+        "frame": "In my opinion, we should fix the bug before we deploy.",
+        "gappedFrame": "In my ____, we should fix the bug before we deploy."
+      }
+    ],
+    "gloss": {
+      "es": "opinión"
+    },
+    "definition": "what you think or believe about something, which other people may not agree with"
+  },
+  {
+    "id": "word-411",
+    "lemma": "perhaps",
+    "partOfSpeech": "adverb",
+    "frames": [
+      {
+        "frame": "Perhaps we should ask the team before we change anything.",
+        "gappedFrame": "____ we should ask the team before we change anything."
+      }
+    ],
+    "gloss": {
+      "es": "tal vez (más formal)"
+    },
+    "definition": "used to say that something may be true or may be a good idea, more at work than with friends"
+  },
+  {
+    "id": "word-412",
+    "lemma": "decide",
+    "partOfSpeech": "verb",
+    "frames": [
+      {
+        "frame": "I can't decide. Can you pick for me?",
+        "gappedFrame": "I can't ____. Can you pick for me?"
+      }
+    ],
+    "gloss": {
+      "es": "decidir"
+    },
+    "definition": "to choose one thing or another after you think about it"
+  },
+  {
+    "id": "word-413",
+    "lemma": "sound",
+    "partOfSpeech": "verb",
+    "frames": [
+      {
+        "frame": "We can talk about it tomorrow morning. How does that sound?",
+        "gappedFrame": "We can talk about it tomorrow morning. How does that ____?"
+      }
+    ],
+    "gloss": {
+      "es": "sonar (bien o mal)"
+    },
+    "definition": "to seem good, bad or right when you hear or read about it"
+  },
+  {
+    "id": "word-414",
+    "lemma": "train",
+    "partOfSpeech": "noun",
+    "frames": [
+      {
+        "frame": "What time does the next train leave?",
+        "gappedFrame": "What time does the next ____ leave?",
+        "noCardSense": ["time"]
+      }
+    ],
+    "gloss": {
+      "es": "tren"
+    },
+    "definition": "something very long that takes a lot of people from one station to another"
+  },
+  {
+    "id": "word-415",
+    "lemma": "order",
+    "partOfSpeech": "verb",
+    "frames": [
+      {
+        "frame": "Are you ready to order, or do you need another minute?",
+        "gappedFrame": "Are you ready to ____, or do you need another minute?"
+      }
+    ],
+    "gloss": {
+      "es": "pedir (comida)"
+    },
+    "definition": "to ask for food or for something else that you are going to pay for"
+  },
+  {
+    "id": "word-416",
+    "lemma": "go through",
+    "partOfSpeech": "verb",
+    "source": "phave",
+    "frames": [
+      {
+        "frame": "We all go through hard times. It's okay to ask for help.",
+        "gappedFrame": "We all ____ ____ hard times. It's okay to ask for help.",
+        "noCardSense": ["times"]
+      }
+    ],
+    "gloss": {
+      "es": "pasar por (algo difícil)"
+    },
+    "definition": "to have a lot of problems or something bad in your life for some time"
+  },
+  {
+    "id": "word-417",
+    "lemma": "break up",
+    "partOfSpeech": "verb",
+    "source": "phave",
+    "frames": [
+      {
+        "frame": "Do you think people can break up and still be friends?",
+        "gappedFrame": "Do you think people can ____ ____ and still be friends?"
+      }
+    ],
+    "gloss": {
+      "es": "terminar (una relación)"
+    },
+    "definition": "to end a love relationship and stop being together"
+  },
+  {
+    "id": "word-418",
+    "lemma": "bring out",
+    "partOfSpeech": "verb",
+    "source": "phave",
+    "frames": [
+      {
+        "frame": "You're a great manager. You really bring out the best in people.",
+        "gappedFrame": "You're a great manager. You really ____ ____ the best in people."
+      }
+    ],
+    "gloss": {
+      "es": "sacar (una cualidad)"
+    },
+    "definition": "to make a quality that is already in a person or a thing easier to see"
+  },
+  {
+    "id": "word-419",
+    "lemma": "build up",
+    "partOfSpeech": "verb",
+    "source": "phave",
+    "frames": [
+      {
+        "frame": "I want to build up some experience before I look for another job.",
+        "gappedFrame": "I want to ____ ____ some experience before I look for another job.",
+        "noCardSense": ["look"]
+      }
+    ],
+    "gloss": {
+      "es": "acumular (poco a poco)"
+    },
+    "definition": "to get more and more of something, a little at a time"
+  },
+  {
+    "id": "word-420",
+    "lemma": "get down",
+    "partOfSpeech": "verb",
+    "source": "phave",
+    "frames": [
+      {
+        "frame": "Okay, everybody's here. Let's get down to business.",
+        "gappedFrame": "Okay, everybody's here. Let's ____ ____ to business.",
+        "noCardSense": ["okay", "let", "business"]
+      }
+    ],
+    "gloss": {
+      "es": "ponerse en serio (con algo)"
+    },
+    "definition": "(followed by to) to start to work on something in a serious way"
   }
 ]

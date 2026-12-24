@@ -197,5 +197,27 @@
       "I have to give the new company an answer tomorrow."
     ],
     "noCardSense": ["last", "took", "one", "take", "work"]
+  },
+  {
+    "id": "text-11",
+    "fromLessonId": "lesson-84",
+    "title": "A Late Start",
+    "sentences": [
+      "Today we had to discuss a request from another company.",
+      "It's our top priority, so I wanted to be at the office early.",
+      "But there was a delay at the station, and my train was an hour late.",
+      "A woman on my team had to drive over and pick me up.",
+      "When I opened the office door, everybody was already talking.",
+      "I got some water and said I was sorry.",
+      "My manager said it didn't matter.",
+      "She wanted my opinion.",
+      "I had to explain each task in the plan and give the team an estimate.",
+      "The work would certainly take more than a month, and that was too long.",
+      "Then somebody suggested a solution.",
+      "Perhaps we could build a small part first and show it to the company next week.",
+      "That sounded good, but we didn't decide today.",
+      "After the meeting, we ordered some food."
+    ],
+    "noCardSense": ["there", "late", "pick", "opened", "got", "take", "meeting", "work"]
   }
 ]
