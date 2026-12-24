@@ -11249,13 +11249,12 @@
     "source": "phave",
     "frames": [
       {
-        "frame": "She's great. Friends like that don't come along every day.",
-        "gappedFrame": "She's great. Friends like that don't ____ ____ every day.",
-        "noCardSense": ["like"]
+        "frame": "You have a great family. When did your first kid come along?",
+        "gappedFrame": "You have a great family. When did your first kid ____ ____?"
       }
     ],
     "gloss": {
-      "es": "llegar (a la vida de alguien; parecido a «come around»)"
+      "es": "llegar (a la vida de alguien)"
     },
     "definition": "to start to be part of your life, as a new person or a new job, often when you did not expect it"
   },
