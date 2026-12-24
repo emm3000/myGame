@@ -47,6 +47,7 @@ sealed interface ReviewUiState {
         val card: ReviewCard,
         val step: ReviewStep,
         val isDealtFromStack: Boolean,
+        val isBackInDoubt: Boolean = false,
     ) : ReviewUiState {
 
         val isBusy: Boolean
