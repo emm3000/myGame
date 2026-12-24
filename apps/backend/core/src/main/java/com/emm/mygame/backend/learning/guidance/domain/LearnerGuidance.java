@@ -3,7 +3,6 @@ package com.emm.mygame.backend.learning.guidance.domain;
 import com.emm.mygame.backend.learning.curriculum.domain.BandCatalog;
 import com.emm.mygame.backend.learning.curriculum.domain.Lesson;
 import com.emm.mygame.backend.learning.curriculum.domain.LessonCatalog;
-import com.emm.mygame.backend.learning.curriculum.domain.PlacedOutBands;
 import com.emm.mygame.backend.learning.curriculum.domain.Stage;
 import com.emm.mygame.backend.learning.frames.domain.OpenTexts;
 import com.emm.mygame.backend.learning.frames.domain.TextCatalog;
@@ -32,22 +31,16 @@ public class LearnerGuidance {
   }
 
   public OpenTexts findOpenTexts(LearnerSnapshot snapshot) {
-    StoredLearner learner = snapshot.learner();
-    Stage stage =
-        Stage.of(
-            lessonCatalog.lessons(),
-            learner.heldWordIds(),
-            PlacedOutBands.of(learner.placementScores()),
-            bandCatalog);
+    Stage stage = snapshot.learner().findStage(lessonCatalog, bandCatalog);
     return OpenTexts.of(textCatalog.texts(), stage);
   }
 
   public LearnerNextStep chooseNextStep(LearnerSnapshot snapshot) {
     StoredLearner learner = snapshot.learner();
     List<Lesson> curriculum = lessonCatalog.lessons();
-    PlacedOutBands placedOutBands = PlacedOutBands.of(learner.placementScores());
     UnfinishedLessons unfinishedLessons =
-        UnfinishedLessons.of(curriculum, learner.heldWordIds(), placedOutBands, bandCatalog);
+        UnfinishedLessons.of(
+            curriculum, learner.heldWordIds(), learner.placedOutBands(), bandCatalog);
 
     DueCards dueCards = reviewCalendar.dueCardsAt(learner.cards(), snapshot.readAt());
     if (!dueCards.isEmpty()) {

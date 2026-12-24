@@ -38,8 +38,12 @@ public record FrameDraw(Stage stage) {
         word.laterFrames().stream()
             .filter(this::isReached)
             .map(LaterFrame::wordFrame)
-            .filter(frame -> frame != recalled);
+            .filter(frame -> !isSameEntry(frame, recalled));
     return Stream.concat(Stream.of(word.anchorFrame()), laterFrames).toList();
+  }
+
+  private static boolean isSameEntry(WordFrame frame, WordFrame recalled) {
+    return frame == recalled;
   }
 
   private boolean isReached(LaterFrame laterFrame) {

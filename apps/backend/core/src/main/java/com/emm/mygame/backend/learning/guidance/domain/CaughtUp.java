@@ -7,6 +7,6 @@ import java.util.Optional;
 public record CaughtUp(OpenTexts openTexts) implements LearnerNextStep {
 
   public Optional<Text> newestText() {
-    return openTexts.newestFirst().stream().findFirst();
+    return openTexts.newestText();
   }
 }

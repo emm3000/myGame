@@ -3,8 +3,6 @@ package com.emm.mygame.backend.learning.prompts.domain;
 import com.emm.mygame.backend.account.domain.PlayerId;
 import com.emm.mygame.backend.learning.curriculum.domain.BandCatalog;
 import com.emm.mygame.backend.learning.curriculum.domain.LessonCatalog;
-import com.emm.mygame.backend.learning.curriculum.domain.PlacedOutBands;
-import com.emm.mygame.backend.learning.curriculum.domain.Stage;
 import com.emm.mygame.backend.learning.domain.HeldCard;
 import com.emm.mygame.backend.learning.frames.domain.FrameCatalog;
 import com.emm.mygame.backend.learning.frames.domain.FrameDraw;
@@ -39,7 +37,7 @@ public class DueReviewShowing {
 
   public List<PromptedReview> show(PlayerId playerId, StoredLearner learner, DueCards dueCards) {
     Map<String, PendingReview> waiting = pendingReviews.findPendingReviews(playerId);
-    var frameDraw = new FrameDraw(findStage(learner));
+    var frameDraw = new FrameDraw(learner.findStage(lessons, bands));
     List<ShownReview> shown =
         dueCards.inDueOrder().stream()
             .map(due -> showFrame(due, learner, waiting, frameDraw))
@@ -47,11 +45,6 @@ public class DueReviewShowing {
     keepFirstFrames(playerId, shown);
     var prompts = new ReviewPrompts(learner, lessons, bands, frames);
     return shown.stream().map(review -> review.promptedBy(prompts)).toList();
-  }
-
-  private Stage findStage(StoredLearner learner) {
-    PlacedOutBands placedOutBands = PlacedOutBands.of(learner.placementScores());
-    return Stage.of(lessons.lessons(), learner.heldWordIds(), placedOutBands, bands);
   }
 
   private ShownReview showFrame(
