@@ -128,7 +128,7 @@ class AdmitSentenceFeedbackTransactionTest extends SharedPostgres {
 
   private FeedbackAdmission ask(String sentence) {
     return admitSentenceFeedback.execute(
-        new AdmitSentenceFeedbackCommand(AccountRows.ANA, "home", OwnSentence.of(sentence)));
+        new AdmitSentenceFeedbackCommand(AccountRows.ANA, "lesson-1-1", OwnSentence.of(sentence)));
   }
 
   private void answer(AdmittedRequest admitted) {

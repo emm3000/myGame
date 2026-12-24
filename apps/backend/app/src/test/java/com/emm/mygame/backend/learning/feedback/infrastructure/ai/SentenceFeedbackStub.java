@@ -13,9 +13,10 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-final class SentenceFeedbackStub implements AutoCloseable {
+public final class SentenceFeedbackStub implements AutoCloseable {
 
-  record Call(String method, String path, String authorization, String upgrade, String body) {}
+  public record Call(
+      String method, String path, String authorization, String upgrade, String body) {}
 
   @FunctionalInterface
   private interface Reply {
@@ -28,22 +29,22 @@ final class SentenceFeedbackStub implements AutoCloseable {
   private final CountDownLatch closed = new CountDownLatch(1);
   private volatile Reply reply = _ -> {};
 
-  SentenceFeedbackStub() throws IOException {
+  public SentenceFeedbackStub() throws IOException {
     server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
     server.setExecutor(handlers);
     server.createContext("/", this::answer);
     server.start();
   }
 
-  URI url() {
+  public URI url() {
     return URI.create("http://127.0.0.1:" + server.getAddress().getPort());
   }
 
-  List<Call> calls() {
+  public List<Call> calls() {
     return List.copyOf(calls);
   }
 
-  void answerWith(int status, String body) {
+  public void answerWith(int status, String body) {
     byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
     reply =
         exchange -> {

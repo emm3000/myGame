@@ -484,6 +484,16 @@ jobs:
           VALUES (encode(sha256('probe-text-session'), 'hex'), '00000000-0000-4000-8000-00000000001b', now() + interval '1 day');
           INSERT INTO public.cards (player_id, word_id, state, step, entered_at)
           VALUES ('00000000-0000-4000-8000-00000000001b', 'lesson-1-1', 'learning', 0, now());
+          INSERT INTO public.players (id, email, password_hash, created_at, scaffold)
+          VALUES ('00000000-0000-4000-8000-00000000001c', 'una@example.com', 'x', now(), 'es'),
+                 ('00000000-0000-4000-8000-00000000001d', 'vic@example.com', 'x', now(), 'es');
+          INSERT INTO public.sessions (token_digest, player_id, expires_at)
+          VALUES (encode(sha256('probe-feedback-session'), 'hex'), '00000000-0000-4000-8000-00000000001c', now() + interval '1 day'),
+                 (encode(sha256('probe-spent-session'), 'hex'), '00000000-0000-4000-8000-00000000001d', now() + interval '1 day');
+          INSERT INTO public.sentence_feedback_requests (id, player_id, word_id, sentence, reading, asked_at, kind, correction, model_id, prompt_id, served_model, prompt_tokens, cached_tokens, completion_tokens)
+          VALUES (gen_random_uuid(), '00000000-0000-4000-8000-00000000001c', 'word-143', 'I has a goat.', 'i has a goat .', now() - interval '2 days', 'corrected', 'I have a goat.', 'model', 'prompt', 'served', 400, 100, 80);
+          INSERT INTO public.sentence_feedback_requests (id, player_id, word_id, sentence, reading, asked_at)
+          SELECT gen_random_uuid(), '00000000-0000-4000-8000-00000000001d', 'word-143', 'x', 'x', now() - interval '1 hour' FROM generate_series(1, 20);
           SQL
       - name: start a container on the shipped lessons and one on the record's
         id: start
@@ -732,6 +742,21 @@ jobs:
           fi
           probe /frames ' 401'
           probe /frames '{"words":[{"wordId":"word-142","frames":[[{"text":"I ","support":null,"isReadWord":false},{"text":"want","support":{"shown":"beside","text":"querer","language":"es"},"isReadWord":false},{"text":" my ","support":null,"isReadWord":false},{"text":"own","support":{"shown":"onTap","text":"propio","language":"es"},"isReadWord":true},{"text":" ","support":null,"isReadWord":false},{"text":"home","support":{"shown":"beside","text":"hogar","language":"es"},"isReadWord":false},{"text":".","support":null,"isReadWord":false}]]}]} 200' --header 'Authorization: Bearer probe-frames-session'
+          asking='Authorization: Bearer probe-feedback-session'
+          probe /sentence-feedback ' 401' --json '{"wordId":"word-143","sentence":"I has a goat."}'
+          probe /sentence-feedback ' 400' --json '{"wordId":"","sentence":"I has a goat."}' --header "$asking"
+          probe /sentence-feedback '{"kind":"OwnSentenceRefused","params":{"fault":"notLatin"}} 422' --json '{"wordId":"word-143","sentence":"I see a коза."}' --header "$asking"
+          probe /sentence-feedback '{"kind":"UnknownWord"} 409' --json '{"wordId":"word-999","sentence":"I has a goat."}' --header "$asking"
+          probe /sentence-feedback '{"kind":"corrected","correction":"I have a goat."} 200' --json '{"wordId":"word-143","sentence":"i has  a goat."}' --header "$asking"
+          probe /sentence-feedback '{"kind":"SentenceFeedbackUnavailable"} 503' --json '{"wordId":"word-143","sentence":"My goat are loud."}' --header "$asking"
+          ended="$(query "SELECT sentence, reading, failure FROM sentence_feedback_requests WHERE player_id = '00000000-0000-4000-8000-00000000001c' AND kind IS NULL")"
+          echo "the request whose service did not answer: $ended"
+          if [ "$ended" != 'My goat are loud.|my goat are loud .|Unreachable' ]; then
+            echo "::error::the request is not stored as it was written, once, with its failure"
+            failed=1
+          fi
+          opening="$(query "SELECT to_char(min(asked_at) AT TIME ZONE 'UTC' + interval '1 day', 'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"') FROM sentence_feedback_requests WHERE player_id = '00000000-0000-4000-8000-00000000001d'")"
+          probe /sentence-feedback "{\"kind\":\"FeedbackBudgetSpent\",\"params\":{\"nextAt\":\"$opening\"}} 429" --json '{"wordId":"word-143","sentence":"My goat are loud."}' --header 'Authorization: Bearer probe-spent-session'
           server=http://127.0.0.1:8081
           probe /placement '{"kind":"offered"} 200' --header 'Authorization: Bearer probe-beginning-session'
           probe /placement ' 200' --request POST --header 'Authorization: Bearer probe-beginning-session' --output "$RUNNER_TEMP/begun.json"
@@ -753,7 +778,7 @@ jobs:
           probe /texts/text-2 ' 404' --header "$text"
           probe /texts/text-999 ' 404' --header "$text"
           for name in backend-native backend-native-record; do
-            if docker logs "$name" 2>&1 | grep --extended-regexp 'probe-cookie|probe-bearer|probe-verify-token|probe-session|probe-unverified-session|probe-asking-session|probe-scored-session|probe-answering-session|probe-beginning-session|probe-skipping-session|probe-reading-session|probe-hinting-session|probe-choosing-session|probe-typing-session|probe-starting-session|probe-studying-session|probe-writing-session|probe-text-session|title=Home|This is my|probe-queue-session|probe-no-choice|dcf88d2e|imean|city now|through the city|down the hill|off at the factory|word-12[6789]|word-13[012345]|word-8[146]|probe-grading-session|nice job|excelente|word-13[67]|probe-frames-session|word-14[12]|probe-reset-token|probe-password|probe-7|probe-sign-in|probe-sign-up|probe-wrong|argon2id|(ana|ben|eva|fay|gus|hal|ivy|jan|kim|lou|max|ned|nia|oli|pam|ray|sue|zoe|[Cc]ara|dana|nobody)@example\.com|(verify-email|reset-password)\?token='; then
+            if docker logs "$name" 2>&1 | grep --extended-regexp 'probe-cookie|probe-bearer|probe-verify-token|probe-session|probe-unverified-session|probe-asking-session|probe-scored-session|probe-answering-session|probe-beginning-session|probe-skipping-session|probe-reading-session|probe-hinting-session|probe-choosing-session|probe-typing-session|probe-starting-session|probe-studying-session|probe-writing-session|probe-text-session|title=Home|This is my|probe-queue-session|probe-no-choice|dcf88d2e|imean|city now|through the city|down the hill|off at the factory|word-12[6789]|word-13[012345]|word-8[146]|probe-grading-session|nice job|excelente|word-13[67]|probe-frames-session|probe-feedback-session|probe-spent-session|[Gg]oat|коза|word-143|word-14[12]|probe-reset-token|probe-password|probe-7|probe-sign-in|probe-sign-up|probe-wrong|argon2id|(ana|ben|eva|fay|gus|hal|ivy|jan|kim|lou|max|ned|nia|oli|pam|ray|sue|una|vic|zoe|[Cc]ara|dana|nobody)@example\.com|(verify-email|reset-password)\?token='; then
               echo "::error::the log of $name holds a cookie, a token, a password, a hash, an email, a reviewed word, an answer or a mail's link"
               failed=1
             fi
