@@ -33,13 +33,17 @@ private fun previewLearned(before: String, word: String, after: String): Learned
     },
 )
 
+private fun previewContent(lastRead: MeUiState.LastRead): MeUiState.Content =
+    MeUiState.Content(learnedLast = emptyList(), counts = previewCounts, lastRead = lastRead)
+
 private class MeStates : PreviewParameterProvider<MeUiState> {
     override val values: Sequence<MeUiState> = sequenceOf(
         MeUiState.Loading,
         MeUiState.Failed,
-        MeUiState.Content(learnedLast = previewLearnedLast, counts = previewCounts, hasFailedRead = false),
-        MeUiState.Content(learnedLast = emptyList(), counts = previewCounts, hasFailedRead = true),
-        MeUiState.Content(learnedLast = emptyList(), counts = emptyList(), hasFailedRead = false),
+        previewContent(MeUiState.LastRead.Answered).copy(learnedLast = previewLearnedLast),
+        previewContent(MeUiState.LastRead.Failed),
+        previewContent(MeUiState.LastRead.Reading),
+        previewContent(MeUiState.LastRead.Answered).copy(counts = emptyList()),
     )
 }
 

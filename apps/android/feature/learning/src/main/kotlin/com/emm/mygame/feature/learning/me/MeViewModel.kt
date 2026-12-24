@@ -39,7 +39,10 @@ class MeViewModel(
         _state.value = when (val shown: MeUiState = _state.value) {
             MeUiState.Loading -> return
             MeUiState.Failed -> MeUiState.Loading
-            is MeUiState.Content -> if (shown.hasFailedRead) shown.copy(hasFailedRead = false) else return
+            is MeUiState.Content -> {
+                if (shown.lastRead != MeUiState.LastRead.Failed) return
+                shown.copy(lastRead = MeUiState.LastRead.Reading)
+            }
         }
         read()
     }
@@ -57,14 +60,14 @@ class MeViewModel(
     private fun fail() {
         _state.value = when (val shown: MeUiState = _state.value) {
             MeUiState.Loading, MeUiState.Failed -> MeUiState.Failed
-            is MeUiState.Content -> shown.copy(learnedLast = emptyList(), hasFailedRead = true)
+            is MeUiState.Content -> shown.copy(learnedLast = emptyList(), lastRead = MeUiState.LastRead.Failed)
         }
     }
 
     private fun hide() {
         reading?.cancel()
         val held: MeUiState.Content = _state.value as? MeUiState.Content ?: return
-        _state.value = held.copy(learnedLast = emptyList(), hasFailedRead = false)
+        _state.value = held.copy(learnedLast = emptyList(), lastRead = MeUiState.LastRead.Answered)
     }
 
     private suspend fun readWords(): ReadAnswer<LearnerWords> =

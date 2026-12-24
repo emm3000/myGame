@@ -10,6 +10,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import com.emm.mygame.core.designsystem.frame.MyGameCard
 import com.emm.mygame.core.designsystem.frame.MyGameHairline
+import com.emm.mygame.core.designsystem.frame.MyGameNeverShorter
 import com.emm.mygame.core.designsystem.text.MyGameLabel
 import com.emm.mygame.core.designsystem.text.MyGameSectionTitle
 import com.emm.mygame.core.designsystem.text.MyGameText
@@ -37,7 +38,9 @@ internal fun MissedWords(sitting: ReviewUiState.SittingEnd, modifier: Modifier =
         MyGameCard {
             sitting.missed.forEachIndexed { index: Int, missed: ReviewUiState.MissedWord ->
                 if (index > 0) MyGameHairline()
-                NeverShorter { MissedWordRow(missed = missed) }
+                MyGameNeverShorter(modifier = Modifier.semantics(mergeDescendants = true) { }) {
+                    MissedWordRow(missed = missed)
+                }
             }
         }
     }
@@ -49,8 +52,7 @@ private fun MissedWordRow(missed: ReviewUiState.MissedWord, modifier: Modifier =
         verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step1),
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = MyGameSpacing.step3)
-            .semantics(mergeDescendants = true) { },
+            .padding(vertical = MyGameSpacing.step3),
     ) {
         missed.word?.let { word: String ->
             MyGameText(

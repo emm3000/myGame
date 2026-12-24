@@ -1,5 +1,9 @@
 package com.emm.mygame.feature.learning.me
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
@@ -78,11 +82,14 @@ class MeScreenTest {
     }
 
     private fun show(state: MeUiState, language: CopyLanguage = inSpanish) {
-        composeRule.setContent {
-            MyGameTheme {
-                ProvideCopyLanguage(language = language) {
-                    MeScreen(state = state, onIntent = { intent -> sentIntents += intent }, navigation = navigation)
-                }
+        composeRule.setContent { Me(state, language) }
+    }
+
+    @Composable
+    private fun Me(state: MeUiState, language: CopyLanguage) {
+        MyGameTheme {
+            ProvideCopyLanguage(language = language) {
+                MeScreen(state = state, onIntent = { intent -> sentIntents += intent }, navigation = navigation)
             }
         }
     }
@@ -243,12 +250,31 @@ class MeScreenTest {
 
     @Test
     fun `a read again that fails offers a retry above the counts`() {
-        show(manyInEach.toMe().copy(hasFailedRead = true))
+        show(manyInEach.toMe().copy(lastRead = MeUiState.LastRead.Failed))
 
         assertRow("Puedes leer: 38", "Sabes qué significan al oírlas o leerlas.")
         composeRule.onNode(hasText("Volver a intentarlo") and hasClickAction()).performScrollTo().performClick()
 
         assertEquals(listOf(MeIntent.RetryTapped), sentIntents)
+    }
+
+    @Test
+    fun `while Me reads again after Try again, it says so and no count takes the place of Try again`() {
+        val failed: MeUiState.Content = manyInEach.toMe().copy(lastRead = MeUiState.LastRead.Failed)
+        val state: MutableState<MeUiState> = mutableStateOf(failed)
+        composeRule.setContent { Me(state.value, inSpanish) }
+        val placeOfTryAgain: Rect =
+            composeRule.onNode(hasText("Volver a intentarlo") and hasClickAction()).fetchSemanticsNode().boundsInRoot
+        composeRule.mainClock.autoAdvance = false
+
+        state.value = failed.copy(lastRead = MeUiState.LastRead.Reading)
+        val countsWhileReading: List<Rect> = List(FRAMES_WHILE_READING) {
+            composeRule.mainClock.advanceTimeByFrame()
+            composeRule.onNode(hasText("Palabras para practicar: 3")).fetchSemanticsNode().boundsInRoot
+        }
+
+        composeRule.onNode(hasContentDescription("Estamos leyendo tus palabras…")).assertIsDisplayed()
+        assertEquals(emptyList<Rect>(), countsWhileReading.filter(placeOfTryAgain::overlaps))
     }
 
     @Test
@@ -280,6 +306,7 @@ class MeScreenTest {
         val inSpanish: CopyLanguage = CopyLanguage(ScaffoldLanguage.Spanish, ChromePhase.Scaffold)
         val inBoth: CopyLanguage = CopyLanguage(ScaffoldLanguage.Spanish, ChromePhase.Both)
         val inEnglish: CopyLanguage = CopyLanguage(ScaffoldLanguage.None, ChromePhase.English)
+        const val FRAMES_WHILE_READING: Int = 60
         const val EXAMPLE_SENTENCE: String = "Can you give me an example?"
         const val PICK_UP_SENTENCE: String = "Can you pick up the kids from school?"
     }

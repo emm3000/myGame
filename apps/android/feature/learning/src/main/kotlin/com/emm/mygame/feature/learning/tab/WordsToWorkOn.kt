@@ -2,12 +2,19 @@ package com.emm.mygame.feature.learning.tab
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
 import com.emm.mygame.core.designsystem.control.MyGameButton
 import com.emm.mygame.core.designsystem.control.MyGameErrorBanner
 import com.emm.mygame.core.designsystem.control.MyGameOutlinedDoor
+import com.emm.mygame.core.designsystem.frame.MyGameNeverShorter
 import com.emm.mygame.core.designsystem.frame.MyGameSkeleton
 import com.emm.mygame.core.designsystem.frame.MyGameSkeletonBlocks
 import com.emm.mygame.core.designsystem.text.MyGameLabel
@@ -21,6 +28,7 @@ import com.emm.mygame.core.designsystem.theme.MyGameTypography
 import com.emm.mygame.core.ui.chromeResource
 import com.emm.mygame.core.ui.fixedCopyResource
 import com.emm.mygame.core.ui.rememberPlayerCopy
+import com.emm.mygame.core.ui.rememberRevealOnce
 import com.emm.mygame.feature.learning.R
 
 @Composable
@@ -31,25 +39,45 @@ internal fun WordsToWorkOn(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step3), modifier = modifier) {
-        if (!toWorkOn.isKeptCountAlone()) MyGameSectionTitle(label = chromeResource(R.string.review_tab_to_work_on))
-        MyGameSkeleton(
-            isLoading = toWorkOn == ReviewTabUiState.ToWorkOn.Reading,
-            loadingLabel = chromeResource(R.string.me_loading).spoken,
-            blocks = wordsBlocks,
-        ) {
-            when (toWorkOn) {
-                ReviewTabUiState.ToWorkOn.Reading -> Unit
-                ReviewTabUiState.ToWorkOn.Unreachable -> MyGameErrorBanner(
-                    message = fixedCopyResource(R.string.review_unreachable),
-                    actionLabel = chromeResource(R.string.review_retry),
-                    onAction = onRetry,
-                )
-                is ReviewTabUiState.ToWorkOn.Listed ->
-                    ListedWords(listed = toWorkOn, isMainAction = isMainAction, onPracticeOpen = onPracticeOpen)
+    var isRetried: Boolean by remember { mutableStateOf(false) }
+    val isAnswered: Boolean = toWorkOn is ReviewTabUiState.ToWorkOn.Listed
+    LaunchedEffect(isAnswered) { if (isAnswered) isRetried = false }
+    MyGameNeverShorter(modifier = modifier) {
+        Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step3)) {
+            if (!toWorkOn.isKeptCountAlone()) MyGameSectionTitle(label = chromeResource(R.string.review_tab_to_work_on))
+            MyGameSkeleton(
+                isLoading = toWorkOn == ReviewTabUiState.ToWorkOn.Reading,
+                loadingLabel = chromeResource(R.string.me_loading).spoken,
+                blocks = wordsBlocks,
+            ) {
+                when (toWorkOn) {
+                    ReviewTabUiState.ToWorkOn.Reading -> Unit
+                    ReviewTabUiState.ToWorkOn.Unreachable -> UnreachableWords(
+                        isRetried = isRetried,
+                        onRetry = {
+                            isRetried = true
+                            onRetry()
+                        },
+                    )
+                    is ReviewTabUiState.ToWorkOn.Listed ->
+                        ListedWords(listed = toWorkOn, isMainAction = isMainAction, onPracticeOpen = onPracticeOpen)
+                }
             }
         }
     }
+}
+
+@Composable
+private fun UnreachableWords(isRetried: Boolean, onRetry: () -> Unit, modifier: Modifier = Modifier) {
+    val isFailedAgain: Boolean = remember { isRetried }
+    val revealed: Modifier =
+        if (isFailedAgain) modifier.bringIntoViewRequester(rememberRevealOnce(Unit)) else modifier
+    MyGameErrorBanner(
+        message = fixedCopyResource(R.string.review_unreachable),
+        actionLabel = chromeResource(R.string.review_retry),
+        onAction = onRetry,
+        modifier = revealed,
+    )
 }
 
 @Composable

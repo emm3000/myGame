@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.emm.mygame.core.designsystem.control.MyGameErrorBanner
 import com.emm.mygame.core.designsystem.control.MyGameTextLink
+import com.emm.mygame.core.designsystem.frame.MyGameNeverShorter
 import com.emm.mygame.core.designsystem.frame.MyGameSkeleton
 import com.emm.mygame.core.designsystem.frame.MyGameSkeletonBlocks
 import com.emm.mygame.core.designsystem.navigation.MyGameTabHeader
@@ -71,9 +72,24 @@ private fun MeContent(
     modifier: Modifier = Modifier,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step6), modifier = modifier) {
-        if (content.hasFailedRead) FailedRead(onIntent = onIntent)
+        if (content.lastRead != MeUiState.LastRead.Answered) {
+            ReadAgain(isReading = content.lastRead == MeUiState.LastRead.Reading, onIntent = onIntent)
+        }
         if (content.learnedLast.isNotEmpty()) LearnedLast(content = content)
         YourWords(content = content, onHomeOpen = navigation.onHomeOpen, onListOpen = navigation.onListOpen)
+    }
+}
+
+@Composable
+private fun ReadAgain(isReading: Boolean, onIntent: (MeIntent) -> Unit, modifier: Modifier = Modifier) {
+    MyGameNeverShorter(modifier = modifier) {
+        MyGameSkeleton(
+            isLoading = isReading,
+            loadingLabel = chromeResource(R.string.me_loading).spoken,
+            blocks = readAgainBlocks,
+        ) {
+            FailedRead(onIntent = onIntent)
+        }
     }
 }
 
@@ -89,3 +105,5 @@ private fun FailedRead(onIntent: (MeIntent) -> Unit, modifier: Modifier = Modifi
 
 private val meBlocks: MyGameSkeletonBlocks =
     MyGameSkeletonBlocks(listOf(MyGameSizes.placeCard, MyGameSizes.placeCard))
+
+private val readAgainBlocks: MyGameSkeletonBlocks = MyGameSkeletonBlocks(listOf(MyGameSizes.control))
