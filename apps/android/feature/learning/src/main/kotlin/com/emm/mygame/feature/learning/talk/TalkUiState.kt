@@ -15,6 +15,7 @@ sealed interface TalkUiState {
         val recorder: Recorder,
         val lost: LostTake?,
         val isAskingToLeave: Boolean,
+        val isPickingTask: Boolean,
     ) : TalkUiState {
 
         val place: TalkPlace

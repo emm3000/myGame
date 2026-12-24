@@ -67,9 +67,12 @@ private fun TalkStep(
     modifier: Modifier = Modifier,
 ) {
     val scroll: ScrollState =
-        rememberSaveable(openPartOf(state), state is TalkUiState.Ended, saver = ScrollState.Saver) {
-            ScrollState(initial = 0)
-        }
+        rememberSaveable(
+            (state as? TalkUiState.Taking)?.task,
+            openPartOf(state),
+            state is TalkUiState.Ended,
+            saver = ScrollState.Saver,
+        ) { ScrollState(initial = 0) }
     Column(
         verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step4),
         modifier = modifier
@@ -81,6 +84,7 @@ private fun TalkStep(
             is TalkUiState.Taking -> {
                 if (isTakeLineScrolled) TakeLine(place = state.place)
                 TalkPage(taking = state)
+                if (state.isBeforeFirstTake) TaskChoice(taking = state, onIntent = onIntent)
             }
             is TalkUiState.Ended -> TalkEnd(ended = state, onIntent = onIntent)
         }

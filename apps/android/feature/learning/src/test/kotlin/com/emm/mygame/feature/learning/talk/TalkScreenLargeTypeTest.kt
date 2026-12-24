@@ -34,6 +34,7 @@ class TalkScreenLargeTypeTest {
         recorder = Recorder.Ready,
         lost = null,
         isAskingToLeave = false,
+        isPickingTask = false,
     )
 
     @Test

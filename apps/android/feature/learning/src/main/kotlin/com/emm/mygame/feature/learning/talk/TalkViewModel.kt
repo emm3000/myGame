@@ -45,7 +45,7 @@ class TalkViewModel(
 
     init {
         recorder.delete(everyTalkTake)
-        viewModelScope.launch { open(talks.nextTask()) }
+        viewModelScope.launch { _state.value = openingOf(talks.nextTask()) }
         viewModelScope.launch {
             recorder.isSounding.collect { isSounding -> drawEnded { ended -> ended.copy(isSounding = isSounding) } }
         }
@@ -55,6 +55,10 @@ class TalkViewModel(
         when (intent) {
             TalkIntent.ScreenShown -> show()
             TalkIntent.ScreenHidden -> hide()
+            TalkIntent.SomethingElseTapped ->
+                drawUnstarted { taking -> taking.copy(isPickingTask = !taking.isPickingTask) }
+            is TalkIntent.TaskTapped ->
+                drawUnstarted { taking -> taking.copy(task = intent.task, lost = null, isPickingTask = false) }
             TalkIntent.RecordTapped -> tapRecord()
             is TalkIntent.RecordAnswered -> answerAsk(intent.isGranted)
             TalkIntent.StopTapped -> running?.let(::end)
@@ -68,16 +72,6 @@ class TalkViewModel(
 
     override fun onCleared() {
         recorder.delete(everyTalkTake)
-    }
-
-    private fun open(task: TalkTask) {
-        _state.value = TalkUiState.Taking(
-            task = task,
-            keptLengths = emptyList(),
-            recorder = Recorder.Ready,
-            lost = null,
-            isAskingToLeave = false,
-        )
     }
 
     private fun show() {
@@ -115,7 +109,7 @@ class TalkViewModel(
     private fun record(taking: TalkUiState.Taking) {
         val started = RunningTake(TakeName.OfTalk(taking.task, taking.place))
         running = started
-        drawTaking { drawn -> drawn.copy(lost = null) }
+        drawTaking { drawn -> drawn.copy(lost = null, isPickingTask = false) }
         viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
             val hasRoom: Boolean = taking.hasKeptTake || recorder.freeBytes() >= LEAST_FREE_BYTES_FOR_TALK
             if (running !== started) return@launch
@@ -206,6 +200,11 @@ class TalkViewModel(
         _state.value = change(taking)
     }
 
+    private fun drawUnstarted(change: (TalkUiState.Taking) -> TalkUiState.Taking) {
+        if (running != null) return
+        drawTaking { taking -> if (taking.isBeforeFirstTake) change(taking) else taking }
+    }
+
     private fun drawEnded(change: (TalkUiState.Ended) -> TalkUiState.Ended) {
         val ended: TalkUiState.Ended = _state.value as? TalkUiState.Ended ?: return
         _state.value = change(ended)
@@ -216,3 +215,12 @@ class TalkViewModel(
         var counting: Job? = null
     }
 }
+
+private fun openingOf(task: TalkTask): TalkUiState.Taking = TalkUiState.Taking(
+    task = task,
+    keptLengths = emptyList(),
+    recorder = Recorder.Ready,
+    lost = null,
+    isAskingToLeave = false,
+    isPickingTask = false,
+)
