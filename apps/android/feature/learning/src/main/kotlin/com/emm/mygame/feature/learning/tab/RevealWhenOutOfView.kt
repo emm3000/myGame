@@ -16,7 +16,7 @@ import androidx.compose.ui.platform.LocalDensity
 import com.emm.mygame.core.designsystem.theme.MyGameSizes
 
 @Composable
-internal fun Modifier.revealWhenOffScreen(key: Any): Modifier {
+internal fun Modifier.revealWhenOutOfView(key: Any): Modifier {
     val requester: BringIntoViewRequester = remember { BringIntoViewRequester() }
     val placed: MutableState<LayoutCoordinates?> = remember { mutableStateOf(null) }
     val leastInView: Float = with(LocalDensity.current) { MyGameSizes.control.toPx() }

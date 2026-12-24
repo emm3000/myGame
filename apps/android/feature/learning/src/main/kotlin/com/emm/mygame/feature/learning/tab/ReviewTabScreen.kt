@@ -78,7 +78,7 @@ private fun ReviewTabContent(
     MyGameNeverShorter(modifier = modifier) {
         Column(
             verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step6),
-            modifier = Modifier.revealWhenOffScreen(key = content.toWorkOn == null),
+            modifier = Modifier.revealWhenOutOfView(key = content.toWorkOn == null),
         ) {
             ReviewsCard(reviews = content.reviews, navigation = navigation)
             content.toWorkOn?.let { toWorkOn: ReviewTabUiState.ToWorkOn ->
