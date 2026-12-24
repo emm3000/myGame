@@ -313,7 +313,7 @@ The first band 1 batch (ADR 037, #742), drafted by Claude Sonnet 5.5. Each lesso
 | want | verb | 76 | I want to work at the office. | I ____ to work at the office. | querer |
 | life | noun | 111 | Life in the city is good. | ____ in the city is good. | vida |
 | place | noun | 114 | This is a good place for a farm. | This is a good ____ for a farm. | lugar |
-| only | adverb | 74 | We have only one job. | We have ____ one job. | solo (igual que «just») |
+| only | adverb | 74 | We have only one job. | We have ____ one job. | solo (otra forma de decir «just») |
 
 ### Lesson 22
 
@@ -406,7 +406,7 @@ A later frame puts its word in new company: no two frames of one entry share the
 - **Readiness.** *point out* is ready from lesson 32, because *point* is taught by lesson 31. *of course* is ready from lesson 32 (*course*, lesson 31), *a little* from lesson 37 (*little*, lesson 31), *a few* from lesson 42 (*few*, lesson 39) and *a number of* from lesson 42 (*number*, lesson 30). *set up* is ready from lesson 47 (*set*, lesson 43), *turn out* from lesson 47 (*turn*, lesson 44) and *in fact* from lesson 47 (*fact*, lesson 45). Every other word of a unit is a frame word or a card word taught by lesson 27 or earlier.
 - **Senses.** Each phrasal verb is taught in its PHaVE sense of the highest share: *come up* as *come up with*, 'produce an idea', so its gloss names the *with* every frame holds; *go back*, 'return'; *point out*, 'direct attention to'; *come out*, 'leave a place or appear from it'; *go out*, 'leave home for a social event'; *get out*, 'leave a car'; *come in*, 'enter'; *take on*, 'undertake a task'; *give up*, 'stop doing or having'; *set up*, 'establish'; *turn out*, 'prove to be'; *make up*, 'form the whole of'.
 - **Part of speech.** The lexicon's part of speech is one of noun, verb, adjective, adverb or phrase. So the prepositions *through*, *between* and *around*, and the conjunction *while*, are filed as adverbs. The determiners *both*, *another*, *each*, *few* and *every* are filed as adjectives, and the modals *might* and *must* as verbs. The phrases are filed as `phrase`, as in lesson 27.
-- **Shared glosses.** *every* is glossed *cada (todos)*, since *each* has *cada* and fits *every*'s frame *I go to school every day.* (#3288). *every* fits no frame of *each*. *little* is glossed *pequeñito* and *small* *pequeño*, so those two cards share no gloss. *might*, *kind* and, in lesson 49, *sort* are glossed with *(igual que «…»)*, as *only* (lesson 21) is: the word named means the same and is not the answer (#3299).
+- **Shared glosses.** *every* is glossed *cada (todos)*, since *each* has *cada* and fits *every*'s frame *I go to school every day.* (#3288). *every* fits no frame of *each*. *little* is glossed *pequeñito* and *small* *pequeño*, so those two cards share no gloss. *might*, *kind* and, in lesson 49, *sort* are glossed with *(otra forma de decir «…»)*, as *only* (lesson 21) is: the word named means the same and is not the answer (#3299).
 
 ### Lesson 28
 
@@ -570,7 +570,7 @@ A later frame puts its word in new company: no two frames of one entry share the
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
-| might | verb | 159 | The mayor might come today. | The mayor ____ come today. | puede que (igual que «may») | a word that says something is possible but not sure; it means the same as may |
+| might | verb | 159 | The mayor might come today. | The mayor ____ come today. | puede que (otra forma de decir «may») | a word that says something is possible but not sure; it means the same as may |
 | must | verb | 160 | You must stop here. | You ____ stop here. | tener que (más formal) | to have to do something; stronger than should |
 | important | adjective | 190 | This is an important job. | This is an ____ job. | importante | that matters a lot |
 | open | adjective | 214 | The office is open today. | The office is ____ today. | abierto | ready for people to come in |
@@ -630,7 +630,7 @@ A later frame puts its word in new company: no two frames of one entry share the
 
 | Lemma | Part of speech | NGSL 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|
-| kind | noun | 176 | What kind of food do you like? | What ____ of food do you like? | tipo (igual que «sort») | a group of things that are the same in some way; more common than sort |
+| kind | noun | 176 | What kind of food do you like? | What ____ of food do you like? | tipo (otra forma de decir «sort») | a group of things that are the same in some way; more common than sort |
 | market | noun | 219 | We go to the market every week. | We go to the ____ every week. | mercado | a place where people buy and sell things |
 | buy | verb | 242 | I want to buy a house. | I want to ____ a house. | comprar | to get something by paying money for it |
 | love | verb | 229 | I love this town. | I ____ this town. | encantar | to like something very much |
@@ -681,7 +681,7 @@ Each of the 25 entries of lessons 48 to 52, `word-231` to `word-255`, gains one 
 | Lemma | Part of speech | NGSL 1.2 rank | NGSL-Spoken 1.2 rank | Frame | Gapped form | es gloss | Definition |
 |---|---|---|---|---|---|---|---|
 | yeah | adverb | 976 | 68 | Yeah, I know what you mean. | ____, I know what you mean. | sí (más informal) | yes, in the way people say it when they talk |
-| sort | adverb | 316 | 94 | I sort of like it. | I ____ of like it. | más o menos (igual que «kind of») | used before of, to say in some way, but not completely; it means the same as kind of |
+| sort | adverb | 316 | 94 | I sort of like it. | I ____ of like it. | más o menos (otra forma de decir «kind of») | used before of, to say in some way, but not completely; it means the same as kind of |
 | anything | noun | 318 | 130 | You can ask me anything. | You can ask me ____. | cualquier cosa | any thing at all, when it does not matter which one |
 | nice | adjective | 506 | 152 | It's nice to meet you. | It's ____ to meet you. | agradable | good, in a way that you like |
 | night | noun | 270 | 199 | Where did you go last night? | Where did you go last ____? | noche | the time when it is dark, between the evening and the morning |
@@ -806,7 +806,7 @@ Each of the 25 entries of lessons 58 to 62, `word-281` to `word-305`, gains one 
 - **Order of the units.** *get up* is the PHaVE item lesson 57 left for this lesson. *go down* (26) is already taught: *down*'s anchor frame is *Go down the hill to the river.* (lesson 28). *take off* (28) waits: its sense of the highest share, 'remove a piece of clothing', needs a word for clothes that no lesson teaches yet. So lesson 62 takes *work out* (29). Among the ready untaught PHRASE units marked `* * *` in speech and `X` in writing, *sort of* is already taught by *sort*'s anchor frame (lesson 49), so lesson 62 takes *or whatever*. *that sort of thing* waits again: it means what *or whatever* means, so the two in one lesson would be a semantic set that fills each other's gap. *last night* is taught by *night*'s anchor frame (lesson 49), so the next unit in order is *to do with* (`* * *` spoken, `*` written).
 - **Senses.** *round* is taught as one part of a game, never the British *round* for *around*. *deal* is taught as an agreement (*it's a deal*), *mind* as the verb of *Do you mind if…?*, *whether* as 'if, of 2 things', and *couple* in *a couple of*. *get up*, *show up* and *work out* are each taught in their PHaVE sense of the highest share: 'rise after lying or sitting' (92 %), 'appear at a gathering' (81 %) and 'plan or think about something carefully' (33 %). No other unit's frame leaves a gap that *work out*'s 'exercise' sense fills.
 - **Part of speech.** *already*, *far*, *ever*, *whether*, *please*, *ago* and *exactly* are filed as adverbs, as *though* is. *whole* is filed as an adjective, and *nothing* and *whatever* as nouns, as *something* is. *or whatever* and *to do with* are filed as `phrase`.
-- **Shared glosses.** *watch* shares *ver* with *see* (lesson 22). *guy* is glossed *tipo* and *kind* (lesson 46) *tipo (igual que «sort»)*, so the two share no gloss (#3299); *kind* cannot fill *He's a nice ____.* *or whatever* is glossed *o lo que sea*, so its gap holds two words where *whatever*'s holds one.
+- **Shared glosses.** *watch* shares *ver* with *see* (lesson 22). *guy* is glossed *tipo* and *kind* (lesson 46) *tipo (otra forma de decir «sort»)*, so the two share no gloss (#3299); *kind* cannot fill *He's a nice ____.* *or whatever* is glossed *o lo que sea*, so its gap holds two words where *whatever*'s holds one.
 
 ### Lesson 58
 
@@ -935,7 +935,7 @@ Part 4 of the second content batch (ADR 049, its amendment of 2026-11-25, #2043)
 | pick up | phave | verb | Can you pick up the kids from school? | Can you ____ ____ the kids from school? | pasar a recoger | to stop at a place and take someone or something with you |
 | come down | phave | verb | Come down here and help me. | ____ ____ here and help me. | bajar (aquí) | to move from a higher place to a lower one, said by someone who is at the lower one |
 | look back | phave | verb | When I look back, I think we had a good life here. | When I ____ ____, I think we had a good life here. | mirar atrás | to remember a time in the past and what it was like |
-| that sort of thing | phrase | phrase | We talked about money, school, that sort of thing. | We talked about money, school, ____ ____ ____ ____. | ese tipo de cosas (con «sort») | and others of that kind; used after a list |
+| that sort of thing | phrase | phrase | We talked about money, school, that sort of thing. | We talked about money, school, ____ ____ ____ ____. | ese tipo de cosas (con «sort») | used at the end of a list, to say there are more like these; kind can take the place of one of the words |
 | go for | phrase | phrase | A day at the river? Yeah, I could go for that. | A day at the river? Yeah, I could ____ ____ that. | tener ganas de | to want something, such as food or a thing to do |
 
 ## Lessons 68 to 70
