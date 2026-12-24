@@ -58,7 +58,7 @@ What trunk holds, checked at `22a417246`. Paths are under
 |---|---|---|
 | Giving the same talk three times, shorter each time, makes later talks on **new** topics more fluent. Giving three different talks does not | de Jong and Perfetti 2011: talks of 4, 3 and 2 minutes, three sessions in two weeks, high-intermediate students | Method, main results, discussion and conclusion read. 24 students in three groups. The gain four weeks later rests on the 10 of one group; the 5 of the other group that repeated were tested once after. Moderate |
 | The students who repeated more of the same words gained more | the same paper, its Table 7 | A correlation. It is why take 2 says that the same words are fine |
-| It works with nobody listening | the same paper: *in this study students spoke to a computer* | Direct |
+| Nobody has to answer | the same paper: *students spoke to a computer* | In part. It was class work run by the author: their notes stayed on the screen, they judged their own delivery between takes, and each got a written report of their pauses after every session. This version has none of that |
 | **Inside one session a repeat sounds better whatever it teaches**: both groups improved while they trained, and one kept nothing | the same paper, its discussion | Direct. It is why the last screen claims nothing |
 | Repeating against the clock does not make the English more correct | Tran and Saito 2021: 36 students, three 20-minute sessions | The authors' summary read whole, their manuscript in part. The group with no correction did not improve its past tense; the group that a researcher corrected did, for irregular verbs alone. Moderate |
 | Time pressure buys fluency, not accuracy | Boers 2014 | Not read here: the publisher refused the page. The proposal read its abstract, and Tran and Saito report *no significant change* in accuracy. Weak |
@@ -97,14 +97,14 @@ line in English**, whose Spanish is its meaning and is never said.
 | # | Task | Situation | Questions | Opening line |
 |---|---|---|---|---|
 | 1 | Your daily update | Your team is on the call, and it's your turn. | What did you finish yesterday? · What are you working on today? · Is anything blocking you? | Yesterday I worked on… |
-| | Tu daily | Tu equipo está en la llamada y te toca hablar. | ¿Qué terminaste ayer? · ¿En qué trabajas hoy? · ¿Hay algo que te frene? | Ayer trabajé en… |
-| 2 | A bug you're working on | Someone on your team asks what's going on with it. | What goes wrong, and who sees it? · What do you think is causing it? · What are you going to do next? | So, there's a bug in… |
-| | Un bug en el que trabajas | Alguien de tu equipo te pregunta qué pasa con él. | ¿Qué falla y quién lo ve? · ¿Cuál crees que es la causa? · ¿Qué vas a hacer ahora? | Bueno, hay un bug en… |
+| | Tu daily | Tu equipo está en la llamada y te toca hablar. | ¿Qué terminaste ayer? · ¿En qué trabajas hoy? · ¿Tienes algún bloqueo? | Ayer trabajé en… |
+| 2 | A bug you're working on | Someone on your team asks what's going on with it. | What's going wrong, and who does it affect? · What do you think is causing it? · What are you going to do next? | So, there's a bug in… |
+| | Un bug en el que trabajas | Alguien de tu equipo te pregunta qué pasa con él. | ¿Qué está fallando y a quién afecta? · ¿Cuál crees que es la causa? · ¿Qué vas a hacer ahora? | Bueno, hay un bug en… |
 | 3 | Asking for help | You're stuck, and someone on your team has five minutes. | What are you trying to do? · What have you tried so far? · What do you need from them? | Do you have a minute? I'm trying to… |
 | | Pedir ayuda | No logras avanzar y alguien de tu equipo tiene cinco minutos. | ¿Qué intentas hacer? · ¿Qué probaste hasta ahora? · ¿Qué necesitas de esa persona? | ¿Tienes un minuto? Estoy intentando… |
 | 4 | A change you made | Someone is reviewing your code and asks you to walk them through it. | What did you change? · Why did it have to change? · What should they look at first? | The main thing I changed is… |
 | | Un cambio que hiciste | Alguien revisa tu código y te pide que se lo expliques. | ¿Qué cambiaste? · ¿Por qué hacía falta? · ¿Qué debería mirar primero? | Lo principal que cambié es… |
-| 5 | Tell me about yourself | It's the first question of a job interview. | What do you do, and how long have you been doing it? · What work are you proud of? · Why do you want this job? | I'm a software developer, and right now I… |
+| 5 | Tell me about yourself | It's the first question in a job interview. | What do you do, and how long have you been doing it? · What work are you proud of? · Why do you want this job? | I'm a software developer, and right now I… |
 | | Háblame de ti | Es la primera pregunta de una entrevista de trabajo. | ¿A qué te dedicas y desde cuándo? · ¿Qué trabajo tuyo te da orgullo? · ¿Por qué quieres este puesto? | Me dedico al desarrollo de software y ahora mismo… |
 | 6 | A hard problem you solved | The interviewer asks for a real example. | What was the problem? · What did you do to fix it? · How did it turn out? | In one of my projects, we had a problem with… |
 | | Un problema difícil que resolviste | En la entrevista te piden un ejemplo real. | ¿Cuál era el problema? · ¿Qué hiciste para resolverlo? · ¿Cómo salió? | En uno de mis proyectos tuvimos un problema con… |
@@ -151,15 +151,19 @@ three pieces, one for each take (`MyGamePartsBar`).
      stopping does.
 - **The help leaves take by take**: all of it, then the questions, then
   nothing. By the third the learner has said it twice.
-- **Closing a talk before its end deletes its takes and asks nothing.**
-  No half talk is kept or resumed.
+- **Closing a talk before its end deletes its takes.** With no take kept
+  yet it asks nothing. After a kept one, the close button and the
+  system's back ask once, in place, while a running take goes on:
+  *Leave? These takes will be deleted.* No half talk is kept or resumed.
+  The reminder's tap and a mailed link leave without asking, as they do
+  on every screen.
 
 ### 3. The end: two takes, and nothing else
 
 The end plays the first take and the last, each at a tap and each with
 its length. One line says what to listen for: *Where did you stop to
 look for a word in the first one? And in the last one?* Another says the
-truth: *Saying it again usually sounds smoother. Nobody checks your
+truth: *Saying it again usually sounds smoother. Nobody is checking your
 English here.*
 
 **It shows no figure about the voice.** What the phone could measure
@@ -186,12 +190,21 @@ on**: a title, one line and one outlined button, *Talk about your work*.
   place. From Review a take runs in two taps; from Home, in three.
 - **It is never in the way of a review.** The reviews keep the first
   place and the filled button, the bar's count and the next step do not
-  know that talks exist, and no review, lesson or end of the reviews
-  offers one.
-- **Its place does not move.** The words to work on arrive after the
-  screen is drawn; the button stands above them.
-- **It needs no network and no word.** It is drawn when the learner read
-  fails, and for a learner with no lesson studied.
+  know that talks exist, and no review and no part of a lesson offers
+  one.
+- **The end of the reviews offers it too, as a last link, when no word
+  was missed**, a lesson's own reviews included. Home opens first, so the
+  button on Review is seen only on the way to a review, and this is the
+  moment after one. It is drawn only while no review is due: when a word
+  comes due, *Start the reviews* takes its place. Closing the talk
+  returns to that end. With a word missed, the way on is that word.
+- **Its place does not move.** While the learner loads, Review is its
+  skeleton and the button is not drawn. It arrives with the reviews card,
+  above the words to work on, which come later. After a failed read it
+  stands under the notice and its retry, and a retry is a loading again
+  (`ReviewTabViewModel.kt:86-90`).
+- **It needs no network and no word.** A failed read does not take it
+  away, and a learner with no lesson studied has it too.
 - **It is not on Home.** Home has one thing to do now (ADR 068, section
   2), and a row above its path starts out of sight. It is not on Me,
   which says what the learner knows and asks for nothing.
@@ -203,7 +216,7 @@ on**: a title, one line and one outlined button, *Talk about your work*.
 | The takes of a talk not finished | the no-backup directory | the talk is closed; or, if the process died, the next time a talk opens |
 | The second take | the same | the talk is finished |
 | The first and the last take of the latest finished talk of each task | the same | the next finished talk of that task replaces them, the learner deletes them, or the session ends |
-| Each finished talk's instant and task, and the instant the button was first drawn | a file of its own in the no-backup directory | the app is uninstalled |
+| Each finished talk's instant and task, and the instant the 30 days started | a file of its own in the no-backup directory | the app is uninstalled |
 
 - **At most 12 takes, about 4.3 MB**: 90 seconds a task, six tasks.
 - **A kept talk is opened from its task**: *Listen to your last one,
@@ -252,7 +265,7 @@ length.** The takes already kept stay, as long as the process lives.
 | **The app goes to the background, or the phone is locked** | A cut take. A take that plays stops |
 | **The screen would turn off by itself** | It stays on while a take records, and only then |
 | **A rotation, a change of theme or of font size** | Nothing: the take goes on. The route tells a new configuration from a leaving with `isChangingConfigurations()` |
-| **The permission was never given** | It is asked at the first *Record*. After a refusal the control says why and links to the phone's settings, as in ADR 060 |
+| **The permission was never given** | It is asked at the first *Record*. After a yes, the take waits for another tap: the learner was reading a dialog, and their first seconds would be lost. A frame's take starts at once (`FrameVoice.kt:75-82`), and that stands. After a no, the control says why and links to the phone's settings, as in ADR 060 |
 | **The permission is taken away during a talk** | If Android ends the process, the talk is lost and its takes are deleted when a talk next opens. If not, the next *Record* finds it missing, as above |
 | **Less than 5 MB are free** | The talk does not start, and the page says that the phone has no room. A talk writes 1.1 MB |
 | **The disk fills during a take**, or the recorder fails | A cut take |
@@ -261,14 +274,20 @@ length.** The takes already kept stay, as long as the process lives.
 ### 8. Fewer than 8 talks in 30 days ends it
 
 - **What counts one**: a finished talk, of any task, three takes of 10
-  seconds or more. Two on one day count two. A talk closed, cut or
-  deleted before its end counts none.
-- **When the 30 days start**: the first time Review draws the button in
-  a build that has the count.
+  seconds or more. Two on one day count two. A talk left before its end
+  counts none. **Silence counts**: nothing listens, so three silent takes
+  are a finished talk. Only a microphone that the system silenced, or
+  one that gave no sound at all to the recorder, cuts a take.
+- **When the 30 days start**: the first time Review draws the button, or
+  the first time a talk opens from the end of the reviews, if that comes
+  before. The period is the day of that first draw or opening and the 29
+  after it, by the phone's calendar: Dec 28 to the end of Jan 26.
 - **The owner reads it in Settings**, one line under the theme:
-  *Talks finished from Dec 28 to Jan 27: 5*. It counts the talks of
-  those 30 days alone, so after the last one it no longer changes. It is
-  derived on read from the stored instants and the phone's clock.
+  *Talks finished from Dec 28 to Jan 26: 5. The last one: Jan 19.* It
+  counts the talks of those 30 days alone, the last one included, so
+  after the last day it no longer changes. With none it ends at the
+  *0*, and before the period starts it is not drawn. It is derived on
+  read from the stored instants and the phone's calendar.
 - **The 8 is not on the screen, and neither is the count anywhere
   else.** No streak, no goal, no reminder and no days away (PRD W10). A
   number to reach would turn the measure into the reason to talk.
@@ -278,7 +297,10 @@ length.** The takes already kept stay, as long as the process lives.
   section 9. Eight is about two a week. It is a judgment and says that
   the owner uses it, never that they speak better.
 - **Whether it works is a question for ADR 067, section 6**: five
-  interview answers a month apart, heard by someone else.
+  interview answers a month apart, heard by someone else. Its answers
+  are unrehearsed, and the learner writes the five questions, so no list
+  of them is in the repo. **None of the five may be task 5 or task 6**: a
+  question that a talk also asks is left out of the comparison.
 
 **Memory is untouched.** A talk makes no card, no rating and no line of
 the review log, and moves no review and no next step.
@@ -293,7 +315,7 @@ ADR 060's, as they are.
 |---|---|---|
 | Review, the title | Say it again | Otra vez |
 | Review, the line | The same thing, three times. Under 3 minutes of talking. | Lo mismo, tres veces. Menos de 3 minutos hablando. |
-| Review, the button | Talk about your work | Habla de tu trabajo |
+| Review, the button; the end of the reviews, the link | Talk about your work | Habla de tu trabajo |
 | Before take 1, over the questions | Talk about this: | Habla de esto: |
 | Over the opening line | Start like this: | Empieza así: |
 | Help | If you go blank, read the next question and answer it. | Si te quedas en blanco, lee la siguiente pregunta y respóndela. |
@@ -302,21 +324,23 @@ ADR 060's, as they are.
 | Before take 1, a link | Talk about something else | Hablar de otra cosa |
 | Before take 1, a link when a talk is kept | Listen to your last one, from {day} | Escuchar la anterior, del {day} |
 | Each take | Take {number} of 3. You have {seconds} seconds. | Toma {number} de 3. Tienes {seconds} segundos. |
+| Closing after a kept take | Leave? These takes will be deleted. · Leave · Stay | ¿Salir? Se borrarán estas tomas. · Salir · Quedarme |
 | Take 2 | Say the same thing again. The same words are fine. | Di lo mismo otra vez. Puedes usar las mismas palabras. |
 | Take 3 | One last time, with nothing to read. | Una última vez, sin nada que leer. |
 | Too short | That was under 10 seconds. Say a little more. | Duró menos de 10 segundos. Cuenta un poco más. |
 | Cut | That take was cut off, so it wasn't kept. Say it again. | La toma se cortó y no se guardó. Dila otra vez. |
 | Busy microphone | A call or another app is using the microphone. Try again when it's free. | Una llamada u otra app está usando el micrófono. Inténtalo cuando quede libre. |
-| No room | There's no room on your phone to record. Free up some space and try again. | No hay espacio en tu teléfono para grabar. Libera un poco e inténtalo de nuevo. |
+| No room | There's no room on your phone to record. Free up some space and try again. | No hay espacio en tu teléfono para grabar. Libera espacio e inténtalo de nuevo. |
 | The end, the title | Listen to both | Escucha las dos |
 | The end | Where did you stop to look for a word in the first one? And in the last one? | ¿Dónde te detuviste a buscar una palabra en la primera? ¿Y en la última? |
 | The end, the buttons | Play the first one, {length} · Play the last one, {length} | Escuchar la primera, {length} · Escuchar la última, {length} |
-| The end | Saying it again usually sounds smoother. Nobody checks your English here. | Al repetir suele sonar más fluido. Aquí nadie revisa tu inglés. |
+| The end | Saying it again usually sounds smoother. Nobody is checking your English here. | Al repetir suele sonar más fluido. Aquí nadie revisa tu inglés. |
 | The end | These two stay on this phone until you finish this one again, delete them or sign out. | Estas dos se quedan en este teléfono hasta que termines esta charla otra vez, las borres o salgas de tu cuenta. |
 | The end, the way on | Done | Listo |
 | The end, a link | Delete both | Borrar las dos |
 | The confirmation | You can't get them back. · Delete · Keep them | No se pueden recuperar. · Borrar · Conservarlas |
-| Settings | Talks finished from {start} to {end}: {count} | Charlas terminadas del {start} al {end}: {count} |
+| Settings | Talks finished from {start} to {end}: {count}. The last one: {day}. | Charlas terminadas del {start} al {end}: {count}. La última: {day}. |
+| Settings, with none | Talks finished from {start} to {end}: 0. | Charlas terminadas del {start} al {end}: 0. |
 
 ### 9. Proposed, and not decided
 
@@ -344,6 +368,8 @@ not check:
 | ADR 063, section 1 | a talk joins the lesson, the review, the reading and the own sentence |
 | ADR 067 | option G, an answer said aloud, is taken here, with no judge; so is *an answer to a question, said as practice* of its *Not decided* |
 | ADR 068, section 4 | Review holds the button of a talk under the reviews |
+| ADR 068, section 5 | with no word missed and no review due, the end of the reviews holds a last link to a talk, beside its one way on and *Go home* |
+| ADR 068, section 6 | Settings holds the line of the finished talks, under the theme |
 | PRD | S28 enters; S22, N1, N5, N6 and W6 name the talk |
 
 ADR 059, ADR 062 and PRD W10 stand whole. The web has no talk: ADR 061
@@ -392,13 +418,15 @@ already lets a new place for the voice come to the phone alone.
   name. It stays in the app's own directory, out of every backup.
 - **Known gaps**: a ring recorded in a take is not detected. Android's
   page says that a call *always receives audio* and does not say what an
-  app that is recording gets, so the first slice proves the call rows of
-  section 7 on a phone or an emulator before the talk stands on them.
-- **The slices**, one pull request each, in order: the recorder of
-  section 6; the talk, sections 1 to 4 and 7, whose takes are all deleted
-  as the end is left; the count of section 8, with the next task; the
-  kept talk and its deletion, section 5. The 30 days start with the
-  third.
+  app that is recording gets, so the first slice proves what is recorded
+  during an answered call before the talk stands on it.
+- **The slices**, one pull request each, in order:
+  1. a take states its longest, and the proof of the answered call;
+  2. the talk, sections 1 to 4 and 7, with the names of its takes, the
+     cut and the file of section 8, so the next task is known and the 30
+     days start with it. Its takes are all deleted as the end is left;
+  3. the line in Settings;
+  4. the kept talk and its deletion, section 5.
 
 ## References
 
