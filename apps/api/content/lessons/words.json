@@ -9142,7 +9142,8 @@
       {
         "fromLessonId": "lesson-83",
         "frame": "Can you give me an estimate before you fix my car?",
-        "gappedFrame": "Can you give me an ____ before you fix my car?"
+        "gappedFrame": "Can you give me an ____ before you fix my car?",
+        "noCardSense": ["before"]
       }
     ],
     "gloss": {
@@ -9379,8 +9380,9 @@
       },
       {
         "fromLessonId": "lesson-83",
-        "frame": "That's our new manager on the other side of the room. Do you want to go over and meet her?",
-        "gappedFrame": "That's our new manager on the other side of the room. Do you want to ____ ____ and meet her?"
+        "frame": "She isn't answering her phone. Can we go over and see if she's okay?",
+        "gappedFrame": "She isn't answering her phone. Can we ____ ____ and see if she's okay?",
+        "noCardSense": ["answering"]
       }
     ],
     "gloss": {
@@ -9485,7 +9487,8 @@
     "frames": [
       {
         "frame": "In my opinion, we should fix the bug before we deploy.",
-        "gappedFrame": "In my ____, we should fix the bug before we deploy."
+        "gappedFrame": "In my ____, we should fix the bug before we deploy.",
+        "noCardSense": ["before"]
       }
     ],
     "gloss": {
@@ -9628,7 +9631,7 @@
       {
         "frame": "I want to build up some experience before I look for another job.",
         "gappedFrame": "I want to ____ ____ some experience before I look for another job.",
-        "noCardSense": ["look"]
+        "noCardSense": ["before", "look"]
       }
     ],
     "gloss": {
