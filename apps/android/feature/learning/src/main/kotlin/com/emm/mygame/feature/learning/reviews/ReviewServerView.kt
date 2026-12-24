@@ -2,6 +2,7 @@ package com.emm.mygame.feature.learning.reviews
 
 import com.emm.mygame.core.model.learning.DueReviews
 import com.emm.mygame.core.model.learning.LessonId
+import com.emm.mygame.core.model.learning.ReviewAnswerResult
 import com.emm.mygame.core.model.learning.ReviewVerdict
 import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.model.learning.overview.LearnerReadResult
@@ -18,7 +19,7 @@ internal data class ReviewServerView(
     val gap: Duration,
     val readFirstOnArrival: List<LessonId>?,
     val reread: DueReviews?,
-    val isAnswerInDoubt: Boolean,
+    val answerInDoubt: WordId?,
     val learner: LearnerSnapshot?,
     val sitting: Sitting,
     val words: EndAnswer<LearnerWords>,
@@ -46,9 +47,18 @@ internal data class ReviewServerView(
     fun rated(word: WordId, verdict: ReviewVerdict): ReviewServerView =
         copy(sitting = sitting.answered(word, verdict), words = EndAnswer.Awaited)
 
+    fun sent(card: ReviewUiState.ReviewCard, result: ReviewAnswerResult): ReviewServerView {
+        val isInDoubt: Boolean =
+            result == ReviewAnswerResult.Unreachable && card !is ReviewUiState.ReviewCard.Sentence
+        return copy(answerInDoubt = card.wordId.takeIf { isInDoubt })
+    }
+
+    fun isRereadDueBefore(reviewing: ReviewUiState.Reviewing): Boolean =
+        reviewing.card.wordId == answerInDoubt && !reviewing.isBackInDoubt
+
     fun dealt(reviews: DueReviews): ReviewServerView = copy(
         readFirstOnArrival = readFirstOnArrival ?: reviews.readFirst,
-        isAnswerInDoubt = false,
+        answerInDoubt = answerInDoubt?.takeIf { word: WordId -> word == reviews.due.firstOrNull()?.wordId },
     )
 
     fun lessonReadyIn(reviews: DueReviews): ReviewUiState.LessonReady? {
@@ -71,6 +81,7 @@ internal data class ReviewServerView(
             card = card,
             step = ReviewUiState.ReviewStep.Answering,
             isDealtFromStack = isDealtFromStack,
+            isBackInDoubt = card.wordId == answerInDoubt,
         )
 
     fun endAt(nextDueAt: Instant, now: Instant, isReviewDue: Boolean): ReviewUiState.NothingDue =
@@ -97,7 +108,7 @@ internal data class ReviewServerView(
             gap = Duration.ZERO,
             readFirstOnArrival = null,
             reread = null,
-            isAnswerInDoubt = false,
+            answerInDoubt = null,
             learner = null,
             sitting = Sitting.openedOn(held = null),
             words = EndAnswer.Awaited,

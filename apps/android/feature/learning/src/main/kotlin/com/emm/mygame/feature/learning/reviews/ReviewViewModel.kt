@@ -176,8 +176,9 @@ class ReviewViewModel(
     }
 
     private fun check() {
-        val card: ReviewUiState.ReviewCard = answerable()?.card ?: return
-        if (server.isAnswerInDoubt && card !is ReviewUiState.ReviewCard.Sentence) return open()
+        val reviewing: ReviewUiState.Reviewing = answerable() ?: return
+        if (server.isRereadDueBefore(reviewing)) return open()
+        val card: ReviewUiState.ReviewCard = reviewing.card
         val answer: String = card.sentAnswer() ?: return
         send(card) { learning.answer(card.wordId, answer) }
     }
@@ -189,10 +190,10 @@ class ReviewViewModel(
 
     private fun send(card: ReviewUiState.ReviewCard, request: suspend () -> ReviewAnswerResult) {
         voice.stopOwn()
-        stepTo(ReviewUiState.ReviewStep.Checking)
+        drawn { it.copy(step = ReviewUiState.ReviewStep.Checking, isBackInDoubt = false) }
         viewModelScope.launch {
             val result: ReviewAnswerResult = request()
-            server = server.copy(isAnswerInDoubt = result == ReviewAnswerResult.Unreachable)
+            server = server.sent(card, result)
             when (result) {
                 is ReviewAnswerResult.Answered -> rated(card, result.verdict)
                 ReviewAnswerResult.Refused(ReviewRefusal.ReviewNotDue) -> open()

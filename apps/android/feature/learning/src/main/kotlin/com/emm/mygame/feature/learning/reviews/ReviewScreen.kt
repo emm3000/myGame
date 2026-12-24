@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import com.emm.mygame.core.designsystem.control.MyGameErrorBanner
+import com.emm.mygame.core.designsystem.control.MyGameInlineAlert
 import com.emm.mygame.core.designsystem.control.MyGameTrack
 import com.emm.mygame.core.designsystem.frame.MyGameSkeleton
 import com.emm.mygame.core.designsystem.frame.MyGameSkeletonBlocks
@@ -31,6 +32,7 @@ import com.emm.mygame.core.ui.LessonBar
 import com.emm.mygame.core.ui.LessonPart
 import com.emm.mygame.core.ui.PlayerCopy
 import com.emm.mygame.core.ui.chromeResource
+import com.emm.mygame.core.ui.fixedCopyResource
 import com.emm.mygame.core.ui.rememberPlayerCopy
 import com.emm.mygame.feature.learning.R
 import com.emm.mygame.feature.learning.reviews.sentence.SentenceCard
@@ -141,6 +143,7 @@ private fun Reviewing(
     val card: ReviewUiState.ReviewCard = reviewing.card
     Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step4), modifier = modifier) {
         if (dealt == DealtReviews.AllDue) ReviewProgress(filled = reviewing.progress())
+        if (reviewing.isBackInDoubt) InDoubtLine(card = card)
         when (card) {
             is ReviewUiState.ReviewCard.Recognition ->
                 RecognitionCard(card = card, reviewing = reviewing, onIntent = onIntent)
@@ -153,6 +156,19 @@ private fun Reviewing(
             HintLine(hint = card.hint, isBusy = reviewing.isBusy, onIntent = onIntent)
         }
     }
+}
+
+@Composable
+private fun InDoubtLine(card: ReviewUiState.ReviewCard, modifier: Modifier = Modifier) {
+    val line: Int = card.inDoubtLine() ?: return
+    MyGameInlineAlert(message = fixedCopyResource(line), modifier = modifier)
+}
+
+@StringRes
+private fun ReviewUiState.ReviewCard.inDoubtLine(): Int? = when (this) {
+    is ReviewUiState.ReviewCard.Recall -> R.string.review_recall_in_doubt
+    is ReviewUiState.ReviewCard.Recognition -> R.string.review_recognition_in_doubt
+    is ReviewUiState.ReviewCard.Sentence -> null
 }
 
 @Composable

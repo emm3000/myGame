@@ -1,5 +1,9 @@
 package com.emm.mygame.feature.learning.reviews
 
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
@@ -13,6 +17,7 @@ import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.learning.DueReview
 import com.emm.mygame.core.model.learning.ReviewAnswerResult
 import com.emm.mygame.core.model.learning.ReviewHintResult
+import com.emm.mygame.core.model.learning.ReviewsReadResult
 import com.emm.mygame.core.testing.FakeFinishedTalks
 import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakeLearnerWordsRepository
@@ -100,6 +105,70 @@ class ReviewCutScreenTest {
         composeRule.assertWhollyInView(CUT_LINE)
     }
 
+    @Test
+    fun `a recall that comes back after a cut answer says that this may be the last try`() {
+        openOn(homeRecall)
+        cutAnAnswer("home")
+
+        tapCheck()
+        comeBack(homeRecall)
+
+        composeRule.onNodeWithText(RECALL_IN_DOUBT).assertExists()
+    }
+
+    @Test
+    fun `the line is still drawn when the reviews are read only at a second try`() {
+        openOn(homeRecall)
+        cutAnAnswer("home")
+        tapCheck()
+        learning.answerRead(ReviewsReadResult.Unreachable)
+        composeRule.waitUntil(WAIT_MILLIS) {
+            composeRule.onAllNodes(hasText("Volver a intentarlo")).fetchSemanticsNodes().isNotEmpty()
+        }
+
+        composeRule.onNodeWithText("Volver a intentarlo").performClick()
+        comeBack(homeRecall)
+
+        composeRule.onNodeWithText(RECALL_IN_DOUBT).assertExists()
+    }
+
+    @Test
+    fun `a recognition that comes back after a cut answer says to choose again`() {
+        openOn(schoolRecognition)
+        composeRule.onNodeWithText("escuela").performScrollTo().performClick()
+        learning.answerReview(ReviewAnswerResult.Unreachable)
+        tapCheck()
+
+        tapCheck()
+        comeBack(schoolRecognition)
+
+        composeRule.onNodeWithText("No sabemos si tu respuesta llegó. Elige otra vez.").assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = "+w360dp-h640dp", fontScale = 2.0f)
+    fun `the line of a recall that comes back is in view at the largest font scale`() {
+        openOn(homeRecall)
+        cutAnAnswer("home")
+
+        tapCheck()
+        comeBack(homeRecall)
+
+        composeRule.assertWhollyInView(RECALL_IN_DOUBT)
+    }
+
+    @Test
+    fun `TalkBack announces the line of a recall that comes back`() {
+        openOn(homeRecall)
+        cutAnAnswer("home")
+
+        tapCheck()
+        comeBack(homeRecall)
+
+        composeRule.onNodeWithText(RECALL_IN_DOUBT)
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
+    }
+
     private fun openOn(due: DueReview) {
         learning.answerRead(dueNow(due))
         val viewModel =
@@ -120,7 +189,7 @@ class ReviewCutScreenTest {
     }
 
     private fun DueReview.gloss(): String = when (this) {
-        is DueReview.Recognition -> word
+        is DueReview.Recognition -> choices.first().gloss
         is DueReview.Recall -> gloss
         is DueReview.Sentence -> gloss
     }
@@ -130,6 +199,19 @@ class ReviewCutScreenTest {
         composeRule.onNodeWithText("Pedir una pista").performScrollTo().performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithText(CUT_LINE).assertExists()
+    }
+
+    private fun cutAnAnswer(typed: String) {
+        composeRule.onNode(hasSetTextAction()).performScrollTo().performTextInput(typed)
+        learning.answerReview(ReviewAnswerResult.Unreachable)
+        tapCheck()
+    }
+
+    private fun comeBack(due: DueReview) {
+        learning.answerRead(dueNow(due))
+        composeRule.waitUntil(WAIT_MILLIS) {
+            composeRule.onAllNodes(hasText(due.gloss())).fetchSemanticsNodes().isNotEmpty()
+        }
     }
 
     private fun tapCheck() {
@@ -143,5 +225,8 @@ class ReviewCutScreenTest {
 
     private companion object {
         const val WAIT_MILLIS: Long = 5_000
+
+        const val RECALL_IN_DOUBT: String =
+            "No sabemos si tu respuesta llegó. Escribe la palabra otra vez: este puede ser tu último intento."
     }
 }

@@ -162,6 +162,8 @@ private class ReviewUiStates : PreviewParameterProvider<ReviewUiState> {
             step = ReviewUiState.ReviewStep.Wrong(correct = "home"),
         ),
         previewReviewing.copy(step = ReviewUiState.ReviewStep.Unreachable),
+        previewReviewing.copy(isBackInDoubt = true),
+        previewReviewing.copy(card = previewRecall.copy(typed = "", hint = null), isBackInDoubt = true),
     ) + previewEnds + sequenceOf(
         ReviewUiState.LessonReady(lesson = LessonId("lesson-2"), number = 2),
         ReviewUiState.NoCards,

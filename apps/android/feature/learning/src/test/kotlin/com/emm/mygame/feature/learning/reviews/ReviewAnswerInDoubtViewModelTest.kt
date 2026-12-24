@@ -7,18 +7,22 @@ import com.emm.mygame.core.model.learning.ReviewHintResult
 import com.emm.mygame.core.model.learning.ReviewHintWord
 import com.emm.mygame.core.model.learning.ReviewRefusal
 import com.emm.mygame.core.model.learning.ReviewVerdict
+import com.emm.mygame.core.model.learning.ReviewsReadResult
 import com.emm.mygame.core.model.learning.SentenceGrade
+import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.MainDispatcherRule
 import com.emm.mygame.feature.learning.reviews.sentence.TYPED_SENTENCE
 import com.emm.mygame.feature.learning.reviews.sentence.homeComparison
 import com.emm.mygame.feature.learning.reviews.sentence.homeSentence
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
+import kotlin.time.Duration.Companion.minutes
 
 class ReviewAnswerInDoubtViewModelTest {
 
@@ -180,6 +184,91 @@ class ReviewAnswerInDoubtViewModelTest {
         )
         assertEquals(1, learning.readCount)
     }
+
+    @Test
+    fun `another word dealt after a cut answer carries no line`() = runTest {
+        val viewModel: ReviewViewModel = openOn(homeRecall)
+        answer(viewModel, "home", cutAnswer)
+
+        readAgain(viewModel, dueNow(coffeeRecall))
+
+        assertEquals(coffeeRecall.wordId to false, viewModel.dealtInDoubt())
+    }
+
+    @Test
+    fun `sends the word typed on another word dealt after a cut answer`() = runTest {
+        val viewModel: ReviewViewModel = openOn(homeRecall)
+        answer(viewModel, "home", cutAnswer)
+        readAgain(viewModel, dueNow(coffeeRecall))
+
+        answer(viewModel, "coffee", cutAnswer)
+
+        assertRereadAfterSending("home", "coffee")
+    }
+
+    @Test
+    fun `a word that left the reviews after a cut answer carries no line when it is due again`() = runTest {
+        val viewModel: ReviewViewModel = openOn(homeRecall)
+        answer(viewModel, "home", cutAnswer)
+        readAgain(viewModel, nothingDueUntil(firstReadAt + 1.minutes))
+        learning.answerRead(dueNow(homeRecall))
+        advanceTimeBy(1.minutes)
+        runCurrent()
+
+        viewModel.onIntent(ReviewIntent.StartTapped)
+        learning.answerRead(dueNow(homeRecall))
+        runCurrent()
+
+        assertEquals(homeRecall.wordId to false, viewModel.dealtInDoubt())
+    }
+
+    @Test
+    fun `the line goes once an answer is sent`() = runTest {
+        val viewModel: ReviewViewModel = openOn(homeRecall)
+        answer(viewModel, "home", cutAnswer)
+        readAgain(viewModel, dueNow(homeRecall))
+        val wasInDoubt: Boolean = viewModel.dealtInDoubt().second
+
+        viewModel.onIntent(ReviewIntent.AnswerChanged("home"))
+        check(viewModel)
+
+        assertEquals(listOf(true, false), listOf(wasInDoubt, viewModel.dealtInDoubt().second))
+    }
+
+    @Test
+    fun `the line stays when the reviews are read again before an answer is sent`() = runTest {
+        val viewModel: ReviewViewModel = openOn(homeRecall)
+        answer(viewModel, "home", cutAnswer)
+        readAgain(viewModel, dueNow(homeRecall))
+        askForAHint(viewModel, ReviewHintResult.Refused(ReviewRefusal.ReviewNotDue))
+
+        viewModel.onIntent(ReviewIntent.RetryTapped)
+        learning.answerRead(dueNow(homeRecall))
+        runCurrent()
+
+        assertEquals(homeRecall.wordId to true, viewModel.dealtInDoubt())
+    }
+
+    @Test
+    fun `a recall that comes back after a cut answer has an empty field`() = runTest {
+        val viewModel: ReviewViewModel = openOn(homeRecall)
+        answer(viewModel, "home", cutAnswer)
+
+        readAgain(viewModel, dueNow(homeRecall))
+
+        assertEquals("", (viewModel.reviewing().card as ReviewUiState.ReviewCard.Recall).typed)
+    }
+
+    private fun TestScope.readAgain(viewModel: ReviewViewModel, answer: ReviewsReadResult) {
+        check(viewModel)
+        learning.answerRead(answer)
+        runCurrent()
+    }
+
+    private fun ReviewViewModel.reviewing(): ReviewUiState.Reviewing = state.value as ReviewUiState.Reviewing
+
+    private fun ReviewViewModel.dealtInDoubt(): Pair<WordId, Boolean> =
+        reviewing().let { dealt: ReviewUiState.Reviewing -> dealt.card.wordId to dealt.isBackInDoubt }
 
     private fun TestScope.openOn(due: DueReview): ReviewViewModel {
         val viewModel: ReviewViewModel = openReview(learning)
