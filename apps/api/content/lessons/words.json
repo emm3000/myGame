@@ -10007,9 +10007,10 @@
         "noCardSense": ["little"]
       },
       {
-        "frame": "She can sit up and read now, but she still can't walk.",
-        "gappedFrame": "She can ____ ____ and read now, but she still can't walk.",
-        "fromLessonId": "lesson-89"
+        "frame": "I like to sit up and read a little before I get up.",
+        "gappedFrame": "I like to ____ ____ and read a little before I get up.",
+        "fromLessonId": "lesson-89",
+        "noCardSense": ["little", "before", "get"]
       }
     ],
     "gloss": {
