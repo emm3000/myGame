@@ -1096,6 +1096,62 @@ Round 3 of ADR 064 (#2748), drafted by Claude Opus 5.5: a work lesson, a band le
 | go in | phave | verb | You can't go in yet. They're doing an interview in there. | You can't ____ ____ yet. They're doing an interview in there. | entrar (ahí) | to enter a room or a building, said by someone who is not in it |
 | break down | phave | verb | I hope my car doesn't break down on the way to the interview. | I hope my car doesn't ____ ____ on the way to the interview. | averiarse | to stop working, as a car or a machine sometimes does |
 
+## Lessons 77 to 79
+
+Round 4 of ADR 064 (#3275), drafted by Claude Opus 5.6: a work lesson, a band lesson and a unit lesson, appended at positions 77 to 79, around a job offer, with `text-10`, the second text of the rounds, written for lesson 78. The owner signs the work words and the units by merging the pull request (ADR 064, section 5).
+
+- **Work words.** Lesson 77 teaches five words of a job offer, each with `source: work`: the learner's work names them, and the owner's signature is their evidence. All five are headwords, so none is off-list: *offer* (NGSL 237), *decision* (449), *role* (468) and *manager* (661) of band 1, and *salary* (1816) of band 2, taken ahead of its band. Each still counts in its band. *offer* is taught as the noun, never as the verb. *position* (426) was named for this lesson and is out: every frame for a job in a company, *Is the position still open?*, *What position did you apply for?*, takes *role* as well, and a frame with *a high position* takes *salary*. *decision* takes its place.
+- **Band lesson.** Lesson 78 holds *rather*, the head of band 1's window in NGSL-Spoken 1.2 order (spoken 305), and four more of its 30: *care* (314), *least* (326), *easy* (345) and *without* (364). *rather* is taught after *would*, *least* after *at*, and *care* as the verb with *about*. Passed over: *someone* (328), which every frame of *somebody* takes, and *lose* (344), whose form *lost* stands in lesson 65's theme while `grammar.json` does not list the verb as irregular.
+- **Readiness.** *get* is taught by lesson 18, *keep* by lesson 38, *put* by lesson 31, *go* by lesson 2, *set* by lesson 43, *off* by lesson 28 and *down* by lesson 28. *up* and *out* are frame words admitted at lesson 1.
+- **Order of the units.** Lesson 79 takes PHaVE's *get off* (56), *keep up* (57), *put down* (58), *go off* (60) and *set out* (64), the five most frequent ready verbs left that share no verb. The ranks and the senses were read on 2026-12-24 in the list its authors publish, outside the repository. Passed over, with the reason:
+  - *turn back* (62): *turn around* (lesson 70, *dar la vuelta*, 'to move so that you face the other way') already teaches its sense of the highest share, 'face the opposite direction'. *We had to turn back* is the list's second sense. *set out* (64) takes its place.
+  - *go down* (26): already taught by *down*'s anchor frame (lesson 28).
+  - *take off* (28): still waits for a word for clothes.
+  - *stand up* (30): already taught by *get up* (lesson 62).
+  - *bring back* (44): already taught by *bring*'s later frame.
+  - *look around* (52): already taught by *around*'s later frame.
+  - *grow up* (10), *figure out* (21), *go ahead* (32), *wake up* (35), *carry out* (36), *pull out* (39), *check out* (49), *catch up* (53), *reach out* (59), *cut off* (61) and *pull up* (63) are not ready: no lesson teaches *grow*, *figure*, *ahead*, *wake*, *carry*, *pull*, *check*, *catch*, *reach* or *cut*.
+- **Senses.** Each unit is taught in its PHaVE sense of the highest share: *get off*, leave a train or a bus (54 %); *keep up*, move at the same rate as somebody (46 %); *put down*, place a thing on a flat surface (62 %); *go off*, go somewhere, often for a purpose (44.5 %), not the sound of an alarm; *set out*, start on something with a goal in mind (42.5 %), not the start of a journey.
+- **Pairs with earlier words and units.** *role* against *position* and *job*: *position* is out of the lesson, and *What was your job in that project?* is *trabajo*, not *rol*. *salary* against *pay* (*pago*): *pay* takes no *a*, so nobody says *a good pay*. *offer* against *deal* (*trato*): the gap follows *an*. *get off* against *get out* (*bajarse*, of a car): *Which station do I get out at?* is not said. *go off* against *go back* (*regresar*): *another meeting* is a new place.
+- **Later frames.** Each of the 15 entries of lessons 74 to 76 gains one later frame, written for lesson 77, or for lesson 78 when it holds a word of lesson 77.
+- **Glosses.** *get off* is glossed *bajarse (del tren)*, since *get out* (lesson 37) has *bajarse*. *care* is glossed *importar (con «about»)*, since *mind* has *importar*. *rather* is glossed *preferir (con «would»)* and *least* *al menos (con «at»)*, each naming the word it stands with. *manager* is glossed *gerente*, since *jefe* also asks for *boss*. *salary* is glossed *sueldo*, since *pay* has *pago*. *put down* is glossed *dejar (sobre algo)*, since *let* has *dejar*, and *go off* *irse (a hacer algo)*, since *leave* has *irse de*.
+
+### Lesson 77
+
+**Theme:** *A job offer*, es *Una oferta de trabajo*. A work lesson.
+
+| Lemma | Part of speech | Source | NGSL 1.2 rank | Frame | Gapped form | es gloss | Definition |
+|---|---|---|---|---|---|---|---|
+| role | noun | work | 468 | What was your role in that project? | What was your ____ in that project? | rol | what someone does in a team or in a piece of work |
+| manager | noun | work | 661 | I can't approve that. You'll have to ask my manager. | I can't approve that. You'll have to ask my ____. | gerente | the person at work who tells a team what to do and helps them do it |
+| offer | noun | work | 237 | They made me an offer, but I need a day to think about it. | They made me an ____, but I need a day to think about it. | oferta | what a company says it will give you if you work for them |
+| salary | noun | work | 1816 | They pay a good salary, but the hours are long. | They pay a good ____, but the hours are long. | sueldo | the money that a company gives you every month or every year for your work |
+| decision | noun | work | 449 | I haven't made a decision yet. Can I call you tomorrow? | I haven't made a ____ yet. Can I call you tomorrow? | decisión | what you choose to do after you think about it |
+
+### Lesson 78
+
+**Theme:** *Stay or go?*, es *¿Quedarse o irse?*
+
+| Lemma | Part of speech | NGSL 1.2 rank | NGSL-Spoken 1.2 rank | Frame | Gapped form | es gloss | Definition |
+|---|---|---|---|---|---|---|---|
+| rather | adverb | 292 | 305 | Would you rather work from home or come to the office? | Would you ____ work from home or come to the office? | preferir (con «would») | used after would, to say that you want one thing more than another |
+| least | adverb | 281 | 326 | Can I have at least a day to think about it? | Can I have at ____ a day to think about it? | al menos (con «at») | used after at, to say that a number or an amount could be bigger but not smaller |
+| care | verb | 313 | 314 | I don't care about the salary. I just want to like my job. | I don't ____ about the salary. I just want to like my job. | importar (con «about») | (followed by about) to feel that something is important to you |
+| easy | adjective | 408 | 345 | It wasn't an easy decision, but I said yes. | It wasn't an ____ decision, but I said yes. | fácil | not hard to do |
+| without | adverb | 212 | 364 | We can't start without you. Where are you? | We can't start ____ you. Where are you? | sin | not having someone or something with you |
+
+### Lesson 79
+
+**Theme:** *The first weeks at a new job*, es *Las primeras semanas en un trabajo nuevo*. A unit lesson.
+
+| Unit | Source | Part of speech | Frame | Gapped form | es gloss | Definition |
+|---|---|---|---|---|---|---|
+| get off | phave | verb | Which station do I get off at for the office? | Which station do I ____ ____ at for the office? | bajarse (del tren) | to leave a train or a bus |
+| keep up | phave | verb | Wait for me! I can't keep up with you. | Wait for me! I can't ____ ____ with you. | seguir el ritmo | (followed by with) to go as fast as someone or something else does |
+| put down | phave | verb | Can you put down that book for a minute and help me? | Can you ____ ____ that book for a minute and help me? | dejar (sobre algo) | to place something that you have in your hands on a table or on the floor |
+| go off | phave | verb | You can't go off to another meeting now! We need you here. | You can't ____ ____ to another meeting now! We need you here. | irse (a hacer algo) | to leave for another place, often to do something there |
+| set out | phave | verb | Did you do everything you set out to do this year? | Did you do everything you ____ ____ to do this year? | proponerse | to decide on a goal and start working to make it happen |
+
 ## Texts
 
 One text closes each run of four band lessons from lesson 31 through lesson 66 (ADR 049, #1273, #1276), and from lesson 68 one closes every second round, written for its band lesson (ADR 064). It holds every card word of the last four lessons that are no unit lesson, up to and including its `fromLessonId`: four band lessons through lesson 66, two work lessons and two band lessons from lesson 68, in any form the grammar admits, and no token unknown at its lesson. The gate checks both. Its length, 80 to 150 tokens in band 1 as `tokensOf` counts the title and the sentences, is checked by the review of check 7. Each text is told in the first person and names no one: through `text-8` by someone who lives in the town, and from `text-9` by someone at the workplace of `workplace.md`.
@@ -1153,3 +1209,9 @@ One text closes each run of four band lessons from lesson 31 through lesson 66 (
 **Title:** *A Bug Before the Deadline*. **Lessons:** 68, 69, 71 and 72, two work lessons and two band lessons. **Tokens:** 150. **In no card sense:** *before*, *site*, *first*, *too*, *took*, *change*, *made*, *like*, *time*.
 
 > I work on a small team, and this week our schedule is full. The deadline for the new site is tomorrow. This morning, I got an email about a bug. At first, I didn't think it was real, but then I saw it too. Something was wrong with the system, and I couldn't buy anything on the site. It took me an hour to find the reason. It was my own change. Everybody agreed it made no sense to deploy the site like that. Obviously, I had to fix it today. A woman on my team had some feedback for me, and then she approved my new change. I merged it, and this time it didn't break anything. Before I went home, I had to give everybody an update. We haven't deployed the site yet, but we're ready. I hope tomorrow is a good day.
+
+### text-10, lesson 78
+
+**Title:** *Stay or Go?* **Lessons:** 74, 75, 77 and 78, two work lessons and two band lessons. **Tokens:** 149. **In no card sense:** *last*, *like*, *take*, *took*.
+
+> I like my team, but we haven't had a new project since last year, and I like a challenge. A month ago, I applied for a job at another company. I didn't think I had enough experience, but the interview was easy. The process took a few weeks. This morning, I was standing in the office, holding my phone, when I saw the email. It was an offer! The salary is good, but I care more about the role, and it's bigger than the one I have now. I talked to my manager, and she was nice about it. She said it's my decision, and I should take at least a day to think about it. Would I rather stay or go? I don't want to cause problems for my team, and work won't be the same without them. I have to give the new company an answer tomorrow.
