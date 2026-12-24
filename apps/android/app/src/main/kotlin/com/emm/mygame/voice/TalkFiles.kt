@@ -58,7 +58,7 @@ private fun takeIn(talk: File, place: TalkPlace): File = File(talk, "${place.nam
 private fun isWhole(talk: File): Boolean =
     takeIn(talk, TalkPlace.First).exists() && takeIn(talk, TalkPlace.Last).exists()
 
-private fun finishOf(kept: File): Long = kept.name.substringAfterLast('-').toLongOrNull() ?: 0
+private fun finishOf(kept: File): Long = kept.name.substringAfterLast('-').toLong()
 
 private const val UNFINISHED: String = "talk-"
 

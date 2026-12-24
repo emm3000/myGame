@@ -6,5 +6,7 @@ sealed interface RestoreResult {
 
     data object SignedOut : RestoreResult
 
+    data object Unreadable : RestoreResult
+
     data object Unreachable : RestoreResult
 }

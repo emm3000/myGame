@@ -47,13 +47,14 @@ class SignInViewModel(
         viewModelScope.launch {
             when (sessions.restore()) {
                 is RestoreResult.SignedIn -> _effects.send(SignInEffect.SignedIn)
-                RestoreResult.SignedOut -> openForm()
+                RestoreResult.SignedOut -> openFormWithNoTakes()
+                RestoreResult.Unreadable -> _state.value = blankForm()
                 RestoreResult.Unreachable -> _state.value = SignInUiState.SessionUnreachable
             }
         }
     }
 
-    private fun openForm() {
+    private fun openFormWithNoTakes() {
         recorder.deleteTakes()
         _state.value = blankForm()
     }

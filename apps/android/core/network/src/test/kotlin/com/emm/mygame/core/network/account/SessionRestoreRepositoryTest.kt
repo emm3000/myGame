@@ -4,7 +4,9 @@ import com.emm.mygame.core.model.account.PlayerScaffold
 import com.emm.mygame.core.model.account.RestoreResult
 import com.emm.mygame.core.model.account.SessionRepository
 import com.emm.mygame.core.model.account.SignedInPlayer
+import com.emm.mygame.core.network.platform.FakeTokenCipher
 import com.emm.mygame.core.network.platform.TokenStore
+import java.security.ProviderException
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
 import org.junit.Assert.assertEquals
@@ -72,6 +74,33 @@ class SessionRestoreRepositoryTest : SessionRepositoryFixture() {
 
         assertEquals(RestoreResult.SignedOut, result)
         assertEquals(0, api.requestCount)
+    }
+
+    @Test
+    fun `a token that cannot be decrypted asks the api nothing, and restores once it decrypts`() = runTest {
+        val cipher = FakeTokenCipher()
+        val store: TokenStore = tokenStore(cipher).apply { write("opaque-session") }
+        api.enqueue(player(email = "ines@sotoverde.es"))
+        cipher.decryptFailure = ProviderException("The keystore could not decrypt")
+
+        val whileFailing: RestoreResult = repository(store).restore()
+        val requestsWhileFailing: Int = api.requestCount
+        cipher.decryptFailure = null
+        val later: RestoreResult = repository(store).restore()
+
+        assertEquals(RestoreResult.Unreadable to 0, whileFailing to requestsWhileFailing)
+        assertEquals("ines@sotoverde.es", (later as? RestoreResult.SignedIn)?.player?.email)
+    }
+
+    @Test
+    fun `an api that refuses a request sent with no token has not refused the token`() = runTest {
+        val cipher = FakeTokenCipher(readsBeforeFailure = 1)
+        val store: TokenStore = tokenStore(cipher).apply { write("opaque-session") }
+        api.enqueue(MockResponse.Builder().code(401).build())
+
+        val result: RestoreResult = repository(store).restore()
+
+        assertEquals(null to RestoreResult.Unreadable, api.takeRequest().headers["Authorization"] to result)
     }
 
     @Test

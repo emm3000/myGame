@@ -57,7 +57,7 @@ class EmailNoticeViewModel(
     private suspend fun readPlayer(): ReadAnswer<SignedInPlayer> =
         when (val answer: RestoreResult = sessions.restore()) {
             is RestoreResult.SignedIn -> ReadAnswer.Read(answer.player)
-            RestoreResult.SignedOut -> ReadAnswer.Ended
+            RestoreResult.SignedOut, RestoreResult.Unreadable -> ReadAnswer.Ended
             RestoreResult.Unreachable -> ReadAnswer.Unreachable
         }
 

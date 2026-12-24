@@ -46,33 +46,46 @@ class TokenStoreTest {
     }
 
     @Test
-    fun `reads nothing when the stored ciphertext no longer decrypts`() {
-        val file: File = sessionFile()
-        TokenStore(file, FakeTokenCipher()).write("opaque-session")
-        val lostKey: GeneralSecurityException = GeneralSecurityException("The key under this ciphertext is gone")
-        val storeWithLostKey: TokenStore = TokenStore(file, FakeTokenCipher(decryptFailure = lostKey))
+    fun `keeps a token that a lost key or a failing keystore cannot decrypt, for a later read`() {
+        val failures: List<Exception> = listOf(
+            GeneralSecurityException("The key under this ciphertext is gone"),
+            ProviderException("The keystore could not decrypt"),
+            IllegalArgumentException("The keystore refused the nonce"),
+        )
+        val cipher = FakeTokenCipher()
+        val store = TokenStore(sessionFile(), cipher).apply { write("opaque-session") }
 
-        assertNull(storeWithLostKey.read())
+        val reads: List<Pair<StoredToken, StoredToken>> = failures.map { failure: Exception ->
+            cipher.decryptFailure = failure
+            val whileFailing: StoredToken = store.stored()
+            cipher.decryptFailure = null
+            whileFailing to store.stored()
+        }
+
+        assertEquals(List(3) { StoredToken.Unreadable to StoredToken.Held("opaque-session") }, reads)
     }
 
     @Test
-    fun `forgets a stored ciphertext shorter than its nonce`() {
-        val file: File = sessionFile().apply { writeBytes(byteArrayOf(1, 2, 3)) }
-        val store: TokenStore = TokenStore(file, FakeTokenCipher())
+    fun `a token written over one that cannot be decrypted is read back`() {
+        val cipher = FakeTokenCipher()
+        val store = TokenStore(sessionFile(), cipher).apply { write("lost-session") }
+        cipher.decryptFailure = GeneralSecurityException("The key under this ciphertext is gone")
+        store.read()
+        cipher.decryptFailure = null
 
-        assertNull(store.read())
-        assertFalse(file.exists())
+        store.write("new-session")
+
+        assertEquals("new-session", store.read())
     }
 
     @Test
-    fun `forgets the stored ciphertext when the keystore provider fails`() {
-        val file: File = sessionFile()
-        TokenStore(file, FakeTokenCipher()).write("opaque-session")
-        val providerFailure: ProviderException = ProviderException("The keystore could not decrypt")
-        val storeWithFailingProvider: TokenStore = TokenStore(file, FakeTokenCipher(decryptFailure = providerFailure))
+    fun `a file no token was written to, or that a clear emptied, holds no token`() {
+        val absent: StoredToken = TokenStore(sessionFile(), FakeTokenCipher()).stored()
+        sessionFile().writeBytes(ByteArray(0))
 
-        assertNull(storeWithFailingProvider.read())
-        assertFalse(file.exists())
+        val emptied: StoredToken = TokenStore(sessionFile(), FakeTokenCipher()).stored()
+
+        assertEquals(StoredToken.Absent to StoredToken.Absent, absent to emptied)
     }
 
     @Test
@@ -96,19 +109,6 @@ class TokenStoreTest {
         folder.root.setWritable(false)
 
         store.clear()
-
-        assertNull(TokenStore(file, FakeTokenCipher()).read())
-    }
-
-    @Test
-    fun `leaves no readable token on disk after forgetting one whose delete failed`() {
-        val file: File = sessionFile()
-        TokenStore(file, FakeTokenCipher()).write("opaque-session")
-        val providerFailure: ProviderException = ProviderException("The keystore could not decrypt")
-        val storeWithFailingProvider: TokenStore = TokenStore(file, FakeTokenCipher(decryptFailure = providerFailure))
-        folder.root.setWritable(false)
-
-        storeWithFailingProvider.read()
 
         assertNull(TokenStore(file, FakeTokenCipher()).read())
     }

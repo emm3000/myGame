@@ -110,7 +110,7 @@ class KeptTalkViewModelTest {
 
     @Test
     fun `a task whose kept talk lacks a take offers no link`() = runTest {
-        recorder.holdTake(TakeName.OfKeptTalk(TalkTask.DailyUpdate, TalkPlace.First))
+        takes.holdKept(TalkTask.DailyUpdate, lastMonth, places = listOf(TalkPlace.First))
         val viewModel: TalkViewModel = opened()
 
         viewModel.onIntent(TalkIntent.LastTalkTapped)
