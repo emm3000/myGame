@@ -17,7 +17,9 @@ import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.dp
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.account.PlayerScaffold
+import com.emm.mygame.core.model.learning.talk.TalkPeriod
 import com.emm.mygame.core.model.theme.ThemePick
+import java.time.LocalDate
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -33,6 +35,12 @@ class SettingsAtLargeFontTest {
 
     @get:Rule
     val composeRule: ComposeContentTestRule = createComposeRule()
+
+    private val oneTalk: TalkPeriod = TalkPeriod(
+        firstDay = LocalDate.of(2026, 12, 28),
+        lastDay = LocalDate.of(2027, 1, 26),
+        finishedOn = listOf(LocalDate.of(2027, 1, 19)),
+    )
 
     private val reminderOnAndDenied: SettingsUiState = settingsOf(
         PlayerScaffold.Spanish,
@@ -56,6 +64,7 @@ class SettingsAtLargeFontTest {
                     themeChoice = {
                         ThemeChoiceScreen(state = ThemeChoiceUiState(ThemePick.System), onIntent = {})
                     },
+                    talkCount = { TalkCountLine(oneTalk) },
                 )
             }
         }

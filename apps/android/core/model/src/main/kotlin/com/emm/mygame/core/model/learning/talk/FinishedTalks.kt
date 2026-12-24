@@ -9,4 +9,6 @@ interface FinishedTalks {
     fun add(task: TalkTask, finishedAt: Instant)
 
     suspend fun nextTask(): TalkTask
+
+    suspend fun log(): TalkLog
 }

@@ -45,6 +45,8 @@
     <string name="settings_saved">Saved.</string>
     <string name="settings_saving">Saving…</string>
     <string name="settings_sign_out">Sign out</string>
+    <string name="settings_talks">Talks finished from {start} to {end}: {count}. The last one: {day}.</string>
+    <string name="settings_talks_none">Talks finished from {start} to {end}: 0.</string>
     <string name="settings_theme_dark">Dark</string>
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_system">System</string>

@@ -44,6 +44,8 @@
   "android.account.settings_saved": "Saved.",
   "android.account.settings_saving": "Saving…",
   "android.account.settings_sign_out": "Sign out",
+  "android.account.settings_talks": "Talks finished from {start} to {end}: {count}. The last one: {day}.",
+  "android.account.settings_talks_none": "Talks finished from {start} to {end}: 0.",
   "android.account.settings_theme_dark": "Dark",
   "android.account.settings_theme_light": "Light",
   "android.account.settings_theme_system": "System",

@@ -44,6 +44,8 @@ const fixedCopyKeyList = [
   'android.account.settings_saved',
   'android.account.settings_saving',
   'android.account.settings_sign_out',
+  'android.account.settings_talks',
+  'android.account.settings_talks_none',
   'android.account.settings_theme_dark',
   'android.account.settings_theme_light',
   'android.account.settings_theme_system',

@@ -1,5 +1,6 @@
 package com.emm.mygame.talk
 
+import com.emm.mygame.core.model.learning.talk.TalkLog
 import com.emm.mygame.core.model.learning.talk.TalkTask
 import java.io.File
 import kotlin.time.Instant
@@ -83,6 +84,21 @@ class FinishedTalksFileTest {
         runCurrent()
 
         assertEquals(listOf(TalkTask.Help, TalkTask.Yourself), listOf(afterTheCut, talks().nextTask()))
+    }
+
+    @Test
+    fun `the log holds the first start and every finished talk, after a restart too`() = runTest {
+        talks().startPeriod(firstDraw)
+        talks().add(TalkTask.DailyUpdate, firstDraw)
+        talks().add(TalkTask.Bug, secondDraw)
+        runCurrent()
+
+        assertEquals(TalkLog(periodStartedAt = firstDraw, listOf(firstDraw, secondDraw)), talks().log())
+    }
+
+    @Test
+    fun `the log of a phone that has drawn no talk is empty`() = runTest {
+        assertEquals(TalkLog(periodStartedAt = null, finishedAt = emptyList()), talks().log())
     }
 
     @Test

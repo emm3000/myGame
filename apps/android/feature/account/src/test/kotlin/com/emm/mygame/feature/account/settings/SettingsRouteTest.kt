@@ -3,6 +3,7 @@ package com.emm.mygame.feature.account.settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
@@ -31,11 +32,14 @@ import com.emm.mygame.core.model.account.RestoreResult
 import com.emm.mygame.core.model.account.SessionRepository
 import com.emm.mygame.core.model.account.SignedInPlayer
 import com.emm.mygame.core.model.learning.overview.LearnerRepository
+import com.emm.mygame.core.model.learning.talk.FinishedTalks
+import com.emm.mygame.core.model.learning.talk.TalkTask
 import com.emm.mygame.core.model.reminder.ReminderNotifications
 import com.emm.mygame.core.model.reminder.StudyReminderChoice
 import com.emm.mygame.core.model.reminder.StudyReminderSettings
 import com.emm.mygame.core.model.theme.ThemePick
 import com.emm.mygame.core.model.theme.ThemeSettings
+import com.emm.mygame.core.testing.FakeFinishedTalks
 import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakePlayerLanguageReader
 import com.emm.mygame.core.testing.FakeReminderNotifications
@@ -43,8 +47,10 @@ import com.emm.mygame.core.testing.FakeSessionRepository
 import com.emm.mygame.core.testing.FakeStudyReminderSettings
 import com.emm.mygame.core.testing.FakeThemeSettings
 import com.emm.mygame.feature.account.accountBindings
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -63,6 +69,8 @@ private const val DARK_CHOICE: String = "Oscuro"
 private const val NOTICE_TITLE: String = "Confirma tu correo"
 private const val RETRY: String = "Volver a intentarlo"
 private const val REMINDER: String = "Recordatorio de estudio"
+private val middayOfTheStart: Instant = Instant.parse("2026-12-28T12:00:00Z")
+private val talksLine: SemanticsMatcher = hasText("Charlas terminadas", substring = true)
 private val rows: List<String> = listOf(
     "Activa un recordatorio de estudio",
     "Tema",
@@ -86,6 +94,8 @@ class SettingsRouteTest {
     private val heldScaffold: MutableStateFlow<PlayerScaffold?> = MutableStateFlow(PlayerScaffold.Spanish)
 
     private val themes: FakeThemeSettings = FakeThemeSettings(ThemePick.System)
+
+    private val talks: FakeFinishedTalks = FakeFinishedTalks()
 
     private val learners: FakeLearnerRepository = FakeLearnerRepository()
 
@@ -112,6 +122,7 @@ class SettingsRouteTest {
                 single<ReminderNotifications> { FakeReminderNotifications(areAllowed = true, canAsk = true) }
                 single<LearnerRepository> { learners }
                 single<ThemeSettings> { themes }
+                single<FinishedTalks> { talks }
             },
         )
     }
@@ -227,6 +238,31 @@ class SettingsRouteTest {
     }
 
     @Test
+    fun `Settings draws no row until the talks are read, so none moves for their line`() {
+        talks.startPeriod(middayOfTheStart)
+        talks.add(TalkTask.DailyUpdate, middayOfTheStart)
+        talks.holdLog()
+        learners.hold(nothingDue)
+        sessions.answerRestore(verifiedSession)
+        composeRule.setContent(route)
+        composeRule.waitForIdle()
+        val whileReading: Map<String, Dp> = rowTops()
+
+        talks.answerLog()
+        composeRule.waitForIdle()
+
+        assertEquals(listOf(emptySet(), rows.toSet()), listOf(whileReading.keys, rowTops().keys))
+        assertTalksBetween("Tema", "Idioma de ayuda")
+    }
+
+    @Test
+    fun `before the 30 days start no line of the talks is drawn`() {
+        shownSettings()
+
+        composeRule.onNode(talksLine).assertDoesNotExist()
+    }
+
+    @Test
     fun `no row of Settings moves when a review falls due while it is open`() {
         learners.hold(nothingDue)
         shownSettings()
@@ -330,6 +366,12 @@ class SettingsRouteTest {
         composeRule.waitForIdle()
 
         composeRule.onNode(hasText(NOTICE_TITLE)).performScrollTo().assertIsDisplayed()
+    }
+
+    private fun assertTalksBetween(above: String, below: String) {
+        val top: Dp = composeRule.onNode(talksLine).getUnclippedBoundsInRoot().top
+        val tops: Map<String, Dp> = rowTops()
+        assertTrue("the talks stand between $above and $below", top > tops.getValue(above) && top < tops.getValue(below))
     }
 
     private fun assertRowsStayWhen(answer: RestoreResult) {

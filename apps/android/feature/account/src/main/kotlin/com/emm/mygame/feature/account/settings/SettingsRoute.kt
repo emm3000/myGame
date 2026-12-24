@@ -7,6 +7,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.emm.mygame.core.model.learning.talk.TalkPeriod
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.koin.compose.viewmodel.koinViewModel
@@ -17,8 +18,10 @@ fun SettingsRoute(
     navigation: SettingsNavigation,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = koinViewModel(),
+    talkCountViewModel: TalkCountViewModel = koinViewModel(),
 ) {
     val state: SettingsUiState by viewModel.state.collectAsStateWithLifecycle()
+    val talkCount: TalkCountUiState by talkCountViewModel.state.collectAsStateWithLifecycle()
     val askNotifications: () -> Unit = rememberNotificationAsk { isGranted: Boolean ->
         viewModel.onIntent(SettingsIntent.NotificationsAnswered(isGranted))
     }
@@ -39,12 +42,14 @@ fun SettingsRoute(
         viewModel.onIntent(SettingsIntent.ScreenResumed)
         onPauseOrDispose {}
     }
+    val talksRead: TalkCountUiState.Read = talkCount as? TalkCountUiState.Read ?: return
     SettingsScreen(
         state = state,
         onIntent = viewModel::onIntent,
         onNotificationSettingsOpen = navigation.onNotificationSettingsOpen,
         modifier = modifier,
         themeChoice = { ThemeChoiceRoute() },
+        talkCount = { talksRead.period?.let { period: TalkPeriod -> TalkCountLine(period) } },
         emailNotice = { EmailNoticeRoute() },
     )
 }

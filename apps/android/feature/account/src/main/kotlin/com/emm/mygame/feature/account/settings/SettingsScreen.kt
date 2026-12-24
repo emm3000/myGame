@@ -34,6 +34,7 @@ internal fun SettingsScreen(
     onNotificationSettingsOpen: () -> Unit,
     modifier: Modifier = Modifier,
     themeChoice: @Composable () -> Unit = {},
+    talkCount: @Composable () -> Unit = {},
     emailNotice: @Composable () -> Unit = {},
 ) {
     Column(
@@ -58,6 +59,7 @@ internal fun SettingsScreen(
         )
         if (state.reminder.isOffered) ReminderOffer(isEnabled = !state.isSigningOut, onIntent = onIntent)
         themeChoice()
+        talkCount()
         ScaffoldSetting(state = state, onIntent = onIntent)
         ReminderSetting(
             reminder = state.reminder,
