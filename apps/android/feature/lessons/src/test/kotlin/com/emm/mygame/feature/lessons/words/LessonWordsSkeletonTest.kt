@@ -36,6 +36,7 @@ class LessonWordsSkeletonTest {
         theme = "A day at work",
         words = listOf(homeWord),
         index = 0,
+        outLoudWords = listOf(homeWord),
         keptCount = 0,
         shownSupport = null,
         voice = quietVoice,

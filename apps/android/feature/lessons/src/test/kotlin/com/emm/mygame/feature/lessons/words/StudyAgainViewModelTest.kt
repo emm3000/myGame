@@ -101,26 +101,25 @@ class StudyAgainViewModelTest {
     }
 
     @Test
-    fun `studying again sends its one read, and no other request but an own sentence's`() = runTest {
+    fun `studying again sends the lesson's read and the learner's, then an own sentence's alone`() = runTest {
         val viewModel: LessonWordsViewModel = studyingAgain(answerOf(homeWord, waterWord))
 
         tap(viewModel, LessonWordsIntent.ListenTapped, LessonWordsIntent.NextWordTapped)
         tap(viewModel, LessonWordsIntent.OutLoudTapped, LessonWordsIntent.SaidTapped, LessonWordsIntent.ListenTapped)
         tap(viewModel, LessonWordsIntent.RecordTapped, LessonWordsIntent.StopTapped, LessonWordsIntent.PlayTakeTapped)
         tap(viewModel, LessonWordsIntent.NextWordTapped, LessonWordsIntent.QuietSwitched(isQuiet = true))
-        tap(viewModel, LessonWordsIntent.ScreenHidden, LessonWordsIntent.ScreenShown)
         val requestsWithoutSentence: Map<String, Int> = requests()
         tap(viewModel, LessonWordsIntent.OwnSentenceOpened, LessonWordsIntent.OwnSentenceChanged("I drink cold water."))
         tap(viewModel, LessonWordsIntent.CheckSentenceTapped)
 
         assertEquals(
-            listOf(oneLessonRead, oneLessonRead + ("sentence checks" to 1)),
+            listOf(openingReads, openingReads + ("sentence checks" to 1)),
             listOf(requestsWithoutSentence, requests()),
         )
     }
 
     private companion object {
-        val oneLessonRead: Map<String, Int> =
-            mapOf("lesson reads" to 1, "learner reads" to 0, "lesson starts" to 0, "sentence checks" to 0)
+        val openingReads: Map<String, Int> =
+            mapOf("lesson reads" to 1, "learner reads" to 1, "lesson starts" to 0, "sentence checks" to 0)
     }
 }

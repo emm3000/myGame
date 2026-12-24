@@ -43,6 +43,7 @@ class StudyAgainScreenTest {
         theme = studyAgain.theme,
         words = listOf(homeWord, waterWord),
         index = 0,
+        outLoudWords = listOf(homeWord, waterWord),
         keptCount = 2,
         shownSupport = null,
         voice = quietVoice,
