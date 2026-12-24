@@ -1,5 +1,6 @@
 package com.emm.mygame.backend.learning.reviews.infrastructure.http;
 
+import com.emm.mygame.backend.learning.frames.infrastructure.http.TextSpanResponse;
 import com.emm.mygame.backend.learning.prompts.domain.PromptedReview;
 import com.emm.mygame.backend.learning.prompts.domain.SentencePrompt;
 import com.emm.mygame.backend.platform.infrastructure.http.WireInstant;
@@ -11,7 +12,7 @@ record SentenceReviewResponse(
     String dueAt,
     String mode,
     String gloss,
-    List<PromptSpanResponse> gappedFrame,
+    List<TextSpanResponse> gappedFrame,
     SentenceComparisonResponse comparison)
     implements DueReviewResponse {
 
@@ -26,7 +27,7 @@ record SentenceReviewResponse(
         WireInstant.toText(review.dueAt()),
         "sentence",
         prompt.meaning(),
-        prompt.gappedFrame().stream().map(PromptSpanResponse::from).toList(),
+        prompt.gappedFrame().stream().map(TextSpanResponse::from).toList(),
         prompt.comparison().map(SentenceComparisonResponse::from).orElse(null));
   }
 }

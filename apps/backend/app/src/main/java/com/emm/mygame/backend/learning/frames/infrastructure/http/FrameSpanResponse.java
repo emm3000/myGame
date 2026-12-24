@@ -1,18 +1,11 @@
 package com.emm.mygame.backend.learning.frames.infrastructure.http;
 
 import com.emm.mygame.backend.learning.frames.domain.FrameSpan;
-import com.emm.mygame.backend.learning.frames.domain.PlainSpan;
-import com.emm.mygame.backend.learning.frames.domain.SupportedSpan;
-import com.emm.mygame.backend.learning.frames.domain.UnsupportedSpan;
 
 public record FrameSpanResponse(String text, WordSupportResponse support, boolean isReadWord) {
 
   public static FrameSpanResponse of(FrameSpan span, String readWordId) {
-    WordSupportResponse support =
-        switch (span) {
-          case SupportedSpan supported -> WordSupportResponse.of(supported.support());
-          case PlainSpan _, UnsupportedSpan _ -> null;
-        };
-    return new FrameSpanResponse(span.text(), support, span.isOfWord(readWordId));
+    return new FrameSpanResponse(
+        span.text(), WordSupportResponse.findIn(span).orElse(null), span.isOfWord(readWordId));
   }
 }

@@ -20,9 +20,9 @@ sealed interface ReviewVerdictResponse
       case ComparedAnswer compared -> ComparisonVerdictResponse.of(compared.comparison());
       case SameSentenceAnswer same -> CorrectVerdictResponse.of(same);
       case NearMissAnswer _ -> new NearMissVerdictResponse();
-      case RatedAnswer rated when rated.rated().rating() == MemoryRating.AGAIN ->
-          WrongVerdictResponse.of(rated);
-      case RatedAnswer rated -> CorrectVerdictResponse.of(rated);
+      case RatedAnswer answer when answer.rated().rating() == MemoryRating.AGAIN ->
+          WrongVerdictResponse.of(answer);
+      case RatedAnswer answer -> CorrectVerdictResponse.of(answer);
     };
   }
 

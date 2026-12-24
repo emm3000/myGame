@@ -77,8 +77,8 @@ public class SubmitReviewAnswer {
     if (pending.nearMissAnswer().isPresent()) {
       return rate(command, review, AnswerGrade.WRONG, now);
     }
-    PendingReview missed = pending.withNearMiss(command.answer());
-    pendingReviews.saveAll(command.playerId(), Map.of(command.wordId(), missed));
+    PendingReview withNearMiss = pending.withNearMiss(command.answer());
+    pendingReviews.saveAll(command.playerId(), Map.of(command.wordId(), withNearMiss));
     return new NearMissAnswer();
   }
 

@@ -1,5 +1,6 @@
 package com.emm.mygame.backend.learning.reviews.infrastructure.http;
 
+import com.emm.mygame.backend.learning.frames.infrastructure.http.TextSpanResponse;
 import com.emm.mygame.backend.learning.prompts.domain.PromptedReview;
 import com.emm.mygame.backend.learning.prompts.domain.RecognitionPrompt;
 import com.emm.mygame.backend.platform.infrastructure.http.WireInstant;
@@ -11,7 +12,7 @@ record RecognitionReviewResponse(
     String dueAt,
     String mode,
     String word,
-    List<PromptSpanResponse> frame,
+    List<TextSpanResponse> frame,
     List<OfferedMeaningResponse> choices)
     implements DueReviewResponse {
 
@@ -27,7 +28,7 @@ record RecognitionReviewResponse(
         WireInstant.toText(review.dueAt()),
         "recognition",
         prompt.word(),
-        prompt.frame().stream().map(PromptSpanResponse::from).toList(),
+        prompt.frame().stream().map(TextSpanResponse::from).toList(),
         prompt.choices().stream().map(OfferedMeaningResponse::from).toList());
   }
 }
