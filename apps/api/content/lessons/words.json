@@ -3102,9 +3102,9 @@
       }
     ],
     "gloss": {
-      "es": "averiguar"
+      "es": "averiguar (preguntando)"
     },
-    "definition": "to learn something that you did not know"
+    "definition": "to get information that you did not have, by asking someone or by looking for it"
   },
   {
     "id": "word-129",
@@ -7190,9 +7190,9 @@
       }
     ],
     "gloss": {
-      "es": "elaborar"
+      "es": "elaborar (un plan o un trato; parecido a «figure out»)"
     },
-    "definition": "to think about something with care and decide how to do it, such as a plan"
+    "definition": "to think with care about each part of something, such as a plan or a deal, until it is ready; it can mean the same as figure out"
   },
   {
     "id": "word-303",
@@ -10071,6 +10071,11 @@
       {
         "frame": "Yesterday I fixed the bug, and today I'm working on the report.",
         "gappedFrame": "____ I fixed the bug, and today I'm working on the report."
+      },
+      {
+        "frame": "Where were you yesterday? I waited for an hour.",
+        "gappedFrame": "Where were you ____? I waited for an hour.",
+        "fromLessonId": "lesson-92"
       }
     ],
     "gloss": {
@@ -10087,6 +10092,12 @@
       {
         "frame": "What's the next step after this interview?",
         "gappedFrame": "What's the next ____ after this interview?"
+      },
+      {
+        "frame": "It still doesn't work. Did you follow every step?",
+        "gappedFrame": "It still doesn't work. Did you follow every ____?",
+        "fromLessonId": "lesson-92",
+        "noCardSense": ["work", "follow"]
       }
     ],
     "gloss": {
@@ -10104,6 +10115,12 @@
         "frame": "We tried a different solution, but the result was the same.",
         "gappedFrame": "We tried a different solution, but the ____ was the same.",
         "noCardSense": ["tried"]
+      },
+      {
+        "frame": "What was the result of all that work?",
+        "gappedFrame": "What was the ____ of all that work?",
+        "fromLessonId": "lesson-92",
+        "noCardSense": ["work"]
       }
     ],
     "gloss": {
@@ -10120,6 +10137,11 @@
       {
         "frame": "We got another email from a customer about the same bug.",
         "gappedFrame": "We got another email from a ____ about the same bug."
+      },
+      {
+        "frame": "She's our best customer. She buys from us every week.",
+        "gappedFrame": "She's our best ____. She buys from us every week.",
+        "fromLessonId": "lesson-92"
       }
     ],
     "gloss": {
@@ -10137,6 +10159,12 @@
         "frame": "How did you improve the process at your last company?",
         "gappedFrame": "How did you ____ the process at your last company?",
         "noCardSense": ["last"]
+      },
+      {
+        "frame": "What would you improve about our site?",
+        "gappedFrame": "What would you ____ about our site?",
+        "fromLessonId": "lesson-92",
+        "noCardSense": ["site"]
       }
     ],
     "gloss": {
@@ -10153,6 +10181,12 @@
         "frame": "I know someone who works at that company.",
         "gappedFrame": "I know ____ who works at that company.",
         "noCardSense": ["know"]
+      },
+      {
+        "frame": "There's someone at the door. Are you waiting for a friend?",
+        "gappedFrame": "There's ____ at the door. Are you waiting for a friend?",
+        "fromLessonId": "lesson-92",
+        "noCardSense": ["there"]
       }
     ],
     "gloss": {
@@ -10168,6 +10202,11 @@
       {
         "frame": "I love that story. Can you tell it again?",
         "gappedFrame": "I love that ____. Can you tell it again?"
+      },
+      {
+        "frame": "My kids want to hear a story every night.",
+        "gappedFrame": "My kids want to hear a ____ every night.",
+        "fromLessonId": "lesson-92"
       }
     ],
     "gloss": {
@@ -10184,6 +10223,12 @@
         "frame": "Have you done this kind of work in the past?",
         "gappedFrame": "Have you done this kind of work in the ____?",
         "noCardSense": ["work"]
+      },
+      {
+        "frame": "That's all in the past now. Let's move on.",
+        "gappedFrame": "That's all in the ____ now. Let's move on.",
+        "fromLessonId": "lesson-92",
+        "noCardSense": ["let", "move"]
       }
     ],
     "gloss": {
@@ -10200,6 +10245,12 @@
         "frame": "Are you going to sell your old phone, or can I have it?",
         "gappedFrame": "Are you going to ____ your old phone, or can I have it?",
         "noCardSense": ["going"]
+      },
+      {
+        "frame": "They sell really good food at that market.",
+        "gappedFrame": "They ____ really good food at that market.",
+        "fromLessonId": "lesson-92",
+        "noCardSense": ["really"]
       }
     ],
     "gloss": {
@@ -10216,6 +10267,11 @@
         "frame": "There's a great view of the river from our office.",
         "gappedFrame": "There's a great ____ of the river from our office.",
         "noCardSense": ["there"]
+      },
+      {
+        "frame": "The room is small, but look at that view!",
+        "gappedFrame": "The room is small, but look at that ____!",
+        "fromLessonId": "lesson-92"
       }
     ],
     "gloss": {
@@ -10233,6 +10289,11 @@
         "frame": "I can't really make out the words on the screen from here.",
         "gappedFrame": "I can't really ____ ____ the words on the screen from here.",
         "noCardSense": ["really"]
+      },
+      {
+        "frame": "Sorry, I could only make out half of what you said.",
+        "gappedFrame": "Sorry, I could only ____ ____ half of what you said.",
+        "fromLessonId": "lesson-92"
       }
     ],
     "gloss": {
@@ -10249,6 +10310,12 @@
       {
         "frame": "They all did well in the interview, but did any of them stand out?",
         "gappedFrame": "They all did well in the interview, but did any of them ____ ____?"
+      },
+      {
+        "frame": "Your work is good, but it doesn't really stand out.",
+        "gappedFrame": "Your work is good, but it doesn't really ____ ____.",
+        "fromLessonId": "lesson-92",
+        "noCardSense": ["work", "really"]
       }
     ],
     "gloss": {
@@ -10266,6 +10333,11 @@
         "frame": "You can't just walk out of a meeting every time somebody doesn't agree with you.",
         "gappedFrame": "You can't just ____ ____ of a meeting every time somebody doesn't agree with you.",
         "noCardSense": ["just", "meeting", "time"]
+      },
+      {
+        "frame": "Did she really walk out of the interview? What did they ask her?",
+        "gappedFrame": "Did she really ____ ____ of the interview? What did they ask her?",
+        "fromLessonId": "lesson-92"
       }
     ],
     "gloss": {
@@ -10282,6 +10354,12 @@
       {
         "frame": "Tell me what you really think of my idea. Don't hold back.",
         "gappedFrame": "Tell me what you really think of my idea. Don't ____ ____."
+      },
+      {
+        "frame": "Why do you always hold back on our calls? You have great ideas.",
+        "gappedFrame": "Why do you always ____ ____ on our calls? You have great ideas.",
+        "fromLessonId": "lesson-92",
+        "noCardSense": ["calls"]
       }
     ],
     "gloss": {
@@ -10299,11 +10377,257 @@
         "frame": "How long did it take you to move up to manager?",
         "gappedFrame": "How long did it take you to ____ ____ to manager?",
         "noCardSense": ["how", "long", "take"]
+      },
+      {
+        "frame": "Can you really move up in a company this small?",
+        "gappedFrame": "Can you really ____ ____ in a company this small?",
+        "fromLessonId": "lesson-92"
       }
     ],
     "gloss": {
       "es": "ascender (en el trabajo)"
     },
     "definition": "to get a better or more important job in the same company"
+  },
+  {
+    "id": "word-451",
+    "lemma": "almost",
+    "partOfSpeech": "adverb",
+    "source": "work",
+    "frames": [
+      {
+        "frame": "I'm almost done with the report. Can you give me another hour?",
+        "gappedFrame": "I'm ____ done with the report. Can you give me another hour?"
+      }
+    ],
+    "gloss": {
+      "es": "casi"
+    },
+    "definition": "not completely, but very close to it"
+  },
+  {
+    "id": "word-452",
+    "lemma": "expect",
+    "partOfSpeech": "verb",
+    "source": "work",
+    "frames": [
+      {
+        "frame": "We didn't expect so many people to use the site on the first day.",
+        "gappedFrame": "We didn't ____ so many people to use the site on the first day.",
+        "noCardSense": ["site"]
+      }
+    ],
+    "gloss": {
+      "es": "esperar (creer que algo pasará)"
+    },
+    "definition": "to believe that something is going to happen, before it does"
+  },
+  {
+    "id": "word-453",
+    "lemma": "add",
+    "partOfSpeech": "verb",
+    "source": "work",
+    "frames": [
+      {
+        "frame": "Why did you add another step to the process?",
+        "gappedFrame": "Why did you ____ another step to the process?"
+      }
+    ],
+    "gloss": {
+      "es": "agregar"
+    },
+    "definition": "to put something new together with what is already there"
+  },
+  {
+    "id": "word-454",
+    "lemma": "instead",
+    "partOfSpeech": "adverb",
+    "source": "work",
+    "frames": [
+      {
+        "frame": "The old system was hard to fix, so we built a new one instead.",
+        "gappedFrame": "The old system was hard to fix, so we built a new one ____."
+      }
+    ],
+    "gloss": {
+      "es": "en vez de eso"
+    },
+    "definition": "in the place of another thing, or in place of doing something else"
+  },
+  {
+    "id": "word-455",
+    "lemma": "affect",
+    "partOfSpeech": "verb",
+    "source": "work",
+    "frames": [
+      {
+        "frame": "How many customers does this bug affect?",
+        "gappedFrame": "How many customers does this bug ____?",
+        "noCardSense": ["how"]
+      }
+    ],
+    "gloss": {
+      "es": "afectar"
+    },
+    "definition": "to cause a change in someone or something, often a bad one"
+  },
+  {
+    "id": "word-456",
+    "lemma": "state",
+    "partOfSpeech": "noun",
+    "frames": [
+      {
+        "frame": "What state are you from?",
+        "gappedFrame": "What ____ are you from?"
+      }
+    ],
+    "gloss": {
+      "es": "estado (parte de un país)"
+    },
+    "definition": "one of the parts that some countries are made of, each with its own government"
+  },
+  {
+    "id": "word-457",
+    "lemma": "teacher",
+    "partOfSpeech": "noun",
+    "frames": [
+      {
+        "frame": "Who's your kid's teacher this year?",
+        "gappedFrame": "Who's your kid's ____ this year?"
+      }
+    ],
+    "gloss": {
+      "es": "maestro o maestra"
+    },
+    "definition": "someone who helps students learn, as a job"
+  },
+  {
+    "id": "word-458",
+    "lemma": "figure",
+    "partOfSpeech": "noun",
+    "frames": [
+      {
+        "frame": "Are you sure about this figure? The report says something different.",
+        "gappedFrame": "Are you sure about this ____? The report says something different."
+      }
+    ],
+    "gloss": {
+      "es": "cifra (menos común que «number»)"
+    },
+    "definition": "a number that shows an amount, such as a cost in a report; less common than number when people talk"
+  },
+  {
+    "id": "word-459",
+    "lemma": "wonder",
+    "partOfSpeech": "verb",
+    "homographs": {
+      "left": "leave"
+    },
+    "frames": [
+      {
+        "frame": "I wonder why she left so early. Did something happen?",
+        "gappedFrame": "I ____ why she left so early. Did something happen?"
+      }
+    ],
+    "gloss": {
+      "es": "preguntarse"
+    },
+    "definition": "to think about something that you do not know and would like to know"
+  },
+  {
+    "id": "word-460",
+    "lemma": "usually",
+    "partOfSpeech": "adverb",
+    "frames": [
+      {
+        "frame": "I usually take the train, but today I'm driving.",
+        "gappedFrame": "I ____ take the train, but today I'm driving.",
+        "noCardSense": ["take"]
+      }
+    ],
+    "gloss": {
+      "es": "normalmente"
+    },
+    "definition": "most of the time, but not every time"
+  },
+  {
+    "id": "word-461",
+    "lemma": "figure out",
+    "partOfSpeech": "verb",
+    "source": "phave",
+    "frames": [
+      {
+        "frame": "Did you ever figure out what was causing the bug?",
+        "gappedFrame": "Did you ever ____ ____ what was causing the bug?"
+      }
+    ],
+    "gloss": {
+      "es": "llegar a entender (después de pensarlo)"
+    },
+    "definition": "to come to understand something, or why it happens, after you think hard about it"
+  },
+  {
+    "id": "word-462",
+    "lemma": "pick out",
+    "partOfSpeech": "verb",
+    "source": "phave",
+    "frames": [
+      {
+        "frame": "Did your kid really pick out this book? It's great!",
+        "gappedFrame": "Did your kid really ____ ____ this book? It's great!"
+      }
+    ],
+    "gloss": {
+      "es": "escoger (entre varios)"
+    },
+    "definition": "to choose one thing after you look at several of them"
+  },
+  {
+    "id": "word-463",
+    "lemma": "take down",
+    "partOfSpeech": "verb",
+    "source": "phave",
+    "frames": [
+      {
+        "frame": "Did somebody already take down the map by the door?",
+        "gappedFrame": "Did somebody already ____ ____ the map by the door?"
+      }
+    ],
+    "gloss": {
+      "es": "descolgar"
+    },
+    "definition": "to move something from the wall or the high place where it was put, so that it is not there any more"
+  },
+  {
+    "id": "word-464",
+    "lemma": "move out",
+    "partOfSpeech": "verb",
+    "source": "phave",
+    "frames": [
+      {
+        "frame": "When did you move out of your old house?",
+        "gappedFrame": "When did you ____ ____ of your old house?"
+      }
+    ],
+    "gloss": {
+      "es": "irse de la casa (para vivir en otra)"
+    },
+    "definition": "to leave the home you live in, with all your things, and go to live in another one"
+  },
+  {
+    "id": "word-465",
+    "lemma": "follow up",
+    "partOfSpeech": "verb",
+    "source": "phave",
+    "frames": [
+      {
+        "frame": "Did you ever follow up on that email from the customer?",
+        "gappedFrame": "Did you ever ____ ____ on that email from the customer?"
+      }
+    ],
+    "gloss": {
+      "es": "dar seguimiento (a algo)"
+    },
+    "definition": "to do the next thing that is needed after something, such as a call or a meeting"
   }
 ]
