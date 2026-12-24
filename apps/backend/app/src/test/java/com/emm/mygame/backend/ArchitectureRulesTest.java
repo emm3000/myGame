@@ -1,5 +1,6 @@
 package com.emm.mygame.backend;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -58,6 +59,16 @@ class ArchitectureRulesTest {
             .importPackages("com.emm.mygame.backend");
 
     assertThatCode(() -> ArchitectureRules.EVERY_RULE.check(backend)).doesNotThrowAnyException();
+  }
+
+  @Test
+  void every_package_a_rule_names_holds_a_class_of_the_backend() {
+    assertThat(ArchitectureRules.findPackagesWithoutClasses(importBackend())).isEmpty();
+  }
+
+  @Test
+  void every_feature_of_the_order_holds_a_class_of_the_backend() {
+    assertThat(ArchitectureRules.findFeaturesWithoutClasses(importBackend())).isEmpty();
   }
 
   @Test
@@ -268,6 +279,13 @@ class ArchitectureRulesTest {
     assertThatRuleRefuses(
             ArchitectureRules.THE_OVERVIEW_DOMAIN_NEVER_DEPENDS_ON_FRAMES, FramedLearner.class)
         .hasMessageContaining(AnchorFrame.class.getName());
+  }
+
+  private static JavaClasses importBackend() {
+    return new ClassFileImporter()
+        .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
+        .withImportOption(new ImportOption.DoNotIncludeGradleTestFixtures())
+        .importPackages("com.emm.mygame.backend");
   }
 
   private static AbstractThrowableAssert<?, ? extends Throwable> assertThatRuleRefuses(

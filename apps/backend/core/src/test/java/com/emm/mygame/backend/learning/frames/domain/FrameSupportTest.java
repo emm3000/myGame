@@ -41,8 +41,6 @@ class FrameSupportTest {
           new LinkedText("town", "word-3"),
           new PlainText("."));
 
-  private static final Withholding NOTHING_WITHHELD = (_, _) -> false;
-
   private static final WordSupport HOME_SUPPORT =
       new WordSupport(SupportPlace.BESIDE, "hogar", SupportLanguage.ES);
   private static final WordSupport TOWN_SUPPORT =
@@ -58,7 +56,7 @@ class FrameSupportTest {
 
   @Test
   void each_card_word_carries_its_own_support() {
-    assertThat(spansOf(HOME_FRAME, NOTHING_WITHHELD))
+    assertThat(spansOf(HOME_FRAME, Withholding.NOTHING))
         .containsExactly(
             new PlainSpan("We have a new "),
             new SupportedSpan("home", "word-1", HOME_SUPPORT),
@@ -90,7 +88,7 @@ class FrameSupportTest {
   void a_word_no_lesson_teaches_has_no_support() {
     List<FrameToken> riverFrame = List.of(new PlainText("Our "), new LinkedText("river", "word-9"));
 
-    assertThat(spansOf(riverFrame, NOTHING_WITHHELD))
+    assertThat(spansOf(riverFrame, Withholding.NOTHING))
         .containsExactly(new PlainSpan("Our "), new UnsupportedSpan("river", "word-9"));
   }
 
