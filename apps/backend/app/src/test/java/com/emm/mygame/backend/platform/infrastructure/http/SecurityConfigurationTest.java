@@ -177,20 +177,23 @@ class SecurityConfigurationTest extends SharedPostgres {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"/auth//session", "/health;x=1"})
+  @ValueSource(strings = {"//health", "/health;x=1"})
   void a_path_the_firewall_rejects_answers_as_an_unknown_path(String path) throws Exception {
     RealPort.assertAnswersNotFound(RealPort.send(RealPort.request(port, path).build()));
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"/auth//session", "/health;x=1"})
+  @ValueSource(strings = {"//health", "/health;x=1"})
   void the_firewall_itself_refuses_a_path_with_a_404(String path) {
     assertThat(mvc.get().uri(URI.create(path))).hasStatus(404);
   }
 
   @ParameterizedTest
   @ValueSource(strings = {"/placement%2Fskip", "/health%00", "/health%"})
-  void a_path_tomcat_refuses_before_the_firewall_answers_400(String path) throws Exception {
-    assertThat(RealPort.readStatusLineForPath(port, path)).startsWith("HTTP/1.1 400");
+  void a_path_tomcat_refuses_before_the_firewall_answers_400_with_an_html_page(String path)
+      throws Exception {
+    assertThat(RealPort.readAnswerForPath(port, path))
+        .startsWith("HTTP/1.1 400")
+        .containsIgnoringCase("\r\nContent-Type: text/html");
   }
 }

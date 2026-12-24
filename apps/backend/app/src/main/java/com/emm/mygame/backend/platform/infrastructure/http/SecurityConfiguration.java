@@ -28,7 +28,7 @@ class SecurityConfiguration {
   }
 
   @Bean
-  RequestRejectedHandler refusedPathsAreUnknown() {
+  RequestRejectedHandler refusedRequestsAreUnknown() {
     return new HttpStatusRequestRejectedHandler(HttpServletResponse.SC_NOT_FOUND);
   }
 }

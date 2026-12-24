@@ -21,4 +21,10 @@ record AskingPlacementResponse(
             .toList(),
         asking.scores().stream().map(PlacementScoreResponse::of).toList());
   }
+
+  @Override
+  public String toString() {
+    return "AskingPlacementResponse[kind=%s, band=%d, items=redacted, scores=%s]"
+        .formatted(kind, band, scores);
+  }
 }

@@ -12,4 +12,9 @@ record ReviewHintResponse(List<WordHintResponse> words) {
   static ReviewHintResponse of(ReviewHint hint) {
     return new ReviewHintResponse(hint.words().stream().map(WordHintResponse::of).toList());
   }
+
+  @Override
+  public String toString() {
+    return "ReviewHintResponse[words=redacted]";
+  }
 }

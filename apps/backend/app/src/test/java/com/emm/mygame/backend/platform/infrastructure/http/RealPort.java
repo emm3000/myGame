@@ -41,22 +41,18 @@ public final class RealPort {
   }
 
   static String readStatusLine(int port, String headerLine) throws IOException {
-    return readStatusLineAfter(port, "GET /health HTTP/1.1", headerLine);
-  }
-
-  static String readStatusLineForPath(int port, String path) throws IOException {
-    return readStatusLineAfter(port, "GET " + path + " HTTP/1.1", "Connection: close");
-  }
-
-  private static String readStatusLineAfter(int port, String requestLine, String headerLine)
-      throws IOException {
-    String request = requestLine + "\r\nHost: " + ADDRESS + "\r\n" + headerLine + "\r\n\r\n";
+    String request = "GET /health HTTP/1.1\r\nHost: " + ADDRESS + "\r\n" + headerLine + "\r\n\r\n";
     try (Socket socket = new Socket()) {
       write(socket, port, request);
       return new BufferedReader(
               new InputStreamReader(socket.getInputStream(), StandardCharsets.US_ASCII))
           .readLine();
     }
+  }
+
+  static String readAnswerForPath(int port, String path) throws IOException {
+    return readWholeAnswer(
+        port, "GET " + path + " HTTP/1.1\r\nHost: " + ADDRESS + "\r\nConnection: close\r\n\r\n");
   }
 
   static String readWholeAnswer(int port, String request) throws IOException {
