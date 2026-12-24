@@ -17,14 +17,6 @@ const outlines: Readonly<Record<string, ReactElement>> = {
   factory: (
     <polygon points="4,140 4,100 26,84 26,100 48,84 48,100 70,84 70,100 72,100 72,48 86,48 86,140" />
   ),
-  station: (
-    <>
-      <rect x="6" y="92" width="52" height="48" />
-      <polygon points="72,140 80,60 84,60 92,140" />
-      <rect x="68" y="64" width="28" height="3" />
-      <rect x="72" y="78" width="20" height="3" />
-    </>
-  ),
   storage: <polygon points="2,140 2,100 50,84 98,100 98,140" />,
   school: (
     <>

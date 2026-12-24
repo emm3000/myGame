@@ -10,11 +10,7 @@ const drawableDirectory = join(
 )
 
 function resourceNameOf(fileName: string): string {
-  const snake = fileName
-    .replace(/\.svg$/, '')
-    .replace(/[A-Z]/g, (capital) => `_${capital.toLowerCase()}`)
-    .replaceAll('-', '_')
-  return `designsystem_word_${snake}`
+  return `designsystem_word_${basename(fileName, '.svg')}`
 }
 
 export function placeSourcesOf(): ReadonlyArray<PlaceSource> {
