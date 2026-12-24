@@ -84,7 +84,7 @@ class RequestPasswordResetControllerTest extends SharedPostgres {
           assertThat(CompletableFuture.supplyAsync(this::askForALink))
               .succeedsWithin(ANSWERS_WITHIN)
               .isEqualTo(202);
-          return statementWaitingOnALockBefore(new CompletableFuture<>());
+          return statementWaitingOnALockBefore(jdbc, new CompletableFuture<>());
         });
 
     assertThat(waitingLookup).get().asString().contains(" from players ");

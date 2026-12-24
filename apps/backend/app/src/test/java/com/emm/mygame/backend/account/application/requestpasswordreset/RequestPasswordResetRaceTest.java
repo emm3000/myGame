@@ -76,6 +76,7 @@ class RequestPasswordResetRaceTest extends SharedPostgres {
     Race<Optional<ResetLink>> race =
         race(
             transactions,
+            jdbc,
             this::verifyAnaWithoutAScaffold,
             () -> CompletableFuture.supplyAsync(this::requestForAna));
 

@@ -60,6 +60,7 @@ class SubmitReviewAnswerRaceTest extends SharedPostgres {
     Race<MvcTestResult> race =
         race(
             transactions,
+            jdbc,
             () -> assertThat(answerWith("phone-session")).hasStatus(200),
             () -> CompletableFuture.supplyAsync(() -> answerWith("tablet-session")));
 

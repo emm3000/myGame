@@ -136,6 +136,7 @@ class ResetPasswordTransactionTest extends SharedPostgres {
   private Race<Void> raceTwoResets() {
     return race(
         transactions,
+        jdbc,
         () -> resetTo("the-first-password"),
         () -> CompletableFuture.runAsync(() -> resetTo("the-second-password")));
   }

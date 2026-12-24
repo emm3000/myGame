@@ -65,6 +65,7 @@ class AnswerPlacementRaceTest extends SharedPostgres {
     Race<Integer> race =
         race(
             transactions,
+            jdbc,
             () -> assertThat(statusOfAnswerWith("phone-session")).isEqualTo(200),
             () -> CompletableFuture.supplyAsync(() -> statusOfAnswerWith("tablet-session")));
 

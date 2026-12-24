@@ -44,12 +44,13 @@ public abstract class SharedPostgres {
 
   protected static <T> Race<T> race(
       TransactionOperations transactions,
+      JdbcClient jdbc,
       Runnable first,
       Supplier<CompletableFuture<T>> startSecond) {
     return transactions.execute(_ -> {
       first.run();
       CompletableFuture<T> second = startSecond.get();
-      return new Race<>(second, statementWaitingOnALockBefore(second));
+      return new Race<>(second, statementWaitingOnALockBefore(jdbc, second));
     });
   }
 
@@ -60,25 +61,42 @@ public abstract class SharedPostgres {
         .contains(" from players ", " for no key update");
   }
 
-  protected static Optional<String> statementWaitingOnALockBefore(CompletableFuture<?> second) {
+  protected static Optional<String> statementWaitingOnALockBefore(
+      JdbcClient jdbc, CompletableFuture<?> second) {
+    int holder = jdbc.sql("select pg_backend_pid()").query(Integer.class).single();
     JdbcClient observer =
         JdbcClient.create(
             new DriverManagerDataSource(
                 POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword()));
     for (int probes = 0; probes < PROBE_LIMIT; probes++) {
-      Optional<String> waiting =
-          observer
-              .sql(
-                  """
-                  select query from pg_stat_activity
-                  where datname = current_database() and wait_event_type = 'Lock'
-                  """)
-              .query(String.class)
-              .optional();
-      if (waiting.isPresent() || second.isDone()) {
-        return waiting;
+      Optional<Integer> waiter = findSessionBlockedBy(holder, observer);
+      if (waiter.isPresent()) {
+        return Optional.of(readStatementOf(waiter.get(), observer));
+      }
+      if (second.isDone()) {
+        return Optional.empty();
       }
     }
     throw new AssertionError("The second call neither waited on a lock nor finished");
+  }
+
+  private static Optional<Integer> findSessionBlockedBy(int holder, JdbcClient observer) {
+    return observer
+        .sql(
+            """
+            select pid from pg_stat_activity
+            where datname = current_database() and ? = any(pg_blocking_pids(pid))
+            """)
+        .param(holder)
+        .query(Integer.class)
+        .optional();
+  }
+
+  private static String readStatementOf(int waiter, JdbcClient observer) {
+    return observer
+        .sql("select query from pg_stat_activity where pid = ?")
+        .param(waiter)
+        .query(String.class)
+        .single();
   }
 }

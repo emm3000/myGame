@@ -49,6 +49,7 @@ class StartLessonRaceTest extends SharedPostgres {
     Race<Integer> race =
         race(
             transactions,
+            jdbc,
             () -> assertThat(statusOfStartWith("phone-session")).isEqualTo(200),
             () -> CompletableFuture.supplyAsync(() -> statusOfStartWith("tablet-session")));
 

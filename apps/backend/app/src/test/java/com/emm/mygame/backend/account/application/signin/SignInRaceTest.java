@@ -121,6 +121,7 @@ class SignInRaceTest extends SharedPostgres {
     Race<Answer> race =
         race(
             transactions,
+            jdbc,
             this::reset,
             () -> CompletableFuture.supplyAsync(() -> signInWithTheOldPassword(route)));
 
@@ -136,6 +137,7 @@ class SignInRaceTest extends SharedPostgres {
     Race<Void> race =
         race(
             transactions,
+            jdbc,
             () -> assertThat(signInWithTheOldPassword(route).status()).isEqualTo(200),
             () -> CompletableFuture.runAsync(this::reset));
 
