@@ -19,6 +19,11 @@ done
 mailpit=$3
 database=$4
 lexicon="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)/apps/api/content/lessons/words.json"
+# shellcheck disable=SC2016
+pick_choice='
+  (INDEX($lexicon[0][]; .id) | map_values(.definition)) as $meanings
+  | def choice($is_right): .wordId as $asked
+      | first(.choices[] | select((.gloss == $meanings[$asked]) == $is_right) | .choiceId);'
 run_id="$(date +%s)-$$"
 roles=""
 case_name=""
@@ -80,12 +85,9 @@ SQL
 
 answer_band() {
   local writer=$1 reader=$2 session=$3 is_right=$4 expected=$5 answers scores
-  answers=$(jq -c --slurpfile lexicon "$lexicon" --argjson is_right "$is_right" '
-    (INDEX($lexicon[0][]; .id) | map_values(.definition)) as $meanings
-    | {band, answers: [.items[] | . as $item | {
-        wordId,
-        choiceId: first(.choices[] | select((.gloss == $meanings[$item.wordId]) == $is_right) | .choiceId)
-      }]}' <<<"$body") || fail "'$body' asks no band"
+  answers=$(jq -c --slurpfile lexicon "$lexicon" --argjson is_right "$is_right" \
+    "$pick_choice"' {band, answers: [.items[] | {wordId, choiceId: choice($is_right)}]}' <<<"$body") ||
+    fail "'$body' asks no band"
   ask 200 POST "$writer/placement/answers" "$session" "$answers"
   scores=$(jq -c '[.scores[] | [.band, .score, .isPlacedOut]]' <<<"$body") || fail "'$body' holds no scores"
   [ "$scores" = "$expected" ] || fail "the writer scored '$scores', not '$expected'"
@@ -97,6 +99,34 @@ read_placement() {
   written=$(jq -cS . <<<"$body") || fail "'$body' is not JSON"
   ask 200 GET "$1/placement" "$2"
   expect_body "$written"
+}
+
+read_alike() {
+  local writer=$1 reader=$2 session=$3 path=$4 written difference
+  ask 200 GET "$writer$path" "$session"
+  written=$(jq -S 'del(.readAt)' <<<"$body") || fail "'$body' is not JSON"
+  ask 200 GET "$reader$path" "$session"
+  difference=$(diff <(echo "$written") <(jq -S 'del(.readAt)' <<<"$body")) ||
+    fail "GET $path differs, the writer's lines marked < and the reader's >: $difference"
+}
+
+read_learning() {
+  local writer=$1 reader=$2 session=$3 lesson=$4 expected=$5 path unread
+  for path in /words "/lessons/$lesson" /learner; do
+    read_alike "$writer" "$reader" "$session" "$path"
+  done
+  unread=$(jq --arg lesson "$lesson" \
+    '[.lessons[] | select(.id == $lesson) | .words[] | select(.reading != null)] | length' <<<"$body")
+  [ "$unread" = "$expected" ] || fail "$lesson holds $unread words entered and not reviewed, not $expected"
+}
+
+rate_review() {
+  local server=$1 session=$2 reviews=$3 position=$4 expected=$5 answer
+  answer=$(jq -ce --slurpfile lexicon "$lexicon" --argjson position "$position" --arg expected "$expected" \
+    "$pick_choice"' .due[$position] | {wordId, answer: choice($expected == "correct")}' <<<"$reviews") ||
+    fail "'$reviews' offers no $expected choice at $position"
+  ask 200 POST "$server/reviews/$(jq -r .wordId <<<"$answer")/answer" "$session" "$(jq -c '{answer}' <<<"$answer")"
+  [ "$(jq -r .verdict.kind <<<"$body")" = "$expected" ] || fail "the $expected choice was graded '$body'"
 }
 
 find_mailed_token() {
@@ -120,7 +150,7 @@ find_mailed_token() {
 }
 
 cross_read() {
-  local writer=$2 reader=$4 player session
+  local writer=$2 reader=$4 player session lesson entered reviews
   local email="cross-read-$1-$run_id@example.com" password=piedra-y-oro new_password=acero-y-trigo
   local sign_up="{\"email\":\"$email\",\"password\":\"$password\",\"scaffold\":\"es\"}"
   roles="writer=$1 reader=$3"
@@ -193,6 +223,31 @@ cross_read() {
 
   case_name=placement-closed
   answer_band "$writer" "$reader" "$session" false '[[1,30,true],[2,0,false]]'
+  pass
+
+  case_name='lesson-entered'
+  ask 200 GET "$writer/learner" "$session"
+  lesson=$(jq -r .nextStep.lessonId <<<"$body")
+  entered=$(jq --arg lesson "$lesson" '.lessons[] | select(.id == $lesson) | .enteringWordCount' <<<"$body")
+  [ "${entered:-0}" -ge 3 ] || fail "the writer offers no lesson of three words to enter: '$lesson'"
+  ask 200 POST "$writer/lessons" "$session" "{\"lessonId\":\"$lesson\"}"
+  read_learning "$writer" "$reader" "$session" "$lesson" "$entered"
+  pass
+
+  case_name='reviews-asked'
+  read_alike "$writer" "$reader" "$session" /reviews
+  reviews=$body
+  pass
+
+  case_name='reviews-rated'
+  rate_review "$writer" "$session" "$reviews" 0 correct
+  rate_review "$writer" "$session" "$reviews" 1 wrong
+  read_learning "$writer" "$reader" "$session" "$lesson" $((entered - 2))
+  pass
+
+  case_name=review-rated-by-the-reader
+  rate_review "$reader" "$session" "$reviews" 2 correct
+  read_learning "$reader" "$writer" "$session" "$lesson" $((entered - 3))
   pass
 }
 

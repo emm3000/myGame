@@ -4,8 +4,10 @@ set -euo pipefail
 scripts_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
 sandbox=$(mktemp -d "${TMPDIR:-/tmp}/cross-read-test.XXXXXX")
 stub_pid=""
+script_pid=""
 
 clean_up() {
+  [ -z "$script_pid" ] || kill "$script_pid" 2>/dev/null || true
   if [ -n "$stub_pid" ]; then
     kill "$stub_pid" 2>/dev/null || true
     wait "$stub_pid" 2>/dev/null || true
@@ -14,6 +16,8 @@ clean_up() {
   rmdir "$sandbox"
 }
 trap clean_up EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 failures=0
 status=0
@@ -38,12 +42,20 @@ const faults = [
   'refuses-the-seed', 'offers-other-choices', 'reads-another-score', 'cuts-the-milliseconds',
   'grades-every-answer-wrong', 'loses-the-second-score', 'runs-hono-twice', 'runs-java-twice',
   'misses-its-health', 'redirects-its-health',
+  'enters-no-card', 'loses-an-entered-word', 'reads-another-frame', 'reads-another-next-step',
+  'offers-other-meanings', 'cuts-the-due-instant',
+  'offers-a-lesson-of-two-words', 'grades-every-review-right',
+  'grades-every-review-wrong', 'keeps-no-rating', 'forgets-a-missed-word', 'reads-another-next-due-instant',
+  'refuses-a-word-the-other-entered', 'drops-the-rating-of-a-word-the-other-entered',
 ]
 const serversOf = { 'runs-hono-twice': ['hono', 'hono'], 'runs-java-twice': ['java', 'java'] }
 const healthOf = { 'misses-its-health': [404], 'redirects-its-health': [302, undefined, { location: '/' }] }
 const headersOf = { java: { 'x-content-type-options': 'nosniff' } }
-const newDatabase = () => ({ players: new Map(), sessions: new Map(), tokens: new Map(), placements: new Map() })
+const newDatabase = () => ({ players: new Map(), sessions: new Map(), tokens: new Map(), placements: new Map(), cards: new Map() })
 const credentialOf = ({ cookie, authorization }) => (cookie ? ' cookie' : authorization ? ' bearer' : '')
+const lesson = { id: 'lesson-1', wordIds: lexicon.slice(0, 5).map(({ id }) => id) }
+let readCount = 0
+const readAt = () => new Date(++readCount).toISOString()
 const listen = (name, answer) =>
   new Promise((resolve) => {
     const server = createServer(async (request, response) => {
@@ -104,6 +116,66 @@ const accountServer = (database, mails, fault) => ({ method, url, headers }, sen
     })
     return { kind: 'asking', band: scores.length + 1, items, scores: shown }
   }
+  const cards = (session && database.cards.get(session.player.id)) ?? new Map()
+  const heldWordIds = lesson.wordIds.filter((wordId) => cards.has(wordId))
+  const missedWordIds = heldWordIds.filter((wordId) => cards.get(wordId).kind === 'wrong')
+  const unreadWordIds = heldWordIds.filter((wordId) => cards.get(wordId).kind === null)
+  const learnerRead = () => ({
+    lessons: [{
+      id: lesson.id,
+      enteringWordCount: fault === 'offers-a-lesson-of-two-words' && heldWordIds.length === 0 ? 2
+        : lesson.wordIds.length - heldWordIds.length,
+      words: lesson.wordIds.map((wordId) => ({ wordId, reading: unreadWordIds.includes(wordId) ? { word: wordId } : null })),
+    }],
+    nextStep: { lessonId: fault === 'reads-another-next-step' && heldWordIds.length > 0 ? 'lesson-2' : lesson.id },
+    nextDueAt: missedWordIds.length === 0 ? null
+      : fault === 'reads-another-next-due-instant' ? '2026-12-24T08:01:00.001Z' : '2026-12-24T08:01:00.000Z',
+    readAt: readAt(),
+  })
+  const wordsRead = () => {
+    const isLost = (wordId) => fault === 'loses-an-entered-word' && wordId === lesson.wordIds[4]
+    const words = [...unreadWordIds, ...missedWordIds].filter((wordId) => !isLost(wordId))
+    return { words, toWorkOn: fault === 'forgets-a-missed-word' ? [] : missedWordIds }
+  }
+  const reviewsRead = () => ({
+    due: unreadWordIds.map((wordId, index) => {
+      const otherId = lesson.wordIds[(lesson.wordIds.indexOf(wordId) + 1) % lesson.wordIds.length]
+      const choices = [wordId, otherId].map((id) => ({ choiceId: `${wordId}/${id}`, gloss: definitionOf(id) }))
+      return {
+        wordId,
+        dueAt: fault === 'cuts-the-due-instant' ? '2026-12-24T08:00:00Z' : '2026-12-24T08:00:00.000Z',
+        choices: fault === 'offers-other-meanings' && index === 0 ? choices.reverse() : choices,
+      }
+    }),
+    readAt: readAt(),
+  })
+  const answerReview = (wordId) => {
+    const card = cards.get(wordId)
+    if (card?.kind !== null) return [409, { kind: 'ReviewNotDue' }]
+    if (fault === 'refuses-a-word-the-other-entered' && card.enteredBy !== fault) return [409, { kind: 'UnknownChoice' }]
+    const isChosen = sent.answer === `${wordId}/${wordId}`
+    const isRight = fault === 'grades-every-review-right' || (isChosen && fault !== 'grades-every-review-wrong')
+    const kind = isRight ? 'correct' : 'wrong'
+    const isKept = fault !== 'keeps-no-rating' && (fault !== 'drops-the-rating-of-a-word-the-other-entered' || card.enteredBy === fault)
+    if (isKept) card.kind = kind
+    return [200, { verdict: { kind } }]
+  }
+  const learningRoutes = {
+    'GET /learner': () => [200, learnerRead()],
+    'GET /words': () => [200, wordsRead()],
+    [`GET /lessons/${lesson.id}`]: () => [200, {
+      lessonId: lesson.id,
+      words: lesson.wordIds.map((wordId) => ({ wordId, frame: fault === 'reads-another-frame' ? 'another' : 'anchor' })),
+    }],
+    'GET /reviews': () => [200, reviewsRead()],
+    'POST /lessons': () => {
+      if (sent.lessonId !== lesson.id) return [404]
+      const entered = lesson.wordIds.map((wordId) => [wordId, { kind: null, enteredBy: fault }])
+      if (fault !== 'enters-no-card') database.cards.set(session.player.id, new Map(entered))
+      return [200, {}]
+    },
+    ...Object.fromEntries(lesson.wordIds.map((wordId) => [`POST /reviews/${wordId}/answer`, () => answerReview(wordId)])),
+  }
   const routes = {
     'GET /health': () => healthOf[fault] ?? [200, { status: 'ok' }],
     'GET /placement': () => (isLive ? [200, placementOf(session.player.id)] : [401]),
@@ -160,6 +232,8 @@ const accountServer = (database, mails, fault) => ({ method, url, headers }, sen
       return [204]
     },
   }
+  const learningRoute = learningRoutes[`${method} ${url}`]
+  if (learningRoute) return isLive ? learningRoute() : [401]
   return routes[`${method} ${url}`]?.() ?? [404]
 }
 
@@ -206,7 +280,7 @@ chmod +x "$sandbox/psql"
 export PSQL_LOG="$sandbox/psql.log" PGPASSWORD=never-printed PGHOSTADDR=10.0.0.1 PGSERVICE=production
 
 start_the_stub() {
-  /usr/bin/timeout -k 1 110 node "$sandbox/stub.mjs" "$request_log" "$sandbox/ports" \
+  /usr/bin/timeout -k 1 280 node "$sandbox/stub.mjs" "$request_log" "$sandbox/ports" \
     "$scripts_dir/../apps/api/content/lessons/words.json" &
   stub_pid=$!
   until [ -e "$sandbox/ports" ]; do
@@ -219,7 +293,12 @@ run_the_script() {
   : >"$request_log"
   : >"$PSQL_LOG"
   status=0
-  out=$(PATH="$sandbox:$PATH" /usr/bin/timeout -k 1 50 "$scripts_dir/mygame-cross-read" "$@" 2>"$sandbox/stderr") || status=$?
+  PATH="$sandbox:$PATH" /usr/bin/timeout -k 1 50 "$scripts_dir/mygame-cross-read" "$@" \
+    >"$sandbox/stdout" 2>"$sandbox/stderr" &
+  script_pid=$!
+  wait "$script_pid" || status=$?
+  script_pid=""
+  out=$(<"$sandbox/stdout")
   err=$(<"$sandbox/stderr")
 }
 
@@ -321,11 +400,19 @@ passes_every_case_with_each_server_as_the_writer() {
   local expected
   expected=$(for pair in 'writer=hono reader=java' 'writer=java reader=hono'; do
     printf "ok $pair case=%s\n" same-database password session-by-cookie session-by-bearer scaffold \
-      verify-token sign-out reset-token new-password placement-asked placement-passed placement-closed
+      verify-token sign-out reset-token new-password placement-asked placement-passed placement-closed \
+      lesson-entered reviews-asked reviews-rated review-rated-by-the-reader
   done)
   cross_read_with none
   [ "$status" -eq 0 ] || fail "${FUNCNAME[0]}" "exit $status, stdout '$out', stderr '$err'" || return 1
   [ "$out" = "$expected" ] || fail "${FUNCNAME[0]}" "stdout '$out'"
+}
+
+learning_reads_of() {
+  local path
+  for path in /words /lessons/lesson-1 /learner; do
+    printf '%s\n' "$1 GET $path bearer" "$2 GET $path bearer"
+  done
 }
 
 requests_of() {
@@ -338,7 +425,14 @@ requests_of() {
     "$writer POST /auth/forgot-password" "$reader POST /auth/reset-password" "$writer POST /auth/sign-in" \
     "database POST /seed" "$writer GET /placement bearer" "$reader GET /placement bearer" \
     "$writer POST /placement/answers bearer" "$reader GET /placement bearer" \
-    "$writer POST /placement/answers bearer" "$reader GET /placement bearer"
+    "$writer POST /placement/answers bearer" "$reader GET /placement bearer" \
+    "$writer GET /learner bearer" "$writer POST /lessons bearer"
+  learning_reads_of "$writer" "$reader"
+  printf '%s\n' "$writer GET /reviews bearer" "$reader GET /reviews bearer" \
+    "$writer POST /reviews/lesson-1-1/answer bearer" "$writer POST /reviews/lesson-1-2/answer bearer"
+  learning_reads_of "$writer" "$reader"
+  echo "$reader POST /reviews/lesson-1-3/answer bearer"
+  learning_reads_of "$reader" "$writer"
 }
 
 sends_each_request_to_its_server_in_order() {
@@ -356,33 +450,50 @@ never_prints_a_search_answer_it_cannot_read() {
 }
 
 names_the_case_a_server_fails() {
-  local fault expected
-  while read -r fault expected; do
+  local fault expected reason told
+  while IFS='|' read -r fault expected reason; do
     cross_read_with "$fault"
     [ "$status" -eq 1 ] || fail "${FUNCNAME[0]} $fault" "exit $status, not 1, stdout '$out', stderr '$err'" || return 1
-    [[ $err == *"FAIL $expected: "* ]] || fail "${FUNCNAME[0]} $fault" "stderr '$err'" || return 1
+    told=${err#*"FAIL $expected: "}
+    [ "$told" != "$err" ] || fail "${FUNCNAME[0]} $fault" "stderr '$err'" || return 1
+    [[ ${told%%$'\n'FAIL *} == *"$reason"* ]] ||
+      fail "${FUNCNAME[0]} $fault" "no '$reason' in '$told'" || return 1
   done <<'FAULTS'
-separate-databases writer=hono reader=java case=same-database
-refuses-the-password writer=hono reader=java case=password
-ignores-the-cookie writer=hono reader=java case=session-by-cookie
-ignores-the-bearer writer=hono reader=java case=session-by-bearer
-reads-an-old-scaffold writer=hono reader=java case=scaffold
-refuses-the-verify-token writer=hono reader=java case=verify-token
-keeps-a-signed-out-session writer=hono reader=java case=sign-out
-refuses-the-reset-token writer=hono reader=java case=reset-token
-writes-an-unreadable-hash writer=hono reader=java case=new-password
-sends-no-mail writer=java reader=hono case=verify-token
-signs-in-another-player writer=hono reader=java case=password
-reads-another-player-by-cookie writer=hono reader=java case=session-by-cookie
-reads-another-player-by-bearer writer=hono reader=java case=session-by-bearer
-reads-another-player-once-verified writer=java reader=hono case=verify-token
-answers-an-unreadable-search writer=hono reader=java case=verify-token
-refuses-the-seed writer=hono reader=java case=placement-asked
-offers-other-choices writer=hono reader=java case=placement-asked
-reads-another-score writer=hono reader=java case=placement-passed
-cuts-the-milliseconds writer=hono reader=java case=placement-passed
-grades-every-answer-wrong writer=java reader=hono case=placement-passed
-loses-the-second-score writer=hono reader=java case=placement-closed
+separate-databases|writer=hono reader=java case=same-database|/auth/sign-up answered 201
+refuses-the-password|writer=hono reader=java case=password|/auth/sign-in answered 401
+ignores-the-cookie|writer=hono reader=java case=session-by-cookie|/auth/session answered 401
+ignores-the-bearer|writer=hono reader=java case=session-by-bearer|/auth/session answered 401
+reads-an-old-scaffold|writer=hono reader=java case=scaffold|"scaffold":"es","scaffoldVersion":0}', not
+refuses-the-verify-token|writer=hono reader=java case=verify-token|/auth/verify-email answered 400
+keeps-a-signed-out-session|writer=hono reader=java case=sign-out|/auth/session answered 200
+refuses-the-reset-token|writer=hono reader=java case=reset-token|/auth/reset-password answered 400
+writes-an-unreadable-hash|writer=hono reader=java case=new-password|/auth/sign-in answered 401
+sends-no-mail|writer=java reader=hono case=verify-token|links to /verify-email
+signs-in-another-player|writer=hono reader=java case=password|read '{"email":
+reads-another-player-by-cookie|writer=hono reader=java case=session-by-cookie|read '{"email":
+reads-another-player-by-bearer|writer=hono reader=java case=session-by-bearer|read '{"email":
+reads-another-player-once-verified|writer=java reader=hono case=verify-token|read '{"email":
+answers-an-unreadable-search|writer=hono reader=java case=verify-token|is not a search result
+refuses-the-seed|writer=hono reader=java case=placement-asked|the database took no placement
+offers-other-choices|writer=hono reader=java case=placement-asked|read '{"band":1
+reads-another-score|writer=hono reader=java case=placement-passed|"score":29
+cuts-the-milliseconds|writer=hono reader=java case=placement-passed|"takenAt":"2026-12-21T08:00:00Z"
+grades-every-answer-wrong|writer=java reader=hono case=placement-passed|the writer scored '[[1,0,false]]'
+loses-the-second-score|writer=hono reader=java case=placement-closed|read '{"kind":"closed"
+enters-no-card|writer=java reader=hono case=lesson-entered|lesson-1 holds 0 words entered and not reviewed, not 5
+loses-an-entered-word|writer=hono reader=java case=lesson-entered|GET /words differs
+reads-another-frame|writer=hono reader=java case=lesson-entered|GET /lessons/lesson-1 differs
+reads-another-next-step|writer=hono reader=java case=lesson-entered|GET /learner differs
+offers-other-meanings|writer=hono reader=java case=reviews-asked|GET /reviews differs
+offers-a-lesson-of-two-words|writer=java reader=hono case=lesson-entered|offers no lesson of three words
+cuts-the-due-instant|writer=hono reader=java case=reviews-asked|GET /reviews differs
+grades-every-review-wrong|writer=java reader=hono case=reviews-rated|the correct choice was graded
+grades-every-review-right|writer=java reader=hono case=reviews-rated|the wrong choice was graded
+keeps-no-rating|writer=java reader=hono case=reviews-rated|lesson-1 holds 5 words entered and not reviewed, not 3
+forgets-a-missed-word|writer=hono reader=java case=reviews-rated|GET /words differs
+reads-another-next-due-instant|writer=hono reader=java case=reviews-rated|GET /learner differs
+refuses-a-word-the-other-entered|writer=hono reader=java case=review-rated-by-the-reader|UnknownChoice
+drops-the-rating-of-a-word-the-other-entered|writer=hono reader=java case=review-rated-by-the-reader|lesson-1 holds 3 words entered and not reviewed, not 2
 FAULTS
 }
 
