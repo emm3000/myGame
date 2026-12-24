@@ -174,6 +174,7 @@ describe('the learning routes', () => {
   describe('a sentence recall whose stored sentence its word no longer has', () => {
     it('is rated for the current sentence once a read shows it', async () => {
       const player = await readToTheFirstSentenceRecall()
+      await hint(player, 'lesson-1-2')
       await replaceTheShownFrameOf('lesson-1-2')
       await readReviews(player)
 

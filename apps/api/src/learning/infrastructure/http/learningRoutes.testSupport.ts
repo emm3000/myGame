@@ -70,7 +70,7 @@ export const pendingFramesOf = async (wordId: string): Promise<ReadonlyArray<str
 
 export const replaceTheShownFrameOf = (wordId: string): Promise<void> =>
   runSql(
-    `UPDATE pending_reviews SET shown_frame = 'We went to ____ by bus.', hint_shown = true WHERE word_id = '${wordId}'`,
+    `UPDATE pending_reviews SET shown_frame = 'We went to ____ by bus.' WHERE word_id = '${wordId}'`,
   )
 
 const signal = (): { readonly promise: Promise<void>; readonly resolve: () => void } => {
