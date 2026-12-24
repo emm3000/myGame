@@ -177,5 +177,25 @@
       "I hope tomorrow is a good day."
     ],
     "noCardSense": ["before", "site", "first", "too", "took", "change", "made", "like", "time"]
+  },
+  {
+    "id": "text-10",
+    "fromLessonId": "lesson-78",
+    "title": "Stay or Go?",
+    "sentences": [
+      "I like my team, but we haven't had a new project since last year, and I like a challenge.",
+      "A month ago, I applied for a job at another company.",
+      "I didn't think I had enough experience, but the interview was easy.",
+      "The process took a few weeks.",
+      "This morning, I was standing in the office, holding my phone, when I saw the email.",
+      "It was an offer!",
+      "The salary is good, but I care more about the role, and it's bigger than the one I have now.",
+      "I talked to my manager, and she was nice about it.",
+      "She said it's my decision, and I should take at least a day to think about it.",
+      "Would I rather stay or go?",
+      "I don't want to cause problems for my team, and work won't be the same without them.",
+      "I have to give the new company an answer tomorrow."
+    ],
+    "noCardSense": ["last", "like", "take", "took"]
   }
 ]
