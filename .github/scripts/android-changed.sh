@@ -17,7 +17,7 @@ changed="$(git diff -z --no-renames --name-only "$base" "$head" | tr '\0' '\n')"
 
 while IFS= read -r file; do
   case "$file" in
-    apps/android/* | apps/api/openapi.json | apps/web/android-export/* | apps/web/src/design-system/numberBefore.ts | apps/web/src/design-system/tokens.ts | packages/catalog/* | packages/domain/src/*-cases.json)
+    apps/android/* | apps/api/openapi.json | apps/web/android-export/* | apps/web/src/design-system/numberBefore.ts | apps/web/src/design-system/tokens.ts | packages/catalog/*)
       echo true
       exit 0
       ;;
