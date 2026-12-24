@@ -23,7 +23,6 @@ hash=""
 copies=0
 copy=""
 tree="$sandbox/tree"
-limits="-J-Xmx5g --parallelism=2"
 
 write() {
   mkdir -p "$(dirname "$tree/$1")"
@@ -34,6 +33,7 @@ fresh_tree() {
   rm -rf "$tree"
   mkdir -p "$tree"
   git -C "$tree" init -q
+  write .github/scripts/build-native-image.sh
   write apps/api/src/index.ts
   write apps/backend/.dockerignore
   write apps/backend/ARCHITECTURE.md
@@ -56,7 +56,7 @@ gather() {
   copies=$((copies + 1))
   copy="$sandbox/copy-$copies"
   status=0
-  hash=$(cd "${2:-$tree}" && /usr/bin/timeout -k 1 20 bash "$native_inputs" "$copy" "$1" 2>"$sandbox/stderr") || status=$?
+  hash=$(cd "$tree" && /usr/bin/timeout -k 1 20 bash "$native_inputs" "$copy" 2>"$sandbox/stderr") || status=$?
 }
 
 fail() {
@@ -67,13 +67,13 @@ fail() {
 hash_after_changing() {
   write "$1" changed
   git -C "$tree" add -A
-  gather "$limits"
+  gather
 }
 
 keeps_the_hash() {
   local before
   fresh_tree
-  gather "$limits"
+  gather
   before=$hash
   hash_after_changing "$2"
   [ "$status" -eq 0 ] && [ -n "$hash" ] && [ "$hash" = "$before" ] ||
@@ -83,11 +83,19 @@ keeps_the_hash() {
 changes_the_hash() {
   local before
   fresh_tree
-  gather "$limits"
+  gather
   before=$hash
   hash_after_changing "$2"
   [ "$status" -eq 0 ] && [ -n "$hash" ] && [ "$hash" != "$before" ] ||
     fail "$1" "expected another hash than '$before' after a change of $2, got '$hash', exit $status"
+}
+
+refuses_without() {
+  fresh_tree
+  git -C "$tree" rm -rq --cached "$2"
+  gather
+  [ "$status" -ne 0 ] && [ -z "$hash" ] ||
+    fail "$1" "expected a refusal and no hash without $2, got '$hash', exit $status"
 }
 
 a_test_keeps_the_hash() {
@@ -145,28 +153,22 @@ a_file_nobody_named_changes_the_hash() {
 a_file_mode_changes_the_hash() {
   local before
   fresh_tree
-  gather "$limits"
+  gather
   before=$hash
   git -C "$tree" update-index --chmod=-x apps/backend/gradlew
-  gather "$limits"
+  gather
   [ "$status" -eq 0 ] && [ -n "$hash" ] && [ "$hash" != "$before" ] ||
     fail "${FUNCNAME[0]}" "expected another hash than '$before', got '$hash', exit $status"
 }
 
-the_build_arguments_change_the_hash() {
-  local before
-  fresh_tree
-  gather "$limits"
-  before=$hash
-  gather "$limits -Ob"
-  [ "$status" -eq 0 ] && [ -n "$hash" ] && [ "$hash" != "$before" ] ||
-    fail "${FUNCNAME[0]}" "expected another hash than '$before', got '$hash', exit $status"
+a_change_of_the_build_command_changes_the_hash() {
+  changes_the_hash "${FUNCNAME[0]}" .github/scripts/build-native-image.sh
 }
 
 the_copy_holds_every_input_and_nothing_else() {
   local expected found
   fresh_tree
-  gather "$limits"
+  gather
   expected=".dockerignore
 Dockerfile
 app/build.gradle.kts
@@ -182,18 +184,17 @@ gradlew"
 
 the_copy_keeps_the_wrapper_executable() {
   fresh_tree
-  gather "$limits"
+  gather
   [ "$status" -eq 0 ] && [ -x "$copy/apps/backend/gradlew" ] ||
     fail "${FUNCNAME[0]}" "gradlew is not executable in the copy, exit $status"
 }
 
 a_tree_without_the_backend_is_refused() {
-  local empty="$sandbox/empty"
-  mkdir -p "$empty"
-  git -C "$empty" init -q
-  gather "$limits" "$empty"
-  [ "$status" -ne 0 ] && [ -z "$hash" ] ||
-    fail "${FUNCNAME[0]}" "expected a refusal and no hash, got '$hash', exit $status"
+  refuses_without "${FUNCNAME[0]}" apps/backend
+}
+
+a_tree_without_the_build_command_is_refused() {
+  refuses_without "${FUNCNAME[0]}" .github/scripts/build-native-image.sh
 }
 
 run() {
@@ -218,8 +219,9 @@ run the_dockerignore_changes_the_hash
 run the_version_catalog_changes_the_hash
 run a_file_nobody_named_changes_the_hash
 run a_file_mode_changes_the_hash
-run the_build_arguments_change_the_hash
+run a_change_of_the_build_command_changes_the_hash
 run the_copy_holds_every_input_and_nothing_else
 run the_copy_keeps_the_wrapper_executable
 run a_tree_without_the_backend_is_refused
+run a_tree_without_the_build_command_is_refused
 [ "$failures" -eq 0 ]

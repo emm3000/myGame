@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-folder="${1:?usage: native-inputs.sh <folder> <build-arguments>}"
-build_arguments="${2:?usage: native-inputs.sh <folder> <build-arguments>}"
+folder="${1:?usage: native-inputs.sh <folder>}"
 
 inputs=(
   apps/backend
@@ -19,5 +18,11 @@ if [ -z "$listing" ]; then
   exit 1
 fi
 
+build_command="$(git ls-files --stage -- .github/scripts/build-native-image.sh)"
+if [ -z "$build_command" ]; then
+  echo "build-native-image.sh is not tracked here" >&2
+  exit 1
+fi
+
 git ls-files -z -- "${inputs[@]}" | git checkout-index -z --stdin --prefix="$folder/"
-printf '%s\n%s\n' "$build_arguments" "$listing" | git hash-object --stdin
+printf '%s\n%s\n' "$build_command" "$listing" | git hash-object --stdin
