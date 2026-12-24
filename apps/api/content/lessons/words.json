@@ -7147,8 +7147,9 @@
       },
       {
         "fromLessonId": "lesson-63",
-        "frame": "I'm not working tomorrow, so I don't have to get up early.",
-        "gappedFrame": "I'm not working tomorrow, so I don't have to ____ ____ early."
+        "frame": "How many times did the kids get up last night?",
+        "gappedFrame": "How many times did the kids ____ ____ last night?",
+        "noCardSense": ["times", "last"]
       }
     ],
     "gloss": {
