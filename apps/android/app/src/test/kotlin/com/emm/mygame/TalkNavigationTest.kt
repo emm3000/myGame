@@ -98,7 +98,7 @@ class TalkNavigationTest : SignedInScreenFixture() {
     }
 
     @Test
-    fun `a talk said to its end counts one, returns to Review and asks the server nothing`() {
+    fun `a talk said to its end counts one, returns to Review, reads no review or lesson and starts none`() {
         openTalk()
         val readsBefore: List<Int> = listOf(learning.readCount, lessonReadings.reads.size, learner.lessonStarts.size)
 
