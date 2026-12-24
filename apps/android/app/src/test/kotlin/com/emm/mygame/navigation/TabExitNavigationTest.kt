@@ -134,7 +134,7 @@ class TabExitNavigationTest : AppNavigationFixture() {
 
     private fun closeTwiceWhileLeaving() {
         val leavingId: Int = waitedFor(close).fetchSemanticsNode().id
-        val leavingClose = SemanticsMatcher("close of the leaving screen") { node: SemanticsNode -> node.id == leavingId }
+        val leavingClose = SemanticsMatcher("leaving close") { node: SemanticsNode -> node.id == leavingId }
         val closeButton: SemanticsNodeInteraction = composeRule.onNode(leavingClose)
         composeRule.mainClock.autoAdvance = false
         closeButton.performClick()
