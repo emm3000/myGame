@@ -17,4 +17,9 @@ export interface PendingReviewRepository {
     pending: ReadonlyMap<WordId, PendingReview>,
   ): Promise<Result<void, DomainError>>
   delete(playerId: PlayerId, wordId: WordId): Promise<Result<void, DomainError>>
+  deleteShown(
+    playerId: PlayerId,
+    wordId: WordId,
+    shownFrame: string,
+  ): Promise<Result<void, DomainError>>
 }

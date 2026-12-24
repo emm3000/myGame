@@ -7,6 +7,7 @@ import {
   lemmaOf,
   pendingFramesOf,
   raceForThePlayer,
+  replaceTheShownFrameOf,
   secondLearningStepAt,
   stringsIn,
   wordIds,
@@ -143,6 +144,19 @@ describe('the learning routes', () => {
 
     it('stores one frame for two concurrent reads of one due card', async () => {
       const player = await studyLessonOne()
+
+      const raceEnd = await raceForThePlayer(world, async (app) =>
+        app.request('/reviews', { headers: { cookie: player.cookie } }),
+      )
+
+      expect(raceEnd).toEqual({ hasWaited: true, statuses: [200, 200] })
+      expect(await pendingFramesOf('lesson-1-2')).toEqual(["We're at school."])
+    })
+
+    it('stores one current frame for two concurrent reads that find a stale one', async () => {
+      const player = await studyLessonOne()
+      await readReviews(player)
+      await replaceTheShownFrameOf('lesson-1-2')
 
       const raceEnd = await raceForThePlayer(world, async (app) =>
         app.request('/reviews', { headers: { cookie: player.cookie } }),

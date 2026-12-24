@@ -2,8 +2,12 @@ import { assert, describe, expect, it } from 'vitest'
 import {
   firstRecallAt,
   learningWorld,
+  loggedFramesOf,
   type Player,
+  pendingFramesOf,
+  raceForThePlayer,
   refusalOf,
+  replaceTheShownFrameOf,
   secondRecallAt,
 } from './learningRoutes.testSupport'
 
@@ -24,6 +28,30 @@ const comparisonOfSchool = {
     { text: ' ', isExtra: false },
     { text: 'school', isExtra: false },
   ],
+}
+
+type RequestOn = Parameters<typeof raceForThePlayer>[1]
+
+const readBy =
+  ({ cookie }: Player): RequestOn =>
+  async (app) =>
+    app.request('/reviews', { headers: { cookie } })
+
+const answerBy =
+  ({ cookie }: Player): RequestOn =>
+  async (app) =>
+    app.request('/reviews/lesson-1-2/answer', {
+      method: 'POST',
+      headers: { cookie, 'content-type': 'application/json' },
+      body: JSON.stringify({ answer: "We're at school." }),
+    })
+
+const inTurn = (first: RequestOn, second: RequestOn): RequestOn => {
+  let requests = 0
+  return (app) => {
+    requests += 1
+    return requests === 1 ? first(app) : second(app)
+  }
 }
 
 describe('the learning routes', () => {
@@ -140,6 +168,48 @@ describe('the learning routes', () => {
         status: 409,
         body: { kind: 'FrameNotShown' },
       })
+    })
+  })
+
+  describe('a sentence recall whose stored sentence its word no longer has', () => {
+    it('is rated for the current sentence once a read shows it', async () => {
+      const player = await readToTheFirstSentenceRecall()
+      await replaceTheShownFrameOf('lesson-1-2')
+      await readReviews(player)
+
+      const response = await answer(player, 'lesson-1-2', "We're at school.")
+
+      expect([response.status, await response.json()]).toMatchObject([
+        200,
+        {
+          verdict: {
+            kind: 'correct',
+            frame: "We're at school.",
+            dueAt: '2027-01-08T15:00:00.000Z',
+          },
+        },
+      ])
+    })
+
+    it('is rated once when its answer waits for the read that replaces the sentence', async () => {
+      const player = await readToTheFirstSentenceRecall()
+      await replaceTheShownFrameOf('lesson-1-2')
+
+      const raceEnd = await raceForThePlayer(world, inTurn(readBy(player), answerBy(player)))
+
+      expect(raceEnd).toEqual({ hasWaited: true, statuses: [200, 200] })
+      expect(await loggedFramesOf('lesson-1-2')).toEqual(["We're at ____."])
+    })
+
+    it('is refused unrated when its answer comes before the read that replaces the sentence', async () => {
+      const player = await readToTheFirstSentenceRecall()
+      await replaceTheShownFrameOf('lesson-1-2')
+
+      const raceEnd = await raceForThePlayer(world, inTurn(answerBy(player), readBy(player)))
+
+      expect(raceEnd).toEqual({ hasWaited: true, statuses: [409, 200] })
+      expect(await loggedFramesOf('lesson-1-2')).toEqual([])
+      expect(await pendingFramesOf('lesson-1-2')).toEqual(["We're at ____."])
     })
   })
 

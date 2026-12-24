@@ -13,6 +13,7 @@ import { inMemoryLessons } from '../../curriculum/testing/inMemoryLessons'
 import { lessonOne } from '../../curriculum/testing/lessonOne'
 import type { HeldCard } from '../../domain/HeldCard'
 import type { Lesson } from '../../domain/Lesson'
+import type { PendingReview } from '../domain/PendingReview'
 import { inMemoryPendingReviews } from '../testing/inMemoryPendingReviews'
 import { showDueReviews } from './showDueReviews'
 
@@ -65,6 +66,13 @@ const lessonWithALaterFrame: Lesson = {
 const stageAtLessonOne: Stage = ['lesson-1']
 
 const stageAtLessonTwo: Stage = ['lesson-1', 'lesson-2']
+
+const replacedFrameReview: PendingReview = {
+  hintShown: true,
+  nearMissAnswer: 'scool',
+  shownFrame: 'We went to ____ by bus.',
+  typedSentence: 'We went to school in bus.',
+}
 
 const arrange = (now: Instant) => {
   const pendingReviews = inMemoryPendingReviews()
@@ -164,6 +172,52 @@ describe('showDueReviews', () => {
 
     assert(shownAgain.ok)
     expect(shownAgain.value).toMatchObject([{ shownFrame: 'I walk to ____ every day.' }])
+  })
+
+  it('shows the frame of today in place of a stored one its word no longer has', async () => {
+    const { pendingReviews, dependencies } = arrange(dueAtOf(sentenceCard))
+    await pendingReviews.save(learner, 'school', replacedFrameReview)
+
+    const shown = await showDueReviews(
+      { playerId: learner, cards: schoolHeldAs(sentenceCard), stage: stageAtLessonTwo },
+      dependencies,
+    )
+
+    assert(shown.ok)
+    expect(shown.value).toMatchObject([{ shownFrame: 'My ____ is new.', typedSentence: null }])
+  })
+
+  it('keeps nothing of a pending review whose frame its word no longer has', async () => {
+    const { pendingReviews, dependencies } = arrange(dueAtOf(sentenceCard))
+    await pendingReviews.save(learner, 'school', replacedFrameReview)
+
+    await showDueReviews(
+      { playerId: learner, cards: schoolHeldAs(sentenceCard), stage: stageAtLessonTwo },
+      dependencies,
+    )
+
+    expect(await pendingReviews.pendingReviewOf(learner, 'school')).toEqual({
+      hintShown: false,
+      nearMissAnswer: null,
+      shownFrame: 'My ____ is new.',
+      typedSentence: null,
+    })
+  })
+
+  it('shows a stored frame its word still has in full', async () => {
+    const { pendingReviews, dependencies } = arrange(lessonFinish)
+    await pendingReviews.save(learner, 'school', {
+      ...replacedFrameReview,
+      shownFrame: 'My school is new.',
+    })
+
+    const shown = await showDueReviews(
+      { playerId: learner, cards: schoolHeldAs(enteredCard), stage: stageAtLessonOne },
+      dependencies,
+    )
+
+    assert(shown.ok)
+    expect(shown.value).toMatchObject([{ shownFrame: 'My school is new.' }])
   })
 
   it('shows the typed sentence that waits for its grade', async () => {

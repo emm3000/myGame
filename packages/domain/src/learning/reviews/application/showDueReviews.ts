@@ -6,7 +6,7 @@ import { ok, type Result } from '#Result'
 import type { LessonCatalog } from '../../curriculum/domain/LessonCatalog'
 import type { Stage } from '../../curriculum/domain/stageOf'
 import type { HeldCard } from '../../domain/HeldCard'
-import type { WordId } from '../../domain/Lesson'
+import type { LessonWord, WordId } from '../../domain/Lesson'
 import { shownFrameOf } from '../../frames/domain/shownFrameOf'
 import { type DueCard, dueCardsAt } from '../domain/dueCardsAt'
 import { freshPendingReview } from '../domain/freshPendingReview'
@@ -21,7 +21,10 @@ export type ShowDueReviewsCommand = {
 }
 
 export type ShowDueReviewsDependencies = {
-  readonly pendingReviews: Pick<PendingReviewRepository, 'pendingReviewsOf' | 'saveAll'>
+  readonly pendingReviews: Pick<
+    PendingReviewRepository,
+    'pendingReviewsOf' | 'saveAll' | 'deleteShown'
+  >
   readonly lessons: Pick<LessonCatalog, 'lessonOfWord'>
   readonly clock: Clock
   readonly terms: MemoryTerms
@@ -32,6 +35,24 @@ export type ShownReview = TaughtWord & {
   readonly shownFrame: string
   readonly typedSentence: string | null
 }
+
+const hasSentence = ({ frames }: LessonWord, sentence: string): boolean =>
+  frames.some(({ frame, gappedFrame }) => frame === sentence || gappedFrame === sentence)
+
+const staleFramesOf = (
+  due: ReadonlyArray<DueCard>,
+  stored: ReadonlyMap<WordId, PendingReview>,
+  lessons: Pick<LessonCatalog, 'lessonOfWord'>,
+): ReadonlyMap<WordId, string> =>
+  new Map(
+    due.flatMap(({ wordId }): ReadonlyArray<readonly [WordId, string]> => {
+      const shownFrame = stored.get(wordId)?.shownFrame ?? null
+      const taught = taughtWordOf(wordId, lessons.lessonOfWord(wordId))
+      return shownFrame === null || !taught.ok || hasSentence(taught.value.word, shownFrame)
+        ? []
+        : [[wordId, shownFrame]]
+    }),
+  )
 
 const shownReviewOf = (
   due: DueCard,
@@ -62,6 +83,21 @@ const firstShownOf = (
       .map(({ wordId, shownFrame, waiting }) => [wordId, { ...waiting, shownFrame }]),
   )
 
+const storeFirstShown = async (
+  playerId: PlayerId,
+  staleFrames: ReadonlyMap<WordId, string>,
+  firstShown: ReadonlyMap<WordId, PendingReview>,
+  pendingReviews: ShowDueReviewsDependencies['pendingReviews'],
+): Promise<Result<void, DomainError>> => {
+  for (const [wordId, staleFrame] of staleFrames) {
+    const dropped = await pendingReviews.deleteShown(playerId, wordId, staleFrame)
+    if (!dropped.ok) {
+      return dropped
+    }
+  }
+  return pendingReviews.saveAll(playerId, firstShown)
+}
+
 export const showDueReviews = async (
   { playerId, cards, stage }: ShowDueReviewsCommand,
   { pendingReviews, lessons, clock, terms }: ShowDueReviewsDependencies,
@@ -70,7 +106,9 @@ export const showDueReviews = async (
   if (!due.ok) {
     return due
   }
-  const pending = await pendingReviews.pendingReviewsOf(playerId)
+  const stored = await pendingReviews.pendingReviewsOf(playerId)
+  const staleFrames = staleFramesOf(due.value, stored, lessons)
+  const pending = new Map([...stored].filter(([wordId]) => !staleFrames.has(wordId)))
   const shown: Array<ShownReview> = []
   for (const dueCard of due.value) {
     const review = shownReviewOf(dueCard, pending.get(dueCard.wordId), stage, lessons)
@@ -83,6 +121,6 @@ export const showDueReviews = async (
   if (firstShown.size === 0) {
     return ok(shown)
   }
-  const saved = await pendingReviews.saveAll(playerId, firstShown)
+  const saved = await storeFirstShown(playerId, staleFrames, firstShown, pendingReviews)
   return saved.ok ? ok(shown) : saved
 }
