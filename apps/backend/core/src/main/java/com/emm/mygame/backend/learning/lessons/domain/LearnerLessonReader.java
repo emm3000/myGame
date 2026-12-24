@@ -1,4 +1,4 @@
-package com.emm.mygame.backend.learning.overview.domain;
+package com.emm.mygame.backend.learning.lessons.domain;
 
 import com.emm.mygame.backend.learning.curriculum.domain.Lesson;
 import com.emm.mygame.backend.learning.curriculum.domain.LessonWord;
@@ -6,6 +6,7 @@ import com.emm.mygame.backend.learning.domain.HeldCard;
 import com.emm.mygame.backend.learning.frames.domain.WordHelp;
 import com.emm.mygame.backend.learning.memory.domain.EnteredCard;
 import com.emm.mygame.backend.learning.memory.domain.MemoryCard;
+import com.emm.mygame.backend.learning.overview.domain.StoredLearner;
 import com.emm.mygame.backend.learning.retention.domain.WordRetention;
 import com.emm.mygame.backend.learning.retention.domain.WordStanding;
 import com.emm.mygame.backend.learning.scaffold.domain.WordSupport;

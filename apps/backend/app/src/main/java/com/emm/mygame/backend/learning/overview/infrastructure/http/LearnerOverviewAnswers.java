@@ -3,7 +3,7 @@ package com.emm.mygame.backend.learning.overview.infrastructure.http;
 import com.emm.mygame.backend.learning.curriculum.domain.BandProgressCounter;
 import com.emm.mygame.backend.learning.curriculum.domain.LessonCatalog;
 import com.emm.mygame.backend.learning.guidance.domain.LearnerGuidance;
-import com.emm.mygame.backend.learning.overview.domain.LearnerLessons;
+import com.emm.mygame.backend.learning.lessons.domain.LearnerLessons;
 import com.emm.mygame.backend.learning.overview.domain.LearnerSnapshot;
 import com.emm.mygame.backend.learning.overview.domain.StoredLearner;
 import com.emm.mygame.backend.learning.retention.domain.LessonRetentionProgress;

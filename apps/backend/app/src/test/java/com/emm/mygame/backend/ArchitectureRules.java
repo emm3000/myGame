@@ -191,6 +191,15 @@ final class ArchitectureRules {
   static final ArchRule APPLICATION_IS_READ_IN_FEATURE_ORDER =
       classes().that(BELONG_TO_A_FEATURE).should(KEEP_THE_FEATURE_ORDER).allowEmptyShould(true);
 
+  static final ArchRule THE_OVERVIEW_DOMAIN_NEVER_DEPENDS_ON_FRAMES =
+      noClasses()
+          .that()
+          .resideInAPackage("..learning.overview.domain..")
+          .should()
+          .dependOnClassesThat()
+          .resideInAPackage("..learning.frames..")
+          .allowEmptyShould(true);
+
   static final ArchRule EVERY_RULE =
       CompositeArchRule.of(DOMAIN_IS_PLAIN_JAVA)
           .and(APPLICATION_TAKES_ONLY_SERVICE_AND_TRANSACTIONAL_FROM_SPRING)
@@ -201,7 +210,8 @@ final class ArchitectureRules {
           .and(NO_PACKAGE_IS_NAMED_PORT)
           .and(CORE_NEVER_READS_THE_SYSTEM_CLOCK)
           .and(NOTHING_IS_SCHEDULED)
-          .and(APPLICATION_IS_READ_IN_FEATURE_ORDER);
+          .and(APPLICATION_IS_READ_IN_FEATURE_ORDER)
+          .and(THE_OVERVIEW_DOMAIN_NEVER_DEPENDS_ON_FRAMES);
 
   private ArchitectureRules() {}
 

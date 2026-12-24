@@ -1,4 +1,4 @@
-package com.emm.mygame.backend.learning.overview.domain;
+package com.emm.mygame.backend.learning.lessons.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -23,6 +23,8 @@ import com.emm.mygame.backend.learning.memory.domain.MemoryRating;
 import com.emm.mygame.backend.learning.memory.domain.MemoryTerms;
 import com.emm.mygame.backend.learning.memory.domain.RecalledMemory;
 import com.emm.mygame.backend.learning.memory.domain.StepPhase;
+import com.emm.mygame.backend.learning.overview.domain.LearnerSnapshot;
+import com.emm.mygame.backend.learning.overview.domain.StoredLearner;
 import com.emm.mygame.backend.learning.retention.domain.KeptWordRule;
 import com.emm.mygame.backend.learning.retention.domain.WordStanding;
 import com.emm.mygame.backend.learning.scaffold.domain.Scaffold;

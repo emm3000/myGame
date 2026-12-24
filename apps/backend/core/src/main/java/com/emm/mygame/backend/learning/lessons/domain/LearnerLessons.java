@@ -1,9 +1,11 @@
-package com.emm.mygame.backend.learning.overview.domain;
+package com.emm.mygame.backend.learning.lessons.domain;
 
 import com.emm.mygame.backend.learning.curriculum.domain.BandCatalog;
 import com.emm.mygame.backend.learning.curriculum.domain.LessonCatalog;
 import com.emm.mygame.backend.learning.frames.domain.FrameCatalog;
 import com.emm.mygame.backend.learning.frames.domain.WordHelp;
+import com.emm.mygame.backend.learning.overview.domain.LearnerSnapshot;
+import com.emm.mygame.backend.learning.overview.domain.StoredLearner;
 import com.emm.mygame.backend.learning.retention.domain.KeptWordRule;
 import java.util.List;
 import java.util.Set;
