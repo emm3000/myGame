@@ -1,5 +1,5 @@
 ---
-status: accepted, section 4 amended by ADR 071: Review holds the button of a talk, under the reviews
+status: accepted, sections 4, 5 and 6 amended by ADR 071 for its first version: Review holds the button of a talk under the reviews, the end of the reviews a last link to it when no word was missed and no review is due, and Settings the line of the finished talks
 date: 2026-12-16
 ---
 # The learner walks a path
