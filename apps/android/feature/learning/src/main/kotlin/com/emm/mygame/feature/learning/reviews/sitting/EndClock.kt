@@ -15,5 +15,7 @@ internal class EndClock(
 
     fun now(): Instant = serverNow(clock, gap())
 
+    fun onPhone(): Instant = clock.now()
+
     fun midnightIn(): Duration = untilMidnight(clock.now(), zone())
 }

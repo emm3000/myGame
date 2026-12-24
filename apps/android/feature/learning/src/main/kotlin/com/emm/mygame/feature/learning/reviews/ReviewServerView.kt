@@ -9,6 +9,7 @@ import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
 import com.emm.mygame.core.model.learning.words.LearnerWords
 import com.emm.mygame.feature.learning.reviews.sitting.EndAnswer
 import com.emm.mygame.feature.learning.reviews.sitting.Sitting
+import com.emm.mygame.feature.learning.reviews.sitting.isTalkOfferedAfter
 import com.emm.mygame.feature.learning.reviews.sitting.wayOnAfter
 import kotlin.time.Duration
 import kotlin.time.Instant
@@ -78,6 +79,7 @@ internal data class ReviewServerView(
             isReviewDue = isReviewDue,
             sitting = sitting.endAt(now, gap, words, learnerAfter),
             wayOn = wayOnAfter(sitting, words, learnerAfter, lessonStart, now),
+            isTalkOffered = !isReviewDue && isTalkOfferedAfter(sitting, learnerAfter, now),
         )
 
     fun drawnOn(state: ReviewUiState, now: Instant): ReviewUiState = when (state) {

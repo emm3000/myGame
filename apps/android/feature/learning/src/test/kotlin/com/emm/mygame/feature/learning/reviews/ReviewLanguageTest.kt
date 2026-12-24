@@ -97,6 +97,7 @@ class ReviewLanguageTest {
         isReviewDue = false,
         sitting = null,
         wayOn = ReviewUiState.EndWayOn.Home,
+        isTalkOffered = false,
     )
 
     private fun show(language: CopyLanguage, state: ReviewUiState) {

@@ -22,11 +22,13 @@ fun ReviewRoute(
 ) {
     val state: ReviewUiState by viewModel.state.collectAsStateWithLifecycle()
     val currentOnLessonOpen: (LessonId) -> Unit by rememberUpdatedState(navigation.onLessonOpen)
+    val currentOnTalkOpen: () -> Unit by rememberUpdatedState(navigation.onTalkOpen)
     LaunchedEffect(viewModel) {
         withContext(Dispatchers.Main.immediate) {
             viewModel.effects.collect { effect: ReviewEffect ->
                 when (effect) {
                     is ReviewEffect.LessonStarted -> currentOnLessonOpen(effect.lesson)
+                    ReviewEffect.TalkOpened -> currentOnTalkOpen()
                 }
             }
         }

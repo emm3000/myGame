@@ -11,14 +11,13 @@ import com.emm.mygame.core.model.learning.ReviewRefusal
 import com.emm.mygame.core.model.learning.ReviewVerdict
 import com.emm.mygame.core.model.learning.ReviewsReadResult
 import com.emm.mygame.core.model.learning.SentenceGrade
-import com.emm.mygame.core.model.learning.overview.LearnerRepository
 import com.emm.mygame.core.model.learning.reads.gapOf
 import com.emm.mygame.core.model.learning.reads.serverNow
-import com.emm.mygame.core.model.learning.words.LearnerWordsRepository
 import com.emm.mygame.core.model.voice.PhoneVoice
 import com.emm.mygame.core.projection.countdownTo
 import com.emm.mygame.feature.learning.reviews.sentence.turnedTo
 import com.emm.mygame.feature.learning.reviews.sitting.EndClock
+import com.emm.mygame.feature.learning.reviews.sitting.EndPorts
 import com.emm.mygame.feature.learning.reviews.sitting.EndReads
 import com.emm.mygame.feature.learning.reviews.sitting.Sitting
 import java.time.ZoneId
@@ -35,8 +34,7 @@ import kotlinx.coroutines.launch
 class ReviewViewModel(
     private val dealt: DealtReviews,
     private val learning: LearningRepository,
-    learner: LearnerRepository,
-    words: LearnerWordsRepository,
+    endPorts: EndPorts,
     phoneVoice: PhoneVoice,
     private val clock: Clock,
     zone: () -> ZoneId,
@@ -48,7 +46,7 @@ class ReviewViewModel(
 
     private val voice = ReviewVoice(phoneVoice)
 
-    private val endReads = EndReads(learner, words, viewModelScope, EndClock(clock, zone) { server.gap }, ::follow)
+    private val endReads = EndReads(endPorts, viewModelScope, EndClock(clock, zone) { server.gap }, ::follow)
 
     val effects: Flow<ReviewEffect> = endReads.effects
 
@@ -78,6 +76,7 @@ class ReviewViewModel(
             ReviewIntent.RetryTapped -> if ((_state.value as? ReviewUiState.Reviewing)?.isBusy != true) open()
             ReviewIntent.StartTapped -> if (ended?.canStartReviews == true) open(sitting = endReads.newSitting())
             ReviewIntent.StudyTapped -> ended?.lessonToStart?.let(endReads::startLesson)
+            ReviewIntent.TalkTapped -> if (ended?.isTalkOffered == true) endReads.openTalk()
             is ReviewIntent.ChoiceChosen -> edit { it.withChosen(intent.choice) }
             is ReviewIntent.AnswerChanged -> drawn { it.withTyped(intent.answer) }
             is ReviewIntent.SupportTapped -> redraw { it.withSupportTapped(intent.spanIndex) }

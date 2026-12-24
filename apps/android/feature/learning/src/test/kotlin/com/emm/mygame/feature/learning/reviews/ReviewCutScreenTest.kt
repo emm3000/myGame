@@ -13,12 +13,14 @@ import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.learning.DueReview
 import com.emm.mygame.core.model.learning.ReviewAnswerResult
 import com.emm.mygame.core.model.learning.ReviewHintResult
+import com.emm.mygame.core.testing.FakeFinishedTalks
 import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakeLearnerWordsRepository
 import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.FakePhoneVoice
 import com.emm.mygame.feature.learning.reviews.sentence.homeComparison
 import com.emm.mygame.feature.learning.reviews.sentence.homeSentence
+import com.emm.mygame.feature.learning.reviews.sitting.EndPorts
 import java.time.ZoneOffset
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -104,8 +106,7 @@ class ReviewCutScreenTest {
             ReviewViewModel(
                 DealtReviews.AllDue,
                 learning,
-                FakeLearnerRepository(),
-                FakeLearnerWordsRepository(),
+                EndPorts(FakeLearnerRepository(), FakeLearnerWordsRepository(), FakeFinishedTalks()),
                 FakePhoneVoice(canSpeak = true),
                 FirstReadClock,
                 zone = { ZoneOffset.UTC },

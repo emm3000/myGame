@@ -23,8 +23,10 @@ import com.emm.mygame.core.model.learning.ReviewAnswerResult
 import com.emm.mygame.core.model.learning.ReviewVerdict
 import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.model.learning.overview.LearnerRepository
+import com.emm.mygame.core.model.learning.talk.FinishedTalks
 import com.emm.mygame.core.model.learning.words.LearnerWordsRepository
 import com.emm.mygame.core.model.voice.PhoneVoice
+import com.emm.mygame.core.testing.FakeFinishedTalks
 import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakeLearnerWordsRepository
 import com.emm.mygame.core.testing.FakeLearningRepository
@@ -70,6 +72,7 @@ class ReviewRouteTest {
                 single<LearningRepository> { learning }
                 single<LearnerRepository> { FakeLearnerRepository() }
                 single<LearnerWordsRepository> { FakeLearnerWordsRepository() }
+                single<FinishedTalks> { FakeFinishedTalks() }
                 single<PhoneVoice> { voice }
                 single<Clock> { movableClock }
             },

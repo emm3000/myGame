@@ -117,6 +117,7 @@ class EndSentencesScreenTest {
                 isReviewDue = false,
                 sitting = sitting,
                 wayOn = ReviewUiState.EndWayOn.Home,
+                isTalkOffered = false,
             ),
         )
         composeRule.setContent {

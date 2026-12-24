@@ -206,6 +206,7 @@ class SittingEndScreenTest {
             isReviewDue = false,
             sitting = sitting,
             wayOn = ReviewUiState.EndWayOn.Home,
+            isTalkOffered = false,
         )
 
     private fun draw(state: ReviewUiState) {

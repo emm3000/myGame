@@ -2,10 +2,8 @@ package com.emm.mygame.feature.learning.reviews.sitting
 
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.overview.LearnerReadResult
-import com.emm.mygame.core.model.learning.overview.LearnerRepository
 import com.emm.mygame.core.model.learning.overview.LessonStartResult
 import com.emm.mygame.core.model.learning.words.LearnerWords
-import com.emm.mygame.core.model.learning.words.LearnerWordsRepository
 import com.emm.mygame.core.model.learning.words.LearnerWordsResult
 import com.emm.mygame.feature.learning.reviews.ReviewEffect
 import com.emm.mygame.feature.learning.reviews.ReviewServerView
@@ -23,8 +21,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 
 internal class EndReads(
-    private val learner: LearnerRepository,
-    private val words: LearnerWordsRepository,
+    private val ports: EndPorts,
     private val scope: CoroutineScope,
     private val clock: EndClock,
     private val onAnswer: ((ReviewServerView) -> ReviewServerView) -> Unit,
@@ -42,14 +39,14 @@ internal class EndReads(
 
     fun newSitting(): Sitting {
         lessonStarting?.cancel()
-        return Sitting.openedOn(learner.learner.value)
+        return Sitting.openedOn(ports.learner.learner.value)
     }
 
     fun readLearner() {
         learnerReading?.cancel()
         onAnswer(ReviewServerView::readingLearner)
         learnerReading = scope.launch {
-            learner.readTriedTwice().collect { answer: LearnerReadResult ->
+            ports.learner.readTriedTwice().collect { answer: LearnerReadResult ->
                 onAnswer { server: ReviewServerView -> server.learnerRead(answer) }
             }
         }
@@ -73,10 +70,15 @@ internal class EndReads(
     fun startLesson(lesson: LessonId) {
         draw(ReviewUiState.LessonStart.Waiting)
         lessonStarting = scope.launch {
-            val answer: LessonStartResult = learner.startLesson(lesson)
+            val answer: LessonStartResult = ports.learner.startLesson(lesson)
             draw(answer.toLessonStart())
             if (answer is LessonStartResult.Started) _effects.send(ReviewEffect.LessonStarted(lesson))
         }
+    }
+
+    fun openTalk() {
+        ports.talks.startPeriod(clock.onPhone())
+        _effects.trySend(ReviewEffect.TalkOpened)
     }
 
     private fun returnsOf(sitting: Sitting): Flow<Unit> = flow {
@@ -94,7 +96,7 @@ internal class EndReads(
     }
 
     private suspend fun readWords() {
-        val answer: EndAnswer<LearnerWords> = words.readWords().toEndAnswer()
+        val answer: EndAnswer<LearnerWords> = ports.words.readWords().toEndAnswer()
         onAnswer { server: ReviewServerView -> server.wordsRead(answer, clock.now()) }
     }
 

@@ -27,6 +27,7 @@ sealed interface ReviewUiState {
         val isReviewDue: Boolean,
         val sitting: SittingEnd?,
         val wayOn: EndWayOn,
+        val isTalkOffered: Boolean,
     ) : ReviewUiState {
 
         val canStartReviews: Boolean

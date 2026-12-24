@@ -42,6 +42,7 @@ class LessonReviewsScreenTest {
             isReviewDue = false,
             sitting = null,
             wayOn = ReviewUiState.EndWayOn.Home,
+            isTalkOffered = false,
         )
 
     private val anyProgress: SemanticsMatcher = SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo)
