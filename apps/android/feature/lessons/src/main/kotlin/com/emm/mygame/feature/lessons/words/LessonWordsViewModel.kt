@@ -11,6 +11,7 @@ import com.emm.mygame.core.model.voice.PhoneVoice
 import com.emm.mygame.core.ui.voice.FrameVoice
 import com.emm.mygame.feature.lessons.words.aloud.OwnSentence
 import kotlin.time.Clock
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -47,6 +48,8 @@ class LessonWordsViewModel(
 
     private var isShown: Boolean = true
 
+    private var reading: Job? = null
+
     private var practiceLeft: LessonWordsUiState.OutLoud? = null
 
     init {
@@ -79,32 +82,39 @@ class LessonWordsViewModel(
     private fun show() {
         if (isShown) return
         isShown = true
-        val practiced: LessonWordsUiState.OutLoud? = outLoud().takeIf { visit !is LessonVisit.OfLesson }
-        if (practiced == null) return frameVoice.show()
-        practiceLeft = practiced
+        val practiced: LessonWordsUiState.OutLoud? = outLoud()
+        val isReadAgain: Boolean = practiced != null || _state.value == LessonWordsUiState.Loading
+        if (visit is LessonVisit.OfLesson || !isReadAgain) return frameVoice.show()
+        practiceLeft = practiced ?: practiceLeft
         open()
     }
 
     private fun hide() {
         isShown = false
         frameVoice.hide()
+        if (visit !is LessonVisit.OfLesson) reading?.cancel()
     }
 
     private fun open() {
         _state.value = LessonWordsUiState.Loading
-        viewModelScope.launch { draw(reads.firstPartOf(visit, frameVoice.state)) }
+        reading = viewModelScope.launch { reads.partsOf(visit, frameVoice::state).collect(::draw) }
     }
 
-    private fun draw(first: LessonWordsUiState) {
-        when (first) {
-            is LessonWordsUiState.OutLoud -> resume(first)
-            is LessonWordsUiState.Reading -> turnTo(first)
+    private fun draw(read: LessonWordsUiState) {
+        val practiced: LessonWordsUiState.OutLoud? = outLoud()
+        if (practiced != null) {
+            _state.value = practiced.withoutKeptAhead(read)
+            return
+        }
+        when (read) {
+            is LessonWordsUiState.OutLoud -> resume(read)
+            is LessonWordsUiState.Reading -> turnTo(read)
             LessonWordsUiState.Loading,
             LessonWordsUiState.Failed,
             LessonWordsUiState.NothingToRead,
             is LessonWordsUiState.EveryWordKept,
             is LessonWordsUiState.NothingToPractice,
-            -> _state.value = first
+            -> _state.value = read
         }
     }
 

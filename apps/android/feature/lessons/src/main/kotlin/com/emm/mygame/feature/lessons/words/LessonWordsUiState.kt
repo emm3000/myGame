@@ -105,6 +105,18 @@ sealed interface LessonWordsUiState {
             )
         }
 
+        fun withoutKeptAhead(read: LessonWordsUiState): OutLoud = when (read) {
+            is OutLoud -> withAheadIn(read.words.map(LearnerSnapshot.WordReading::id))
+            is NothingToPractice -> withAheadIn(emptyList())
+            Loading, Failed, NothingToRead, is EveryWordKept, is Reading -> this
+        }
+
+        private fun withAheadIn(sent: List<WordId>): OutLoud {
+            val ahead: List<LearnerSnapshot.WordReading> =
+                words.drop(index + 1).filter { word: LearnerSnapshot.WordReading -> word.id in sent }
+            return copy(words = words.take(index + 1) + ahead)
+        }
+
         override fun withVoice(voice: VoiceControlsState): OutLoud = copy(voice = voice)
 
         override fun withSupport(support: ShownSupport?): OutLoud = copy(shownSupport = support)
