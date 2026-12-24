@@ -58,7 +58,7 @@ export const passwordResetRequestSubmit = (): string => `Enviar enlace`
 export const passwordResetRequestTitle = (): string => `Recupera tu contraseña`
 export const placementBand = ({ band }: { readonly band: string | number }): string => `Banda ${String(band)}`
 export const placementChoose = (): string => `Elige un significado para seguir.`
-export const placementClosedNone = (): string => `No tienes ninguna prueba de nivel pendiente. Tus lecciones te esperan en la escuela.`
+export const placementClosedNone = (): string => `No tienes ninguna prueba de nivel pendiente. Tus lecciones te esperan en Aprender.`
 export const placementFailed = (): string => `No hemos podido leer tu prueba de nivel.`
 export const placementLoading = (): string => `Estamos leyendo tu prueba de nivel…`
 export const placementNext = (): string => `Siguiente`
