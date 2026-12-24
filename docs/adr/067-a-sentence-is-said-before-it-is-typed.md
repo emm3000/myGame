@@ -1,5 +1,5 @@
 ---
-status: accepted, option G and *an answer to a question, said as practice* of its *Not decided* taken by ADR 071, on Android, with no judge
+status: accepted, option G and *an answer to a question, said as practice* of its *Not decided* taken by ADR 071, on Android, with no judge, and section 6 amended by ADR 071: none of its five questions may be a talk's task 5 or 6
 date: 2026-12-16
 ---
 # A sentence is said before it is typed

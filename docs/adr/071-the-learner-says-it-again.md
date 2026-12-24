@@ -154,7 +154,8 @@ three pieces, one for each take (`MyGamePartsBar`).
 - **Closing a talk before its end deletes its takes.** With no take kept
   yet it asks nothing. After a kept one, the close button and the
   system's back ask once, in place, while a running take goes on:
-  *Leave? These takes will be deleted.* No half talk is kept or resumed.
+  *Leave? What you recorded will be deleted.* No half talk is kept or
+  resumed.
   The reminder's tap and a mailed link leave without asking, as they do
   on every screen.
 
@@ -197,7 +198,10 @@ on**: a title, one line and one outlined button, *Talk about your work*.
   button on Review is seen only on the way to a review, and this is the
   moment after one. It is drawn only while no review is due: when a word
   comes due, *Start the reviews* takes its place. Closing the talk
-  returns to that end. With a word missed, the way on is that word.
+  returns to that end. With a word missed, the way on is that word. It
+  needs at least one answered review, and waits for the learner read,
+  which tells whether another lesson's review is due. If that read is
+  lost, it is not drawn.
 - **Its place does not move.** While the learner loads, Review is its
   skeleton and the button is not drawn. It arrives with the reviews card,
   above the words to work on, which come later. After a failed read it
@@ -299,8 +303,9 @@ length.** The takes already kept stay, as long as the process lives.
 - **Whether it works is a question for ADR 067, section 6**: five
   interview answers a month apart, heard by someone else. Its answers
   are unrehearsed, and the learner writes the five questions, so no list
-  of them is in the repo. **None of the five may be task 5 or task 6**: a
-  question that a talk also asks is left out of the comparison.
+  of them is in the repo. **None of the five may be task 5 or task 6.**
+  If one was already answered, it is left out, and all four newer answers
+  win by luck 1 time in 16.
 
 **Memory is untouched.** A talk makes no card, no rating and no line of
 the review log, and moves no review and no next step.
@@ -324,7 +329,7 @@ ADR 060's, as they are.
 | Before take 1, a link | Talk about something else | Hablar de otra cosa |
 | Before take 1, a link when a talk is kept | Listen to your last one, from {day} | Escuchar la anterior, del {day} |
 | Each take | Take {number} of 3. You have {seconds} seconds. | Toma {number} de 3. Tienes {seconds} segundos. |
-| Closing after a kept take | Leave? These takes will be deleted. · Leave · Stay | ¿Salir? Se borrarán estas tomas. · Salir · Quedarme |
+| Closing after a kept take | Leave? What you recorded will be deleted. · Leave · Stay | ¿Salir? Se borrará lo que grabaste. · Salir · Quedarme |
 | Take 2 | Say the same thing again. The same words are fine. | Di lo mismo otra vez. Puedes usar las mismas palabras. |
 | Take 3 | One last time, with nothing to read. | Una última vez, sin nada que leer. |
 | Too short | That was under 10 seconds. Say a little more. | Duró menos de 10 segundos. Cuenta un poco más. |
@@ -366,7 +371,7 @@ not check:
 |---|---|
 | ADR 060 | *A take ends at 15 seconds* is a frame's and a text's sentence's. A talk's take lasts 60, 45 or 30, belongs to no frame, and is played at the talk's end. *Never sent* and *deleted at sign-out* stand and bind a talk |
 | ADR 063, section 1 | a talk joins the lesson, the review, the reading and the own sentence |
-| ADR 067 | option G, an answer said aloud, is taken here, with no judge; so is *an answer to a question, said as practice* of its *Not decided* |
+| ADR 067 | option G, an answer said aloud, is taken here, with no judge; so is *an answer to a question, said as practice* of its *Not decided*; section 6: none of its five questions may be task 5 or task 6 |
 | ADR 068, section 4 | Review holds the button of a talk under the reviews |
 | ADR 068, section 5 | with no word missed and no review due, the end of the reviews holds a last link to a talk, beside its one way on and *Go home* |
 | ADR 068, section 6 | Settings holds the line of the finished talks, under the theme |
