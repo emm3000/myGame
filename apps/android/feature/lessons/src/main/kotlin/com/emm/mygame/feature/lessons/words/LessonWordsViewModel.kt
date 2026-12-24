@@ -120,7 +120,7 @@ class LessonWordsViewModel(
 
     private fun resume(read: LessonWordsUiState.OutLoud) {
         turnTo(practiceLeft?.let(read::resumedFrom) ?: read)
-        if (isShown) frameVoice.show()
+        frameVoice.show()
     }
 
     private fun showNextWord() {
