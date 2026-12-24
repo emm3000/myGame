@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: accepted, section 4 amended by ADR 071: Review holds the button of a talk, under the reviews
 date: 2026-12-16
 ---
 # The learner walks a path
