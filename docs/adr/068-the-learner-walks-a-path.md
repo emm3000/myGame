@@ -200,6 +200,16 @@ no word until the answer, and goes on where it was left without a word
 that is kept by then. A word that comes back to its review returns to
 the list after it, while it still has two misses in its last six.
 
+**A practice left open reads them again when a word comes due** (#3232).
+It reads the learner with its words, and at `nextDueAt` it reads both
+again without a loading screen. A word ahead that is kept by then is
+dropped before it is drawn. The word on screen stays, with its sentence
+and its recording, until the learner moves on, as the end of the reviews
+stays (section 5); with none left ahead, the way on is *Go back*. A read
+that fails leaves the practice as it is, and is sent again a minute
+later. A hidden practice reads nothing. The practice of the missed words
+does the same.
+
 ### 5. The end of the reviews
 
 **The end names what happened and offers the next thing.** It shows:

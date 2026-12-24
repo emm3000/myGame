@@ -89,7 +89,7 @@ class PracticeViewModelTest {
     }
 
     @Test
-    fun `the practice sends nothing but its read`() = runTest {
+    fun `the practice sends nothing but its two reads`() = runTest {
         val viewModel: LessonWordsViewModel =
             practicing(wordsToWorkOnOf(learnerWordOf(homeWord), learnerWordOf(waterWord)))
 
@@ -98,7 +98,7 @@ class PracticeViewModelTest {
         tap(viewModel, LessonWordsIntent.OwnSentenceOpened, LessonWordsIntent.OwnSentenceChanged("I go home now."))
         tap(viewModel, LessonWordsIntent.CheckSentenceTapped)
         tap(viewModel, LessonWordsIntent.NextWordTapped, LessonWordsIntent.QuietSwitched(isQuiet = true))
-        assertEquals(waterWord to oneWordsRead, shownWord(viewModel) to requests())
+        assertEquals(waterWord to oneReadOfEach, shownWord(viewModel) to requests())
     }
 
     @Test
@@ -123,9 +123,9 @@ class PracticeViewModelTest {
     }
 
     private companion object {
-        val oneWordsRead: Map<String, Int> = mapOf(
+        val oneReadOfEach: Map<String, Int> = mapOf(
             "words reads" to 1,
-            "learner reads" to 0,
+            "learner reads" to 1,
             "lesson reads" to 0,
             "lesson starts" to 0,
             "sentence checks" to 0,

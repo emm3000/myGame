@@ -156,12 +156,9 @@ class PracticeShownAgainTest {
     fun `a practice hidden before its words are read again reads them once more when shown`() = runTest {
         val viewModel: LessonWordsViewModel = practicing(homeWord, waterWord)
         showAgain(viewModel)
-        tap(viewModel, LessonWordsIntent.ScreenHidden)
-        words.answerWords(sending(homeWord, waterWord))
-        runCurrent()
 
         val drawn: List<List<String>> = wordsDrawnOnReturn(viewModel, sending(waterWord))
 
-        assertEquals(listOf(emptyList(), listOf("water")), drawn)
+        assertEquals(listOf(emptyList(), listOf("water")) to 3, drawn to words.readCount)
     }
 }
