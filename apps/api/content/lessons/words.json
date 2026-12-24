@@ -6580,9 +6580,9 @@
       }
     ],
     "gloss": {
-      "es": "alguien"
+      "es": "alguien (otra forma de decir «someone»)"
     },
-    "definition": "a person, when you do not know or say who"
+    "definition": "a person, when you do not know or say who; it means the same as someone"
   },
   {
     "id": "word-274",
@@ -8037,7 +8037,7 @@
         "frame": "The station's back there. You have to turn around.",
         "gappedFrame": "The station's back there. You have to ____ ____.",
         "fromLessonId": "lesson-71",
-        "noCardSense": ["station", "back"]
+        "noCardSense": ["back"]
       }
     ],
     "gloss": {
@@ -8985,14 +8985,13 @@
     "frames": [
       {
         "frame": "Which station do I get off at for the office?",
-        "gappedFrame": "Which station do I ____ ____ at for the office?",
-        "noCardSense": ["station"]
+        "gappedFrame": "Which station do I ____ ____ at for the office?"
       },
       {
         "frame": "Call me when you get off at our station. I'll pick you up.",
         "gappedFrame": "Call me when you ____ ____ at our station. I'll pick you up.",
         "fromLessonId": "lesson-80",
-        "noCardSense": ["call", "station", "pick"]
+        "noCardSense": ["call", "pick"]
       }
     ],
     "gloss": {
