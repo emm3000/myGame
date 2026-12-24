@@ -6672,9 +6672,9 @@
       },
       {
         "fromLessonId": "lesson-58",
-        "frame": "Come on, we're late! The kids are in the car.",
-        "gappedFrame": "____ ____, we're late! The kids are in the car.",
-        "noCardSense": ["late"]
+        "frame": "Come on, think! Where did you leave the car?",
+        "gappedFrame": "____ ____, think! Where did you leave the car?",
+        "noCardSense": ["leave"]
       }
     ],
     "gloss": {
@@ -6715,8 +6715,8 @@
       },
       {
         "fromLessonId": "lesson-58",
-        "frame": "Thanks a lot for waiting. I'm ready now.",
-        "gappedFrame": "Thanks ____ ____ for waiting. I'm ready now."
+        "frame": "It's okay, this happens a lot. Try it again.",
+        "gappedFrame": "It's okay, this happens ____ ____. Try it again."
       }
     ],
     "gloss": {
