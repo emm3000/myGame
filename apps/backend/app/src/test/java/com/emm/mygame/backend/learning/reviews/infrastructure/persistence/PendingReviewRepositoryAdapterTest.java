@@ -2,56 +2,41 @@ package com.emm.mygame.backend.learning.reviews.infrastructure.persistence;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.emm.mygame.backend.RecordedStatements;
 import com.emm.mygame.backend.SharedPostgres;
 import com.emm.mygame.backend.account.AccountRows;
 import com.emm.mygame.backend.account.domain.PlayerId;
 import com.emm.mygame.backend.learning.reviews.domain.PendingReview;
 import com.emm.mygame.backend.learning.reviews.domain.PendingReviewRepository;
 import com.emm.mygame.backend.learning.reviews.domain.PendingReviewRepositoryContractTest;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.CopyOnWriteArrayList;
-import org.hibernate.cfg.JdbcSettings;
-import org.hibernate.resource.jdbc.spi.StatementInspector;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.hibernate.autoconfigure.HibernatePropertiesCustomizer;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.support.TransactionOperations;
 
 @SpringBootTest
+@Import(RecordedStatements.Recorder.class)
 class PendingReviewRepositoryAdapterTest extends SharedPostgres {
-
-  private static final List<String> STATEMENTS = new CopyOnWriteArrayList<>();
 
   private final PendingReviewRepository pendingReviews;
   private final JdbcClient jdbc;
+  private final RecordedStatements statements;
   private final TransactionOperations transactions;
 
   PendingReviewRepositoryAdapterTest(
-      PendingReviewRepository pendingReviews, JdbcClient jdbc, TransactionOperations transactions) {
+      PendingReviewRepository pendingReviews,
+      JdbcClient jdbc,
+      RecordedStatements statements,
+      TransactionOperations transactions) {
     this.pendingReviews = pendingReviews;
     this.jdbc = jdbc;
+    this.statements = statements;
     this.transactions = transactions;
-  }
-
-  @TestConfiguration
-  static class RecordedStatements {
-
-    @Bean
-    HibernatePropertiesCustomizer recordStatements() {
-      StatementInspector inspector =
-          sql -> {
-            STATEMENTS.add(sql);
-            return sql;
-          };
-      return properties -> properties.put(JdbcSettings.STATEMENT_INSPECTOR, inspector);
-    }
   }
 
   @BeforeEach
@@ -62,22 +47,25 @@ class PendingReviewRepositoryAdapterTest extends SharedPostgres {
 
   @Test
   void saves_several_pending_reviews_with_one_statement() {
-    STATEMENTS.clear();
+    statements.clear();
 
     pendingReviews.saveAll(
         AccountRows.ANA, Map.of("school", PendingReview.fresh(), "food", PendingReview.fresh()));
 
-    assertThat(STATEMENTS).singleElement().asString().startsWith("insert into pending_reviews");
+    assertThat(statements.sent())
+        .singleElement()
+        .asString()
+        .startsWith("insert into pending_reviews");
     assertThat(pendingReviews.findPendingReviews(AccountRows.ANA)).hasSize(2);
   }
 
   @Test
   void sends_no_statement_for_a_save_of_none() {
-    STATEMENTS.clear();
+    statements.clear();
 
     pendingReviews.saveAll(AccountRows.ANA, Map.of());
 
-    assertThat(STATEMENTS).isEmpty();
+    assertThat(statements.sent()).isEmpty();
   }
 
   @Test

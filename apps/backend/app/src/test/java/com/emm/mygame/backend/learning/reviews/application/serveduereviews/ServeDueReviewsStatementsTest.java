@@ -2,6 +2,7 @@ package com.emm.mygame.backend.learning.reviews.application.serveduereviews;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.emm.mygame.backend.RecordedStatements;
 import com.emm.mygame.backend.SharedPostgres;
 import com.emm.mygame.backend.account.AccountRows;
 import com.emm.mygame.backend.learning.domain.CardRepository;
@@ -9,47 +10,33 @@ import com.emm.mygame.backend.learning.domain.HeldCard;
 import com.emm.mygame.backend.learning.memory.domain.EnteredCard;
 import java.time.Instant;
 import java.util.List;
-import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.Stream;
-import org.hibernate.cfg.JdbcSettings;
-import org.hibernate.resource.jdbc.spi.StatementInspector;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.hibernate.autoconfigure.HibernatePropertiesCustomizer;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
 
 @SpringBootTest(properties = "mygame.lessons=classpath:record-lessons/")
+@Import(RecordedStatements.Recorder.class)
 class ServeDueReviewsStatementsTest extends SharedPostgres {
 
-  private static final List<String> STATEMENTS = new CopyOnWriteArrayList<>();
   private static final Instant LONG_AGO = Instant.parse("2026-11-10T09:00:00Z");
 
   private final ServeDueReviews serveDueReviews;
   private final CardRepository cards;
   private final JdbcClient jdbc;
+  private final RecordedStatements statements;
 
   ServeDueReviewsStatementsTest(
-      ServeDueReviews serveDueReviews, CardRepository cards, JdbcClient jdbc) {
+      ServeDueReviews serveDueReviews,
+      CardRepository cards,
+      JdbcClient jdbc,
+      RecordedStatements statements) {
     this.serveDueReviews = serveDueReviews;
     this.cards = cards;
     this.jdbc = jdbc;
-  }
-
-  @TestConfiguration
-  static class RecordedStatements {
-
-    @Bean
-    HibernatePropertiesCustomizer recordStatements() {
-      StatementInspector inspector =
-          sql -> {
-            STATEMENTS.add(sql);
-            return sql;
-          };
-      return properties -> properties.put(JdbcSettings.STATEMENT_INSPECTOR, inspector);
-    }
+    this.statements = statements;
   }
 
   @BeforeEach
@@ -85,9 +72,9 @@ class ServeDueReviewsStatementsTest extends SharedPostgres {
   }
 
   private List<String> statementsOfOneRead(int expectedDueCount) {
-    STATEMENTS.clear();
+    statements.clear();
     DueReviews reviews = serveDueReviews.execute(new ServeDueReviewsCommand(AccountRows.ANA));
-    List<String> sent = List.copyOf(STATEMENTS);
+    List<String> sent = statements.sent();
     assertThat(reviews.due()).hasSize(expectedDueCount);
     return sent;
   }

@@ -3,6 +3,7 @@ package com.emm.mygame.backend.learning.reviews.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.emm.mygame.backend.RecordedStatements;
 import com.emm.mygame.backend.SharedPostgres;
 import com.emm.mygame.backend.account.AccountRows;
 import com.emm.mygame.backend.learning.curriculum.domain.Lesson;
@@ -21,22 +22,17 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.CopyOnWriteArrayList;
-import org.hibernate.cfg.JdbcSettings;
-import org.hibernate.resource.jdbc.spi.StatementInspector;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.hibernate.autoconfigure.HibernatePropertiesCustomizer;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.support.TransactionOperations;
 
 @SpringBootTest
+@Import(RecordedStatements.Recorder.class)
 class DueReviewRatingTransactionTest extends SharedPostgres {
 
-  private static final List<String> STATEMENTS = new CopyOnWriteArrayList<>();
   private static final Instant NOW = Instant.parse("2026-12-21T09:00:00Z");
   private static final HeldCard SCHOOL =
       new HeldCard(
@@ -51,6 +47,7 @@ class DueReviewRatingTransactionTest extends SharedPostgres {
   private final PendingReviewRepository pendingReviews;
   private final RetainedLessonRepository retainedLessons;
   private final JdbcClient jdbc;
+  private final RecordedStatements statements;
   private final TransactionOperations transactions;
 
   DueReviewRatingTransactionTest(
@@ -59,27 +56,15 @@ class DueReviewRatingTransactionTest extends SharedPostgres {
       PendingReviewRepository pendingReviews,
       RetainedLessonRepository retainedLessons,
       JdbcClient jdbc,
+      RecordedStatements statements,
       TransactionOperations transactions) {
     this.rating = rating;
     this.cards = cards;
     this.pendingReviews = pendingReviews;
     this.retainedLessons = retainedLessons;
     this.jdbc = jdbc;
+    this.statements = statements;
     this.transactions = transactions;
-  }
-
-  @TestConfiguration
-  static class RecordedStatements {
-
-    @Bean
-    HibernatePropertiesCustomizer recordStatements() {
-      StatementInspector inspector =
-          sql -> {
-            STATEMENTS.add(sql);
-            return sql;
-          };
-      return properties -> properties.put(JdbcSettings.STATEMENT_INSPECTOR, inspector);
-    }
   }
 
   @BeforeEach
@@ -110,11 +95,11 @@ class DueReviewRatingTransactionTest extends SharedPostgres {
 
   @Test
   void a_rating_that_retains_a_lesson_takes_six_statements() {
-    STATEMENTS.clear();
+    statements.clear();
 
     transactions.executeWithoutResult(_ -> rateSchool(rating));
 
-    assertThat(STATEMENTS)
+    assertThat(statements.sent())
         .satisfiesExactly(
             sql -> assertThat(sql).startsWith("select ").contains(" from pending_reviews "),
             sql -> assertThat(sql).startsWith("insert into cards"),

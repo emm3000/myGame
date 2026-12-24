@@ -3,6 +3,7 @@ package com.emm.mygame.backend.account.infrastructure.persistence;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.emm.mygame.backend.RecordedStatements;
 import com.emm.mygame.backend.SharedPostgres;
 import com.emm.mygame.backend.account.AccountRows;
 import com.emm.mygame.backend.account.domain.EmailTakenException;
@@ -16,28 +17,23 @@ import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CopyOnWriteArrayList;
-import org.hibernate.cfg.JdbcSettings;
-import org.hibernate.resource.jdbc.spi.StatementInspector;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.springframework.boot.hibernate.autoconfigure.HibernatePropertiesCustomizer;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
-import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.support.TransactionOperations;
 
 @SpringBootTest
+@Import(RecordedStatements.Recorder.class)
 @ExtendWith(OutputCaptureExtension.class)
 class PlayerRepositoryAdapterTest extends SharedPostgres {
 
@@ -49,31 +45,20 @@ class PlayerRepositoryAdapterTest extends SharedPostgres {
       new Player(new PlayerId(new UUID(0, 2)), "Ana@Example.com", Scaffold.ES, 0, null);
   private static final Duration SECOND_ENDS_WITHIN = Duration.ofSeconds(10);
 
-  private static final List<String> STATEMENTS = new CopyOnWriteArrayList<>();
-
   private final PlayerRepository players;
   private final JdbcClient jdbc;
+  private final RecordedStatements statements;
   private final TransactionOperations transactions;
 
   PlayerRepositoryAdapterTest(
-      PlayerRepository players, JdbcClient jdbc, TransactionOperations transactions) {
+      PlayerRepository players,
+      JdbcClient jdbc,
+      RecordedStatements statements,
+      TransactionOperations transactions) {
     this.players = players;
     this.jdbc = jdbc;
+    this.statements = statements;
     this.transactions = transactions;
-  }
-
-  @TestConfiguration
-  static class RecordedStatements {
-
-    @Bean
-    HibernatePropertiesCustomizer recordStatements() {
-      StatementInspector inspector =
-          sql -> {
-            STATEMENTS.add(sql);
-            return sql;
-          };
-      return properties -> properties.put(JdbcSettings.STATEMENT_INSPECTOR, inspector);
-    }
   }
 
   @BeforeEach
@@ -122,11 +107,14 @@ class PlayerRepositoryAdapterTest extends SharedPostgres {
 
   @Test
   void adds_a_player_with_one_insert_and_no_select() {
-    STATEMENTS.clear();
+    statements.clear();
 
     players.add(ANA, PASSWORD, SIGNED_UP_AT);
 
-    assertThat(STATEMENTS).singleElement().asString().startsWithIgnoringCase("insert into players");
+    assertThat(statements.sent())
+        .singleElement()
+        .asString()
+        .startsWithIgnoringCase("insert into players");
   }
 
   @Test

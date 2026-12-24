@@ -3,6 +3,7 @@ package com.emm.mygame.backend.learning.infrastructure.persistence;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.emm.mygame.backend.RecordedStatements;
 import com.emm.mygame.backend.SharedPostgres;
 import com.emm.mygame.backend.account.AccountRows;
 import com.emm.mygame.backend.account.domain.Player;
@@ -26,43 +27,25 @@ import com.emm.mygame.backend.placement.domain.PlacementScore;
 import com.emm.mygame.backend.placement.domain.TakenPlacement;
 import java.time.Instant;
 import java.util.List;
-import java.util.concurrent.CopyOnWriteArrayList;
-import org.hibernate.cfg.JdbcSettings;
-import org.hibernate.resource.jdbc.spi.StatementInspector;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.hibernate.autoconfigure.HibernatePropertiesCustomizer;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.simple.JdbcClient;
 
 @SpringBootTest
+@Import(RecordedStatements.Recorder.class)
 class LearnerReaderAdapterTest extends SharedPostgres {
-
-  private static final List<String> STATEMENTS = new CopyOnWriteArrayList<>();
 
   private final LearnerReader learners;
   private final JdbcClient jdbc;
+  private final RecordedStatements statements;
 
-  LearnerReaderAdapterTest(LearnerReader learners, JdbcClient jdbc) {
+  LearnerReaderAdapterTest(LearnerReader learners, JdbcClient jdbc, RecordedStatements statements) {
     this.learners = learners;
     this.jdbc = jdbc;
-  }
-
-  @TestConfiguration
-  static class RecordedStatements {
-
-    @Bean
-    HibernatePropertiesCustomizer recordStatements() {
-      StatementInspector inspector =
-          sql -> {
-            STATEMENTS.add(sql);
-            return sql;
-          };
-      return properties -> properties.put(JdbcSettings.STATEMENT_INSPECTOR, inspector);
-    }
+    this.statements = statements;
   }
 
   @BeforeEach
@@ -73,11 +56,11 @@ class LearnerReaderAdapterTest extends SharedPostgres {
   @Test
   void reads_a_learner_with_one_statement() {
     storeRowsWithMicroseconds();
-    STATEMENTS.clear();
+    statements.clear();
 
     StoredLearner learner = learners.find(AccountRows.ANA).orElseThrow();
 
-    assertThat(STATEMENTS).hasSize(1);
+    assertThat(statements.sent()).hasSize(1);
     assertThat(learner.cards()).hasSize(1);
     assertThat(learner.retainedLessonIds()).hasSize(1);
     assertThat(learner.bandStarts()).hasSize(1);
