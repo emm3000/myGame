@@ -105,7 +105,9 @@ metric needs (§8.2), not for a claim of more learning.
   a card that is not due and on a card reviewed by recognition, and
   writes nothing then. (Amended by ADR 044: it also holds `shownFrame`,
   the frame the review first showed, so it exists from the first read
-  that shows a due card until the rating.)
+  that shows a due card until the rating. Amended 2026-12-24 (#3300):
+  a read also drops the pending review whose `shownFrame` its word no
+  longer has, and stores a fresh one.)
 - **Retrievability is derived on read**: 0 before the first review,
   otherwise `R = (1 + FACTOR × t / S)^DECAY`, with `DECAY = −w20`,
   `FACTOR = 0.9^(1 / DECAY) − 1` and `t` the whole days since

@@ -108,7 +108,7 @@ export const pendingReviewRepositoryContract = (
       expect(await pendingReviews.pendingReviewOf(ana, 'school')).toEqual(shownSchool)
     })
 
-    it('forgets the frame of one word and keeps the same frame of another', async () => {
+    it('keeps the pending review of another word that shows the frame to forget', async () => {
       const { pendingReviews, registerPlayers, registerCards } = await arrange()
       await registerPlayers([ana])
       await registerCards(ana, ['school', 'food'])
@@ -120,7 +120,7 @@ export const pendingReviewRepositoryContract = (
       expect(await pendingReviews.pendingReviewsOf(ana)).toEqual(new Map([['food', shownSchool]]))
     })
 
-    it('forgets the frame of one player and keeps the same frame of another', async () => {
+    it('keeps the pending review of another player that shows the frame to forget', async () => {
       const { pendingReviews, registerPlayers, registerCards } = await arrange()
       await registerPlayers([ana, bruno])
       await registerCards(ana, ['school'])

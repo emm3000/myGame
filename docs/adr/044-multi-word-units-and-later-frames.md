@@ -1,5 +1,5 @@
 ---
-status: accepted, a sentence recall showing the recall frame by ADR 065, the order among ready PHRASE units amended 2026-11-25: Spoken general stars first, never one rare in speech, its holdout clauses removed by ADR 063, a unit kept back being an owed word, a unit lesson taking phrasal verbs first after every 2 lessons, `work` admitted as a unit's source and the shared verb read by part of speech by ADR 064
+status: accepted, a sentence recall showing the recall frame by ADR 065, the order among ready PHRASE units amended 2026-11-25: Spoken general stars first, never one rare in speech, its holdout clauses removed by ADR 063, a unit kept back being an owed word, a unit lesson taking phrasal verbs first after every 2 lessons, `work` admitted as a unit's source and the shared verb read by part of speech by ADR 064, a due review's stored frame its word no longer has replaced at the next read since 2026-12-24
 date: 2026-11-12
 ---
 # Multi-word units and later frames
@@ -405,7 +405,12 @@ ticket that first needs it.
   or a band is placed out of, so a frame chosen again at the answer
   could be one the player never saw. A frame corrected in place
   reaches a due review only after its rating, since the log holds the
-  text the player saw. An answer to a review no read has shown since
+  text the player saw. *Amended 2026-12-24 (#3300):* a stored frame its
+  word no longer has, neither as `frame` nor as `gappedFrame`, gives way
+  at the next read that shows the due review. The read drops the whole
+  pending review, then shows and stores the frame it would choose that
+  day, since a sentence recall whose stored frame is gone could never be
+  answered. An answer to a review no read has shown since
   this change logs no frame. ADR 027 (Decision 9) refuses a GET that
   writes, because a read in another tab, a prefetch or a reload would
   record an act the player never made. This write is safe from that:

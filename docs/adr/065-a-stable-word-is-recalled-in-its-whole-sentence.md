@@ -77,7 +77,10 @@ What trunk holds, checked at `35ba8935a`:
   `DrizzleUnitOfWork.transact` rolls it back when the work answers a
   refusal. A near-miss is a verdict, so its mark is kept. A read
   commits: `showDueReviews` stores a review's first frame there, and
-  keeps the frame a pending review already holds.
+  keeps the frame a pending review already holds. *Amended 2026-12-24
+  (#3300):* it keeps that frame only while the word still has it; a
+  pending review whose frame the word no longer has is dropped whole,
+  and the read stores the frame it shows in its place.
 
 Three facts shape the decision:
 
