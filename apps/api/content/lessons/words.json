@@ -9423,6 +9423,11 @@
         "frame": "Can you explain to me how the new system works?",
         "gappedFrame": "Can you ____ to me how the new system works?",
         "noCardSense": ["works"]
+      },
+      {
+        "frame": "I can explain. It's not what you think.",
+        "gappedFrame": "I can ____. It's not what you think.",
+        "fromLessonId": "lesson-86"
       }
     ],
     "gloss": {
@@ -9439,6 +9444,11 @@
       {
         "frame": "What do you suggest we do about this delay?",
         "gappedFrame": "What do you ____ we do about this delay?"
+      },
+      {
+        "frame": "Can you suggest a good place to eat in the city?",
+        "gappedFrame": "Can you ____ a good place to eat in the city?",
+        "fromLessonId": "lesson-86"
       }
     ],
     "gloss": {
@@ -9456,6 +9466,11 @@
         "frame": "Can we discuss this tomorrow? I'm late for another meeting.",
         "gappedFrame": "Can we ____ this tomorrow? I'm late for another meeting.",
         "noCardSense": ["late", "meeting"]
+      },
+      {
+        "frame": "We never discuss money in my family.",
+        "gappedFrame": "We never ____ money in my family.",
+        "fromLessonId": "lesson-86"
       }
     ],
     "gloss": {
@@ -9472,6 +9487,12 @@
       {
         "frame": "We need a better solution to this problem. Do you have any ideas?",
         "gappedFrame": "We need a better ____ to this problem. Do you have any ideas?"
+      },
+      {
+        "frame": "Did you find a solution, or do you still need help?",
+        "gappedFrame": "Did you find a ____, or do you still need help?",
+        "fromLessonId": "lesson-86",
+        "noCardSense": ["help"]
       }
     ],
     "gloss": {
@@ -9489,6 +9510,12 @@
         "frame": "In my opinion, we should fix the bug before we deploy.",
         "gappedFrame": "In my ____, we should fix the bug before we deploy.",
         "noCardSense": ["before"]
+      },
+      {
+        "frame": "It's just my opinion. You don't have to agree.",
+        "gappedFrame": "It's just my ____. You don't have to agree.",
+        "fromLessonId": "lesson-86",
+        "noCardSense": ["just"]
       }
     ],
     "gloss": {
@@ -9504,6 +9531,12 @@
       {
         "frame": "Perhaps we should ask the whole team first.",
         "gappedFrame": "____ we should ask the whole team first."
+      },
+      {
+        "frame": "Perhaps this isn't a good time to talk.",
+        "gappedFrame": "____ this isn't a good time to talk.",
+        "fromLessonId": "lesson-86",
+        "noCardSense": ["time"]
       }
     ],
     "gloss": {
@@ -9519,6 +9552,12 @@
       {
         "frame": "I can't decide. Can you pick for me?",
         "gappedFrame": "I can't ____. Can you pick for me?"
+      },
+      {
+        "frame": "Did you decide if you're going to move?",
+        "gappedFrame": "Did you ____ if you're going to move?",
+        "fromLessonId": "lesson-86",
+        "noCardSense": ["going"]
       }
     ],
     "gloss": {
@@ -9534,6 +9573,12 @@
       {
         "frame": "We can talk about it tomorrow morning. How does that sound?",
         "gappedFrame": "We can talk about it tomorrow morning. How does that ____?"
+      },
+      {
+        "frame": "They want money before the interview? That doesn't sound right to me.",
+        "gappedFrame": "They want money before the interview? That doesn't ____ right to me.",
+        "fromLessonId": "lesson-86",
+        "noCardSense": ["before"]
       }
     ],
     "gloss": {
@@ -9550,6 +9595,11 @@
         "frame": "What time does the next train leave?",
         "gappedFrame": "What time does the next ____ leave?",
         "noCardSense": ["time"]
+      },
+      {
+        "frame": "I'm still on the train. Can you start without me?",
+        "gappedFrame": "I'm still on the ____. Can you start without me?",
+        "fromLessonId": "lesson-86"
       }
     ],
     "gloss": {
@@ -9565,6 +9615,12 @@
       {
         "frame": "Are you ready to order, or do you need another minute?",
         "gappedFrame": "Are you ready to ____, or do you need another minute?"
+      },
+      {
+        "frame": "Should we order some food for the meeting?",
+        "gappedFrame": "Should we ____ some food for the meeting?",
+        "fromLessonId": "lesson-86",
+        "noCardSense": ["meeting"]
       }
     ],
     "gloss": {
@@ -9582,6 +9638,11 @@
         "frame": "Did you go through a hard time when you moved here?",
         "gappedFrame": "Did you ____ ____ a hard time when you moved here?",
         "noCardSense": ["time"]
+      },
+      {
+        "frame": "A lot of people go through the same thing at a new job. You'll be okay.",
+        "gappedFrame": "A lot of people ____ ____ the same thing at a new job. You'll be okay.",
+        "fromLessonId": "lesson-86"
       }
     ],
     "gloss": {
@@ -9599,6 +9660,12 @@
         "frame": "People break up all the time. It's hard, but you'll be okay.",
         "gappedFrame": "People ____ ____ all the time. It's hard, but you'll be okay.",
         "noCardSense": ["time"]
+      },
+      {
+        "frame": "You guys break up every week!",
+        "gappedFrame": "You guys ____ ____ every week!",
+        "fromLessonId": "lesson-86",
+        "noCardSense": ["guys"]
       }
     ],
     "gloss": {
@@ -9615,6 +9682,12 @@
       {
         "frame": "You're a great manager. You really bring out the best in people.",
         "gappedFrame": "You're a great manager. You really ____ ____ the best in people."
+      },
+      {
+        "frame": "Why does a long meeting always bring out the worst in me?",
+        "gappedFrame": "Why does a long meeting always ____ ____ the worst in me?",
+        "fromLessonId": "lesson-86",
+        "noCardSense": ["meeting"]
       }
     ],
     "gloss": {
@@ -9632,6 +9705,12 @@
         "frame": "I want to build up some experience before I look for another job.",
         "gappedFrame": "I want to ____ ____ some experience before I look for another job.",
         "noCardSense": ["before", "look"]
+      },
+      {
+        "frame": "How long does it take to build up a week of time off?",
+        "gappedFrame": "How long does it take to ____ ____ a week of time off?",
+        "fromLessonId": "lesson-86",
+        "noCardSense": ["long", "take", "off"]
       }
     ],
     "gloss": {
@@ -9649,11 +9728,258 @@
         "frame": "Okay, everybody's here. Let's get down to business.",
         "gappedFrame": "Okay, everybody's here. Let's ____ ____ to business.",
         "noCardSense": ["okay", "let", "business"]
+      },
+      {
+        "frame": "You still haven't started? It's time to get down to work.",
+        "gappedFrame": "You still haven't started? It's time to ____ ____ to work.",
+        "fromLessonId": "lesson-86",
+        "noCardSense": ["time", "work"]
       }
     ],
     "gloss": {
       "es": "ponerse en serio (con algo)"
     },
     "definition": "(followed by to) to start to work on something in a serious way"
+  },
+  {
+    "id": "word-421",
+    "lemma": "share",
+    "partOfSpeech": "verb",
+    "source": "work",
+    "frames": [
+      {
+        "frame": "Can you share the report with everybody on the call?",
+        "gappedFrame": "Can you ____ the report with everybody on the call?",
+        "noCardSense": ["call"]
+      }
+    ],
+    "gloss": {
+      "es": "compartir"
+    },
+    "definition": "to let other people see, use or have something that you have"
+  },
+  {
+    "id": "word-422",
+    "lemma": "check",
+    "partOfSpeech": "verb",
+    "source": "work",
+    "frames": [
+      {
+        "frame": "I think we can, but let me check with my manager first.",
+        "gappedFrame": "I think we can, but let me ____ with my manager first."
+      }
+    ],
+    "gloss": {
+      "es": "verificar"
+    },
+    "definition": "to look at something or ask someone, so that you can be sure about it"
+  },
+  {
+    "id": "word-423",
+    "lemma": "link",
+    "partOfSpeech": "noun",
+    "source": "work",
+    "frames": [
+      {
+        "frame": "Can you send me the link to the meeting?",
+        "gappedFrame": "Can you send me the ____ to the meeting?",
+        "noCardSense": ["meeting"]
+      }
+    ],
+    "gloss": {
+      "es": "enlace"
+    },
+    "definition": "what you open on a phone or a computer to go to a site or to another page"
+  },
+  {
+    "id": "word-424",
+    "lemma": "access",
+    "partOfSpeech": "noun",
+    "source": "work",
+    "frames": [
+      {
+        "frame": "Do you have access to the new system yet?",
+        "gappedFrame": "Do you have ____ to the new system yet?",
+        "noCardSense": ["yet"]
+      }
+    ],
+    "gloss": {
+      "es": "acceso"
+    },
+    "definition": "when you are able to get into something, such as a system or a building, and use it"
+  },
+  {
+    "id": "word-425",
+    "lemma": "screen",
+    "partOfSpeech": "noun",
+    "source": "work",
+    "frames": [
+      {
+        "frame": "Can everybody see my screen?",
+        "gappedFrame": "Can everybody see my ____?"
+      }
+    ],
+    "gloss": {
+      "es": "pantalla"
+    },
+    "definition": "the part of a phone or a computer that shows you words and pictures"
+  },
+  {
+    "id": "word-426",
+    "lemma": "type",
+    "partOfSpeech": "verb",
+    "frames": [
+      {
+        "frame": "I can't type and talk at the same time.",
+        "gappedFrame": "I can't ____ and talk at the same time.",
+        "noCardSense": ["time"]
+      }
+    ],
+    "gloss": {
+      "es": "teclear"
+    },
+    "definition": "to write with the keys of a phone or a computer, not by hand"
+  },
+  {
+    "id": "word-427",
+    "lemma": "under",
+    "partOfSpeech": "adverb",
+    "frames": [
+      {
+        "frame": "What's that under your car? Is it water?",
+        "gappedFrame": "What's that ____ your car? Is it water?"
+      }
+    ],
+    "gloss": {
+      "es": "debajo de"
+    },
+    "definition": "in a lower place than something, with that thing over it"
+  },
+  {
+    "id": "word-428",
+    "lemma": "paper",
+    "partOfSpeech": "noun",
+    "frames": [
+      {
+        "frame": "Do you have any paper? I need to write this down.",
+        "gappedFrame": "Do you have any ____? I need to write this down.",
+        "noCardSense": ["down"]
+      }
+    ],
+    "gloss": {
+      "es": "papel"
+    },
+    "definition": "what you write on by hand, and what the pages of a book are made of"
+  },
+  {
+    "id": "word-429",
+    "lemma": "service",
+    "partOfSpeech": "noun",
+    "frames": [
+      {
+        "frame": "The food here is great, but the service is pretty bad.",
+        "gappedFrame": "The food here is great, but the ____ is pretty bad."
+      }
+    ],
+    "gloss": {
+      "es": "servicio"
+    },
+    "definition": "what the people at a place do for you when you eat or buy something there"
+  },
+  {
+    "id": "word-430",
+    "lemma": "young",
+    "partOfSpeech": "adjective",
+    "frames": [
+      {
+        "frame": "He's too young to drive. He's still in school.",
+        "gappedFrame": "He's too ____ to drive. He's still in school."
+      }
+    ],
+    "gloss": {
+      "es": "joven"
+    },
+    "definition": "not old, said of a person who has not lived for many years"
+  },
+  {
+    "id": "word-431",
+    "lemma": "move in",
+    "partOfSpeech": "verb",
+    "source": "phave",
+    "frames": [
+      {
+        "frame": "You got the house? That's great! When do you move in?",
+        "gappedFrame": "You got the house? That's great! When do you ____ ____?"
+      }
+    ],
+    "gloss": {
+      "es": "instalarse (en una casa nueva)"
+    },
+    "definition": "to take your things into a new house or another new place and start to live in it"
+  },
+  {
+    "id": "word-432",
+    "lemma": "call out",
+    "partOfSpeech": "verb",
+    "source": "phave",
+    "frames": [
+      {
+        "frame": "They'll call out your name when your food is ready.",
+        "gappedFrame": "They'll ____ ____ your name when your food is ready."
+      }
+    ],
+    "gloss": {
+      "es": "decir en voz alta (para que te oigan)"
+    },
+    "definition": "to say something in a strong voice, so that people can hear you from far away"
+  },
+  {
+    "id": "word-433",
+    "lemma": "sit up",
+    "partOfSpeech": "verb",
+    "source": "phave",
+    "frames": [
+      {
+        "frame": "Can you sit up a little? I have some water for you.",
+        "gappedFrame": "Can you ____ ____ a little? I have some water for you.",
+        "noCardSense": ["little"]
+      }
+    ],
+    "gloss": {
+      "es": "incorporarse (en la cama)"
+    },
+    "definition": "to raise the top half of your body when you are in bed, but not leave the bed"
+  },
+  {
+    "id": "word-434",
+    "lemma": "turn down",
+    "partOfSpeech": "verb",
+    "source": "phave",
+    "frames": [
+      {
+        "frame": "Why did you turn down the offer? It's a great company.",
+        "gappedFrame": "Why did you ____ ____ the offer? It's a great company."
+      }
+    ],
+    "gloss": {
+      "es": "rechazar"
+    },
+    "definition": "to say no to something that someone wants to give you, such as a job"
+  },
+  {
+    "id": "word-435",
+    "lemma": "run out",
+    "partOfSpeech": "verb",
+    "source": "phave",
+    "frames": [
+      {
+        "frame": "Did we run out of paper again?",
+        "gappedFrame": "Did we ____ ____ of paper again?"
+      }
+    ],
+    "gloss": {
+      "es": "quedarse sin (con «of»)"
+    },
+    "definition": "(followed by of) to use all of something, so that you have no more of it"
   }
 ]

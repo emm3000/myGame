@@ -1266,6 +1266,67 @@ Round 6 of ADR 064 (#3298), drafted by Claude Opus 5.6: a work lesson, a band le
 | build up | phave | verb | I want to build up some experience before I look for another job. | I want to ____ ____ some experience before I look for another job. | acumular (poco a poco) | to make something grow a little at a time, such as your money or what you know |
 | get down | phave | verb | Okay, everybody's here. Let's get down to business. | Okay, everybody's here. Let's ____ ____ to business. | ponerse en serio (con algo) | (followed by to) to start to work on something in a serious way |
 
+## Lessons 86 to 88
+
+Round 7 of ADR 064 (#3305), drafted by Claude Opus 5.6: a work lesson, a band lesson and a unit lesson, appended at positions 86 to 88, around showing your work on a call. No text: `text-11` closed round 6, and a text closes every second round. The owner signs the work words and the units by merging the pull request (ADR 064, section 5).
+
+- **Work words.** Lesson 86 teaches five words for showing work on a call, each with `source: work`: the learner's work names them, and the owner's signature is their evidence. All five are headwords of band 1, so none is off-list: *share* (NGSL 353), *check* (580), *link* (770), *access* (802) and *screen* (957). Each still counts in its band. *share* and *check* are taught as verbs, *link* and *access* as nouns. *finish* and *error* stay out: *end* has *terminar* and *bug* has *error*.
+- **Band lesson.** Lesson 87 holds *type*, the head of band 1's window in NGSL-Spoken 1.2 order (spoken 316), and four more of its 30: *under* (327), *paper* (333), *service* (342) and *young* (366). *type* was passed over in rounds 5 and 6 because *kind* fits its frames as a noun; as head the order now requires it, so it is taught as the verb, to write with keys. Passed over, since a taught word says the same: *someone* (328), *concern* (335), *moment* (361), *class* (372), *fine* (376), *support* (377), *finish* (384), *situation* (389) and *involve* (390). *lose* (344) waits for round 4's reason, and for *shop* (388) Americans say *store*.
+- **Readiness.** *move* is taught by lesson 40, *call* by lesson 13, *sit* by lesson 54, *turn* and *run* by lesson 44 and *down* by lesson 28. *in*, *out* and *up* are frame words admitted at lesson 1.
+- **Order of the units.** Lesson 88 takes PHaVE's *move in* (90), *call out* (92), *sit up* (93), *turn down* (94) and *run out* (103), the five most frequent ready verbs left that share no verb. The ranks and the senses were read on 2026-12-24 in the list its authors publish, outside the repository. Passed over, with the reason:
+  - *check out* (49): lesson 86's *check* makes it ready, but *look at* and *try out*, two words each that the learner knows, fit the frames of its one sense, to have a look at something.
+  - *come over* (89): already taught by *house*'s frame, *Come over to my house after work.*
+  - *start out* (91): *start off* fits its frames.
+  - *back up* (95): its sense of the highest share is to move backwards, and *move back* fits its frames.
+  - *put back* (96): already taught by *put*'s later frame, *Can you put this back in storage?*
+  - *send out* (97): each natural frame of its sense of the highest share, 'send to a number of people', takes a pair of words the learner knows as well: *send off*, *send everybody*, *actually send* or *send around*. Six frames were drafted and marked. *run out* (103) takes its place.
+  - *get in* (98): *go in* and *come in* fit its frames, to go inside a place.
+  - *set off* (101): *start off* and *go off* fit its frames, to start on a trip.
+  - *keep on* (102): it asks for an *-ing* form after it, where *go on* fits.
+  - *blow up* (99) and *carry on* (100) are not ready: no lesson teaches *blow* or *carry*.
+  - *cut off* (61) is not ready: no lesson teaches *cut*, for round 6's reason. Nor are the verbs lessons 77 to 85 list as not ready.
+  - *go down* (26), *take off* (28), *stand up* (30), *bring back* (44), *look around* (52), *turn back* (62), *clean up* (65), *turn over* (67), *turn up* (70), *hold out* (79) and *put on* (87): out for the reasons lessons 77 to 85 give.
+- **Senses.** Each unit is taught in its PHaVE sense of the highest share: *move in*, settle in a new home (62.5 %), not close in on somebody; *call out*, say loudly (79 %); *sit up*, go from lying to sitting (93.5 %); *turn down*, refuse (82.5 %), not lower a sound; *run out*, use something until none is left, with *of* (49.5 %), not leave in a hurry (34 %). The *of* after it stands in the frame, outside the gap, and the definition and the gloss name it.
+- **Pairs with earlier words and units.** *share* against *show*, *send* and *discuss*: neither *show* nor *send* goes before *the report with*, and *discuss* has *discutir (un tema)*. *check* against *see*, *read*, *ask* and *review*: none of them goes before *with my manager*; *talk* and *speak* do, and the gloss and the definition rule them out. *link* against *answer*, *update* and *map*: none is said *to the meeting*. *access* against *feedback*, *changes* and *power*: *Do you have power to the new system yet?* is not said. *screen* against *phone*, *report* and *list*: each fits, and the gloss and the definition, a part of a phone or a computer, rule them out. *type* against *write*: *write* has *escribir*, and the definition says *not by hand*. *under* against *on*, *in* and *by*: only the gloss and the definition tell them apart. *paper* against *book* and *report*: neither goes after *any* in the singular. *service* against *food*, *work* and *pay*: the frame names the food, and the definition says what people do for you. *young* against *old*, *small* and *little*: *He's still in school* shuts *old* out, and the definition counts years. *move in* against *move here*, *go in*, *come in* and *move on*: the frame names the house, and the definition the life in it. *call out* against *read out* and *put up*: the gloss and the definition name a voice that carries. *sit up* against *get up*, *stand up* and *sit down*: *a little* and the bed, in the gloss and in the definition. *turn down* against *give up*, *send back* and *take on*: *give up* has *renunciar a*, and the definition says *no*. *run out* against *get out* and *go out*: *Did we get out of paper?* is not said, and *be out of*, which is, does not go after *Did we*.
+- **Later frames.** Each of the 15 entries of lessons 83 to 85 gains one later frame, written for lesson 86.
+- **Glosses.** *check* is glossed *verificar*, not *revisar*, which leads to *review*. *type* is glossed *teclear*, since *write* has *escribir*. *link* is glossed *enlace*. *move in* is glossed *instalarse (en una casa nueva)*, since *move* has *mudarse*. *call out* is glossed *decir en voz alta (para que te oigan)*, not *gritar*, which reads as shouting in anger. *sit up* is glossed *incorporarse (en la cama)*, since *sit* and *sit down* have *sentarse*. *turn down* is glossed *rechazar*, and *run out* *quedarse sin (con «of»)*, since *run* has *correr*.
+
+### Lesson 86
+
+**Theme:** *Showing your work*, es *Mostrar tu trabajo*. A work lesson.
+
+| Lemma | Part of speech | Source | NGSL 1.2 rank | Frame | Gapped form | es gloss | Definition |
+|---|---|---|---|---|---|---|---|
+| share | verb | work | 353 | Can you share the report with everybody on the call? | Can you ____ the report with everybody on the call? | compartir | to let other people see, use or have something that you have |
+| check | verb | work | 580 | I think we can, but let me check with my manager first. | I think we can, but let me ____ with my manager first. | verificar | to look at something or ask someone, so that you can be sure about it |
+| link | noun | work | 770 | Can you send me the link to the meeting? | Can you send me the ____ to the meeting? | enlace | what you open on a phone or a computer to go to a site or to another page |
+| access | noun | work | 802 | Do you have access to the new system yet? | Do you have ____ to the new system yet? | acceso | when you are able to get into something, such as a system or a building, and use it |
+| screen | noun | work | 957 | Can everybody see my screen? | Can everybody see my ____? | pantalla | the part of a phone or a computer that shows you words and pictures |
+
+### Lesson 87
+
+**Theme:** *Everyday moments*, es *Momentos de todos los días*.
+
+| Lemma | Part of speech | NGSL 1.2 rank | NGSL-Spoken 1.2 rank | Frame | Gapped form | es gloss | Definition |
+|---|---|---|---|---|---|---|---|
+| type | verb | 389 | 316 | I can't type and talk at the same time. | I can't ____ and talk at the same time. | teclear | to write with the keys of a phone or a computer, not by hand |
+| under | adverb | 193 | 327 | What's that under your car? Is it water? | What's that ____ your car? Is it water? | debajo de | in a lower place than something, with that thing over it |
+| paper | noun | 425 | 333 | Do you have any paper? I need to write this down. | Do you have any ____? I need to write this down. | papel | what you write on by hand, and what the pages of a book are made of |
+| service | noun | 223 | 342 | The food here is great, but the service is pretty bad. | The food here is great, but the ____ is pretty bad. | servicio | what the people at a place do for you when you eat or buy something there |
+| young | adjective | 238 | 366 | He's too young to drive. He's still in school. | He's too ____ to drive. He's still in school. | joven | not old, said of a person who has not lived for many years |
+
+### Lesson 88
+
+**Theme:** *A new place*, es *Un lugar nuevo*. A unit lesson.
+
+| Unit | Source | Part of speech | Frame | Gapped form | es gloss | Definition |
+|---|---|---|---|---|---|---|
+| move in | phave | verb | You got the house? That's great! When do you move in? | You got the house? That's great! When do you ____ ____? | instalarse (en una casa nueva) | to take your things into a new house or another new place and start to live in it |
+| call out | phave | verb | They'll call out your name when your food is ready. | They'll ____ ____ your name when your food is ready. | decir en voz alta (para que te oigan) | to say something in a strong voice, so that people can hear you from far away |
+| sit up | phave | verb | Can you sit up a little? I have some water for you. | Can you ____ ____ a little? I have some water for you. | incorporarse (en la cama) | to raise the top half of your body when you are in bed, but not leave the bed |
+| turn down | phave | verb | Why did you turn down the offer? It's a great company. | Why did you ____ ____ the offer? It's a great company. | rechazar | to say no to something that someone wants to give you, such as a job |
+| run out | phave | verb | Did we run out of paper again? | Did we ____ ____ of paper again? | quedarse sin (con «of») | (followed by of) to use all of something, so that you have no more of it |
+
 ## Texts
 
 One text closes each run of four band lessons from lesson 31 through lesson 66 (ADR 049, #1273, #1276), and from lesson 68 one closes every second round, written for its band lesson (ADR 064). It holds every card word of the last four lessons that are no unit lesson, up to and including its `fromLessonId`: four band lessons through lesson 66, two work lessons and two band lessons from lesson 68, in any form the grammar admits, and no token unknown at its lesson. The gate checks both. Its length, 80 to 150 tokens in band 1 as `tokensOf` counts the title and the sentences, is checked by the review of check 7. Each text is told in the first person and names no one: through `text-8` by someone who lives in the town, and from `text-9` by someone at the workplace of `workplace.md`.
