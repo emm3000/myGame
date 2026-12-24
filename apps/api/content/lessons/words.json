@@ -6672,9 +6672,8 @@
       },
       {
         "fromLessonId": "lesson-58",
-        "frame": "Come on, think! Where did you leave the car?",
-        "gappedFrame": "____ ____, think! Where did you leave the car?",
-        "noCardSense": ["leave"]
+        "frame": "Come on, my name isn't that hard! Try again.",
+        "gappedFrame": "____ ____, my name isn't that hard! Try again."
       }
     ],
     "gloss": {
