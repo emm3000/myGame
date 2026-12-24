@@ -2,6 +2,7 @@ package com.emm.mygame.feature.learning.talk
 
 import com.emm.mygame.core.model.learning.talk.TalkPlace
 import com.emm.mygame.core.model.learning.talk.TalkTask
+import com.emm.mygame.core.model.voice.KeptTalk
 import com.emm.mygame.core.ui.voice.VoiceControlsState.Recorder
 import kotlin.time.Duration
 
@@ -16,6 +17,7 @@ sealed interface TalkUiState {
         val lost: LostTake?,
         val isAskingToLeave: Boolean,
         val isPickingTask: Boolean,
+        val last: KeptTalk?,
     ) : TalkUiState {
 
         val place: TalkPlace
@@ -37,6 +39,7 @@ sealed interface TalkUiState {
         val lastLength: Duration,
         val asked: TalkPlace?,
         val isSounding: Boolean,
+        val isAskingToDelete: Boolean,
     ) : TalkUiState {
 
         val sounding: TalkPlace?

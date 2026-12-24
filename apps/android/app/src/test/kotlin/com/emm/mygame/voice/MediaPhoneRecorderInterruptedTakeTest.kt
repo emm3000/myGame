@@ -7,6 +7,7 @@ import com.emm.mygame.core.model.learning.talk.TalkPlace
 import com.emm.mygame.core.model.learning.talk.TalkTask
 import com.emm.mygame.core.model.voice.TakeEnd
 import com.emm.mygame.core.model.voice.TakeName
+import com.emm.mygame.core.model.voice.TakeStart
 import java.io.File
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -14,7 +15,6 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -44,10 +44,10 @@ class MediaPhoneRecorderInterruptedTakeTest {
         lengthOf = { 12.seconds },
     )
 
-    private suspend fun MediaPhoneRecorder.starts(take: TakeName): Boolean =
+    private suspend fun MediaPhoneRecorder.starts(take: TakeName): TakeStart =
         record(take, longest = 60.seconds, onEnded = { endedCount += 1 })
 
-    private fun takeNames(): Set<String> = takes.list().orEmpty().toSet()
+    private fun takeNames(): Set<String> = takes.walk().filter(File::isFile).map(File::getName).toSet()
 
     @Test
     fun `a take whose microphone the system silences is told at once, and is cut`() = runTest {
@@ -88,15 +88,15 @@ class MediaPhoneRecorderInterruptedTakeTest {
     fun `a talk's take that starts silenced does not start, and leaves no sound on disk`() = runTest {
         val recorder = WatchedRecorder(application, startsSilenced = true)
 
-        val isStarted: Boolean = phoneWith(recorder).starts(firstOfDaily)
+        val start: TakeStart = phoneWith(recorder).starts(firstOfDaily)
 
-        assertEquals(listOf(false, 0, emptySet<String>()), listOf(isStarted, endedCount, takeNames()))
+        assertEquals(listOf(TakeStart.MicrophoneBusy, 0, emptySet<String>()), listOf(start, endedCount, takeNames()))
         assertEquals(ShadowMediaRecorder.STATE_RELEASED, shadowOf(recorder).state)
     }
 
     @Test
     fun `a talk's take starts when the system never says whether it hears`() = runTest {
-        assertTrue("the take did not start", phoneWith(WatchedRecorder(application)).starts(firstOfDaily))
+        assertEquals(TakeStart.Started, phoneWith(WatchedRecorder(application)).starts(firstOfDaily))
     }
 
     @Test
@@ -126,11 +126,11 @@ class MediaPhoneRecorderInterruptedTakeTest {
     fun `a frame's take that the system silences keeps what it holds`() = runTest {
         val recorder = WatchedRecorder(application, startsSilenced = true)
         val phone: MediaPhoneRecorder = phoneWith(recorder)
-        val isStarted: Boolean = phone.starts(homeFrame)
+        val start: TakeStart = phone.starts(homeFrame)
 
         recorder.tellSilenced(true)
 
-        assertEquals(listOf(true, 0, TakeEnd.Kept(12.seconds)), listOf(isStarted, endedCount, phone.stop()))
+        assertEquals(listOf(TakeStart.Started, 0, TakeEnd.Kept(12.seconds)), listOf(start, endedCount, phone.stop()))
     }
 
     @Test

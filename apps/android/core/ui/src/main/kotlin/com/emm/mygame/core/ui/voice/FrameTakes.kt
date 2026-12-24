@@ -3,6 +3,7 @@ package com.emm.mygame.core.ui.voice
 import com.emm.mygame.core.model.voice.PhoneRecorder
 import com.emm.mygame.core.model.voice.TakeEnd
 import com.emm.mygame.core.model.voice.TakeName
+import com.emm.mygame.core.model.voice.TakeStart
 import com.emm.mygame.core.ui.voice.VoiceControlsState.Recorder
 import kotlin.time.Clock
 import kotlin.time.Duration
@@ -44,8 +45,8 @@ internal class FrameTakes(
         take = started
         scope.launch(start = CoroutineStart.UNDISPATCHED) {
             val onEnded: () -> Unit = { if (take === started) stop() }
-            val isRecording: Boolean = recorder.record(TakeName.OfFrame(frame), longestFrameTake, onEnded)
-            if (take === started) answerStart(started, isRecording)
+            val start: TakeStart = recorder.record(TakeName.OfFrame(frame), longestFrameTake, onEnded)
+            if (take === started) answerStart(started, start)
         }
     }
 
@@ -59,8 +60,8 @@ internal class FrameTakes(
         recorder.dropTake()
     }
 
-    private fun answerStart(started: Take, isRecording: Boolean) {
-        if (!isRecording) {
+    private fun answerStart(started: Take, start: TakeStart) {
+        if (start != TakeStart.Started) {
             take = null
             return draw(Recorder.Ready)
         }

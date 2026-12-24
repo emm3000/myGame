@@ -7,7 +7,7 @@ import com.emm.mygame.core.model.learning.talk.TalkPlace
 import com.emm.mygame.core.model.learning.talk.TalkTask
 import com.emm.mygame.core.model.voice.TakeEnd
 import com.emm.mygame.core.model.voice.TakeName
-import com.emm.mygame.core.model.voice.everyTalkTake
+import com.emm.mygame.core.model.voice.TakeStart
 import java.io.File
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -63,13 +63,14 @@ class MediaPhoneRecorderTalkTest {
         }
     }
 
-    private fun takeNames(): Set<String> = takes.list().orEmpty().toSet()
+    private fun takeNames(): Set<String> =
+        takes.walk().filter(File::isFile).map { file: File -> file.relativeTo(takes).path }.toSet()
 
     @Test
     fun `a talk's take has a file of its own, by its task and its place`() = runTest {
         phoneRecorder().keep(firstOfDaily, lastOfDaily)
 
-        assertEquals(setOf("talk-DailyUpdate-First.m4a", "talk-DailyUpdate-Last.m4a"), takeNames())
+        assertEquals(setOf("talk-DailyUpdate/First.m4a", "talk-DailyUpdate/Last.m4a"), takeNames())
     }
 
     @Test
@@ -98,11 +99,11 @@ class MediaPhoneRecorderTalkTest {
 
     @Test
     fun `a take that cannot take its own name leaves no sound on disk`() = runTest {
-        File(takes, "talk-DailyUpdate-First.m4a/held").mkdirs()
+        File(takes, "talk-DailyUpdate/First.m4a/held").mkdirs()
         val phone: MediaPhoneRecorder = phoneRecorder()
         phone.record(firstOfDaily, longest = 60.seconds, onEnded = {})
 
-        assertEquals(TakeEnd.Cut to setOf("talk-DailyUpdate-First.m4a"), phone.stop() to takeNames())
+        assertEquals(TakeEnd.Cut to emptySet<String>(), phone.stop() to takeNames())
     }
 
     @Test
@@ -114,9 +115,9 @@ class MediaPhoneRecorderTalkTest {
             },
         )
 
-        val isStarted: Boolean = phone.record(firstOfDaily, longest = 60.seconds, onEnded = {})
+        val start: TakeStart = phone.record(firstOfDaily, longest = 60.seconds, onEnded = {})
 
-        assertEquals(false to emptySet<String>(), isStarted to takeNames())
+        assertEquals(TakeStart.MicrophoneBusy to emptySet<String>(), start to takeNames())
     }
 
     @Test
@@ -124,7 +125,7 @@ class MediaPhoneRecorderTalkTest {
         val phone: MediaPhoneRecorder = phoneRecorder()
         phone.keep(frame, firstOfDaily, lastOfDaily)
 
-        phone.delete(everyTalkTake)
+        phone.deleteUnfinished()
         runCurrent()
 
         assertEquals(listOf(1, true), listOf(takeNames().size, phone.holdsTake(frame)))
@@ -135,10 +136,21 @@ class MediaPhoneRecorderTalkTest {
         takes.mkdirs()
         File(takes, "unfinished.m4a").writeText("heard")
 
-        phoneRecorder().delete(everyTalkTake)
+        phoneRecorder().deleteUnfinished()
         runCurrent()
 
         assertEquals(emptySet<String>(), takeNames())
+    }
+
+    @Test
+    fun `a talk's take deleted alone leaves the others`() = runTest {
+        val phone: MediaPhoneRecorder = phoneRecorder()
+        phone.keep(firstOfDaily, lastOfDaily)
+
+        phone.delete(TakeName.OfTalk(TalkTask.DailyUpdate, TalkPlace.Last))
+        runCurrent()
+
+        assertEquals(setOf("talk-DailyUpdate/First.m4a"), takeNames())
     }
 
     @Test
@@ -146,7 +158,7 @@ class MediaPhoneRecorderTalkTest {
         val phone: MediaPhoneRecorder = phoneRecorder()
         phone.record(firstOfDaily, longest = 60.seconds, onEnded = {})
 
-        phone.delete(setOf(firstOfDaily))
+        phone.deleteUnfinished()
         runCurrent()
 
         assertEquals(
@@ -160,7 +172,7 @@ class MediaPhoneRecorderTalkTest {
         val phone: MediaPhoneRecorder = phoneRecorder()
         phone.record(frame, longest = 15.seconds, onEnded = {})
 
-        phone.delete(everyTalkTake)
+        phone.deleteUnfinished()
         runCurrent()
 
         assertEquals(TakeEnd.Kept(12.seconds), phone.stop())
@@ -168,9 +180,9 @@ class MediaPhoneRecorderTalkTest {
 
     @Test
     fun `deleting a talk's take that plays stops it`() = runTest {
-        val phone: MediaPhoneRecorder = playing(firstOfDaily, "talk-DailyUpdate-First.m4a")
+        val phone: MediaPhoneRecorder = playing(firstOfDaily, "talk-DailyUpdate/First.m4a")
 
-        phone.delete(everyTalkTake)
+        phone.deleteUnfinished()
         runCurrent()
 
         assertEquals(ShadowMediaPlayer.State.END, shadowOf(players.single()).state)
@@ -181,7 +193,7 @@ class MediaPhoneRecorderTalkTest {
         val phone: MediaPhoneRecorder =
             playing(frame, "51e396085ae62ea1dd90979d21148c5f8cad7a1a9c5697bfe5a879d4a3dbfd7d.m4a")
 
-        phone.delete(everyTalkTake)
+        phone.deleteUnfinished()
         runCurrent()
 
         assertTrue("the frame's take stopped", phone.isSounding.value)

@@ -8,10 +8,12 @@ import android.os.Handler
 import android.speech.tts.TextToSpeech
 import com.emm.mygame.core.model.voice.PhoneRecorder
 import com.emm.mygame.core.model.voice.PhoneVoice
+import com.emm.mygame.core.model.voice.TalkTakes
 import kotlinx.coroutines.Dispatchers
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.Module
 import org.koin.dsl.bind
+import org.koin.dsl.binds
 import org.koin.dsl.module
 
 val voiceBindings: Module
@@ -30,7 +32,7 @@ val voiceBindings: Module
                 dispatcher = Dispatchers.IO,
                 lengthOf = ::recordedLengthOf,
             )
-        } bind PhoneRecorder::class
+        } binds arrayOf(PhoneRecorder::class, TalkTakes::class)
     }
 
 // MediaRecorder(Context) starts at API 31, and minSdk 26 phones need the constructor it deprecates

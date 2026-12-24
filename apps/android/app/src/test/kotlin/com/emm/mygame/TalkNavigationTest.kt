@@ -104,14 +104,26 @@ class TalkNavigationTest : SignedInScreenFixture() {
 
         repeat(TAKES) { keepTake() }
         tap("Listo")
-        composeRule.waitUntil(WAIT_MILLIS) { recorder.heldTalkTakes.isEmpty() }
 
         assertEquals(onReview, shownStack?.toList())
+        assertEquals(2, recorder.heldKeptTakes.size)
         assertEquals(listOf(TalkTask.DailyUpdate), talks.finished.map { finished -> finished.first })
         assertEquals(
             readsBefore,
             listOf(learning.readCount, lessonReadings.reads.size, learner.lessonStarts.size),
         )
+    }
+
+    @Test
+    fun `deleting both takes returns to Review and leaves the count`() {
+        openTalk()
+        repeat(TAKES) { keepTake() }
+
+        tap("Borrar las dos")
+        tap("Borrar")
+
+        assertEquals(onReview, shownStack?.toList())
+        assertEquals(0 to 1, recorder.heldKeptTakes.size to talks.finished.size)
     }
 
     private companion object {

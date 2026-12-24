@@ -35,6 +35,7 @@ class TalkScreenLargeTypeTest {
         lost = null,
         isAskingToLeave = false,
         isPickingTask = false,
+        last = null,
     )
 
     @Test

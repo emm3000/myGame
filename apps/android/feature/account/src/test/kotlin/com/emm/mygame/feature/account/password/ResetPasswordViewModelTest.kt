@@ -3,8 +3,11 @@ package com.emm.mygame.feature.account.password
 import app.cash.turbine.test
 import com.emm.mygame.core.model.account.PasswordResetResult
 import com.emm.mygame.core.model.account.PasswordResetToken
+import com.emm.mygame.core.model.learning.talk.TalkTask
+import com.emm.mygame.core.model.voice.TakeName
 import com.emm.mygame.core.testing.FakePhoneRecorder
 import com.emm.mygame.core.testing.FakeSessionRepository
+import com.emm.mygame.core.testing.FakeTalkTakes
 import com.emm.mygame.core.testing.MainDispatcherRule
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -13,6 +16,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import kotlin.time.Instant
 
 class ResetPasswordViewModelTest {
 
@@ -158,12 +162,14 @@ class ResetPasswordViewModelTest {
         val sessions: FakeSessionRepository = FakeSessionRepository()
         val viewModel: ResetPasswordViewModel = ResetPasswordViewModel(sessions, recorder, mailedToken)
         recorder.holdTake(recordedFrame)
+        FakeTalkTakes(recorder).holdKept(TalkTask.Bug, Instant.parse("2026-12-24T09:00:00Z"))
         typeAndSubmit(viewModel, password = "hierro-y-lana")
 
         sessions.answerPasswordChange(PasswordResetResult.Changed)
         runCurrent()
 
         assertFalse(recordedFrame in recorder.heldFrames)
+        assertEquals(emptySet<TakeName>(), recorder.heldKeptTakes)
     }
 
     @Test

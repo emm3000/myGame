@@ -42,7 +42,8 @@ fun TalkRoute(
     LifecycleStartEffect(viewModel, activity) {
         viewModel.onIntent(TalkIntent.ScreenShown)
         onStopOrDispose {
-            if (activity?.isChangingConfigurations != true) viewModel.onIntent(TalkIntent.ScreenHidden)
+            val isRebuilding: Boolean = activity?.isChangingConfigurations == true
+            viewModel.onIntent(if (isRebuilding) TalkIntent.ScreenRebuilding else TalkIntent.ScreenHidden)
         }
     }
     BackHandler(enabled = (state as? TalkUiState.Taking)?.hasKeptTake == true) {

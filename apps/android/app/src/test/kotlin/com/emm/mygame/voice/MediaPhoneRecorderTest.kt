@@ -8,6 +8,7 @@ import com.emm.mygame.Destination
 import com.emm.mygame.core.model.voice.PhoneSound
 import com.emm.mygame.core.model.voice.TakeEnd
 import com.emm.mygame.core.model.voice.TakeName
+import com.emm.mygame.core.model.voice.TakeStart
 import com.emm.mygame.navigation.NavigationLinks
 import com.emm.mygame.navigation.Navigator
 import java.io.File
@@ -347,10 +348,10 @@ class MediaPhoneRecorderTest {
     }
 
     @Test
-    fun `starts no take when the recorder cannot be prepared`() = runTest {
+    fun `a take whose file cannot be written fails, and blames no other app`() = runTest {
         val phone: MediaPhoneRecorder = phoneRecorderOf(newRecorder = { UnpreparableRecorder(application) })
 
-        assertFalse(phone.record(homeFrame, longest = 15.seconds, onEnded = {}))
+        assertEquals(TakeStart.Failed, phone.record(homeFrame, longest = 15.seconds, onEnded = {}))
     }
 
     @Test
@@ -366,7 +367,7 @@ class MediaPhoneRecorderTest {
     fun `starts no take when another app holds the microphone`() = runTest {
         val phone: MediaPhoneRecorder = phoneRecorderOf(newRecorder = { BusyMicrophoneRecorder(application) })
 
-        assertFalse(phone.record(homeFrame, longest = 15.seconds, onEnded = {}))
+        assertEquals(TakeStart.MicrophoneBusy, phone.record(homeFrame, longest = 15.seconds, onEnded = {}))
     }
 
     @Test

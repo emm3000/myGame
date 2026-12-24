@@ -19,12 +19,15 @@ import com.emm.mygame.core.ui.rememberRevealOnce
 import com.emm.mygame.feature.learning.R
 
 @Composable
-internal fun TaskChoice(taking: TalkUiState.Taking, onIntent: (TalkIntent) -> Unit, modifier: Modifier = Modifier) {
+internal fun TaskChoice(
+    taking: TalkUiState.Taking,
+    onOpen: () -> Unit,
+    onPick: (TalkTask) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step2), modifier = modifier) {
-        SomethingElseLink(isOpen = taking.isPickingTask, onTap = { onIntent(TalkIntent.SomethingElseTapped) })
-        if (taking.isPickingTask) {
-            Tasks(open = taking.task, onPick = { task: TalkTask -> onIntent(TalkIntent.TaskTapped(task)) })
-        }
+        SomethingElseLink(isOpen = taking.isPickingTask, onTap = onOpen)
+        if (taking.isPickingTask) Tasks(open = taking.task, onPick = onPick)
     }
 }
 

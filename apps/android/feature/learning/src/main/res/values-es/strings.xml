@@ -131,7 +131,12 @@
     <string name="talk_daily_question_3">¿Tienes algún bloqueo?</string>
     <string name="talk_daily_situation">Tu equipo está en la llamada y te toca hablar.</string>
     <string name="talk_daily_title">Tu daily</string>
+    <string name="talk_delete_confirm">No se pueden recuperar.</string>
+    <string name="talk_delete_no">Conservarlas</string>
+    <string name="talk_delete_yes">Borrar</string>
+    <string name="talk_end_delete">Borrar las dos</string>
     <string name="talk_end_done">Listo</string>
+    <string name="talk_end_kept">Estas dos se quedan en este teléfono hasta que termines esta charla otra vez, las borres o salgas de tu cuenta.</string>
     <string name="talk_end_line">Al repetir suele sonar más fluido. Aquí nadie revisa tu inglés.</string>
     <string name="talk_end_play_first">Escuchar la primera, {length}</string>
     <string name="talk_end_play_last">Escuchar la última, {length}</string>
@@ -145,6 +150,7 @@
     <string name="talk_help_situation">No logras avanzar y alguien de tu equipo tiene cinco minutos.</string>
     <string name="talk_help_title">Pedir ayuda</string>
     <string name="talk_help_word">¿Te falta una palabra? Dila en español y sigue.</string>
+    <string name="talk_kept_open">Escuchar la anterior, del {day}</string>
     <string name="talk_leave">¿Salir? Se borrará lo que grabaste.</string>
     <string name="talk_leave_no">Quedarme</string>
     <string name="talk_leave_yes">Salir</string>
