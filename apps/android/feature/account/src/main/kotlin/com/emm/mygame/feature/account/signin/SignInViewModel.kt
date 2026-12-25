@@ -29,12 +29,18 @@ class SignInViewModel(
 
     val effects: Flow<SignInEffect> = _effects.receiveAsFlow()
 
+    private var hasOpenedHome: Boolean = false
+
+    private var hasLeftForHome: Boolean = false
+
     init {
         checkSession()
     }
 
     fun onIntent(intent: SignInIntent) {
         when (intent) {
+            SignInIntent.ScreenHidden -> hasLeftForHome = hasOpenedHome
+            SignInIntent.ScreenShown -> checkSessionOnReturn()
             is SignInIntent.EmailChanged -> updateForm { copy(email = intent.email) }
             is SignInIntent.PasswordChanged -> updateForm { copy(password = intent.password) }
             SignInIntent.SubmitTapped -> submit()
@@ -46,12 +52,24 @@ class SignInViewModel(
         _state.value = SignInUiState.CheckingSession
         viewModelScope.launch {
             when (sessions.restore()) {
-                is RestoreResult.SignedIn -> _effects.send(SignInEffect.SignedIn)
+                is RestoreResult.SignedIn -> openHome()
                 RestoreResult.SignedOut -> openFormWithNoTakes()
                 RestoreResult.Unreadable -> _state.value = blankForm()
                 RestoreResult.Unreachable -> _state.value = SignInUiState.SessionUnreachable
             }
         }
+    }
+
+    private fun checkSessionOnReturn() {
+        if (!hasLeftForHome) return
+        hasOpenedHome = false
+        hasLeftForHome = false
+        checkSession()
+    }
+
+    private suspend fun openHome() {
+        hasOpenedHome = true
+        _effects.send(SignInEffect.SignedIn)
     }
 
     private fun openFormWithNoTakes() {
@@ -67,7 +85,7 @@ class SignInViewModel(
         viewModelScope.launch {
             val answer: SignInResult = sessions.signIn(email = form.email, password = form.password)
             when (answer) {
-                is SignInResult.SignedIn -> _effects.send(SignInEffect.SignedIn)
+                is SignInResult.SignedIn -> openHome()
                 is SignInResult.Refused ->
                     _state.value = form.copy(status = SignInUiState.FormStatus.Refused(answer.kind))
                 SignInResult.Unreachable -> _state.value = form.copy(status = SignInUiState.FormStatus.Unreachable)
