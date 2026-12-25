@@ -65,6 +65,26 @@ class UnreadableTokenNavigationTest : ServedAppFixture() {
     }
 
     @Test
+    fun `a cold open whose token fails one read right after the session check returns to Home`() {
+        failingCipher.failNext(1, once = { "/auth/session" in askedPaths })
+
+        showing(repositoriesOver(FakeStudyAnswerSink()), Destination.SignIn(isSessionEnded = false))
+
+        composeRule.waitUntil(WAIT_MILLIS) { askedPaths.count { path: String -> path == "/auth/session" } == 2 }
+        composeRule.waitUntil(WAIT_MILLIS) { shownStack() == listOf<NavKey>(Destination.Home) }
+    }
+
+    @Test
+    fun `a cold open whose token stays unreadable right after the session check shows the form`() {
+        failingCipher.failNext(Int.MAX_VALUE, once = { "/auth/session" in askedPaths })
+
+        showing(repositoriesOver(FakeStudyAnswerSink()), Destination.SignIn(isSessionEnded = false))
+
+        waitFor(hasText("Correo"))
+        assertEquals(listOf<NavKey>(signIn), shownStack())
+    }
+
+    @Test
     fun `a tapped sign-out with an unreadable token still deletes the takes`() {
         showingWithAKeptTalk(Destination.Home, Destination.Me, Destination.Settings)
         waitFor(signOut)
@@ -98,13 +118,18 @@ class UnreadableTokenNavigationTest : ServedAppFixture() {
 
         private val failuresLeft: AtomicInteger = AtomicInteger()
 
-        fun failNext(reads: Int) {
+        @Volatile
+        private var isFailureDue: () -> Boolean = { true }
+
+        fun failNext(reads: Int, once: () -> Boolean = { true }) {
+            isFailureDue = once
             failuresLeft.set(reads)
         }
 
         override fun encrypt(plain: ByteArray): ByteArray = plain
 
         override fun decrypt(sealed: ByteArray): ByteArray {
+            if (!isFailureDue()) return sealed
             val left: Int = failuresLeft.getAndUpdate { count: Int -> maxOf(count - 1, 0) }
             if (left > 0) throw ProviderException("The keystore could not decrypt")
             return sealed

@@ -50,6 +50,61 @@ class SignInViewModelTest {
     }
 
     @Test
+    fun `checks the session again when it is shown after it opened Home`() = runTest {
+        val sessions: FakeSessionRepository = FakeSessionRepository()
+        val viewModel: SignInViewModel = SignInViewModel(sessions, recorder, isSessionEnded = false)
+        sessions.answerRestore(RestoreResult.SignedIn(ines))
+
+        viewModel.onIntent(SignInIntent.ScreenHidden)
+        viewModel.onIntent(SignInIntent.ScreenShown)
+        sessions.answerRestore(RestoreResult.Unreadable)
+
+        assertEquals(blankForm(SignInUiState.FormStatus.Idle), viewModel.state.value)
+    }
+
+    @Test
+    fun `checks the session again when it is shown after a sign-in opened Home`() = runTest {
+        val sessions: FakeSessionRepository = FakeSessionRepository()
+        val viewModel: SignInViewModel = SignInViewModel(sessions, recorder, isSessionEnded = false)
+        sessions.answerRestore(RestoreResult.SignedOut)
+        viewModel.onIntent(SignInIntent.EmailChanged("ines@sotoverde.es"))
+        viewModel.onIntent(SignInIntent.PasswordChanged("contrasena"))
+        viewModel.onIntent(SignInIntent.SubmitTapped)
+        sessions.answerSignIn(SignInResult.SignedIn(ines))
+
+        viewModel.onIntent(SignInIntent.ScreenHidden)
+        viewModel.onIntent(SignInIntent.ScreenShown)
+        sessions.answerRestore(RestoreResult.Unreadable)
+
+        assertEquals(blankForm(SignInUiState.FormStatus.Idle), viewModel.state.value)
+    }
+
+    @Test
+    fun `checks the session once when the answer arrives before it is first shown`() = runTest {
+        val sessions: FakeSessionRepository = FakeSessionRepository()
+        val viewModel: SignInViewModel = SignInViewModel(sessions, recorder, isSessionEnded = false)
+        sessions.answerRestore(RestoreResult.SignedIn(ines))
+
+        viewModel.onIntent(SignInIntent.ScreenShown)
+
+        assertEquals(1, sessions.restoreCount)
+    }
+
+    @Test
+    fun `keeps a typed form when it is shown again`() = runTest {
+        val sessions: FakeSessionRepository = FakeSessionRepository()
+        val viewModel: SignInViewModel = SignInViewModel(sessions, recorder, isSessionEnded = false)
+        sessions.answerRestore(RestoreResult.Unreadable)
+        viewModel.onIntent(SignInIntent.EmailChanged("ines@sotoverde.es"))
+
+        viewModel.onIntent(SignInIntent.ScreenHidden)
+        viewModel.onIntent(SignInIntent.ScreenShown)
+
+        assertEquals("ines@sotoverde.es", (viewModel.state.value as SignInUiState.Form).email)
+        assertEquals(1, sessions.restoreCount)
+    }
+
+    @Test
     fun `returns to sign-in when the api refuses the stored token`() = runTest {
         val sessions: FakeSessionRepository = FakeSessionRepository()
         val viewModel: SignInViewModel = SignInViewModel(sessions, recorder, isSessionEnded = false)
