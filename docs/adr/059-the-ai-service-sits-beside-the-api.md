@@ -1718,3 +1718,20 @@ check 7; ADR 049, *Who validates a batch*; ADR 064, section 5;
 `apps/api/src/printDraftVerdicts.ts` and
 `apps/api/src/content/gate/draftVerdictsOf.ts`;
 `apps/ai/app/src/main/kotlin/com/emm/mygame/ai/platform/infrastructure/commandline/draft/DraftArguments.kt`.
+
+## Note (2026-12-25): Groq's day is 100 requests, and its minute 10
+
+Groq's `x-ratelimit-limit-requests` header now states 100 requests a day for `openai/gpt-oss-120b`, and A3's check of the stated limits stopped #2616's run at its first answer with `StaleLimits`. Groq's rate-limits page (https://console.groq.com/docs/rate-limits, read 2026-12-25) lists 10 requests a minute, 100 a day, 8 000 tokens a minute and 200 000 a day. #3356 sets the row of `ProductionLimitTable.kt` to those four; the bytes per token stay 2.
+
+The page did not say which plan its table is for. The headers confirm only the day's requests and the minute's tokens, so the 10 requests a minute and the 200 000 tokens a day rest on the page alone. The numbers are `openai/gpt-oss-120b`'s: `openai/gpt-oss-20b` has no row, and its own are read before it gets one.
+
+This supersedes four passages, each a dated fact that stays as written:
+
+- A1's table, the candidate's row: 10 requests a minute and 100 a day, not 30 and 1 000. Its two token limits stand.
+- A1, *the candidate keeps Groq's 1 000*: it keeps 100, still more than the 50 a day of OpenRouter's free models.
+- A3, *the day's 1 000 requests never bind first*. The three counts beside it stand, since 66 examples with no retry, 33 with one and 22 with two are each 66 requests. The smaller row of 800 prompt tokens and an output cap of 400 is now bound by requests: 100 examples a day with no retry, not 166.
+- B5's table, the judge's row: 30 requests are 30 % of the day's 100, not 3 % of 1 000. The caps of 30 requests and 100 000 tokens stand.
+
+B5 keeps half of the day for Hello in tokens. Its rule counts no requests, and two judging steps are now 60 of the organization's 100. This note adds no rule: the owner starts every run and is the one who counts. ADR 062's note of the same day holds what this changes for the sentence feedback.
+
+A3's rules are unchanged. Nothing else here changes.

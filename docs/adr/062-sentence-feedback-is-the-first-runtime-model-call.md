@@ -1069,3 +1069,26 @@ With a 743-byte template the most over `jfleg-v3` is 60 requests and 54 957 toke
 The test split's 548 sentences that every annotator changes stay unread, for section 4's later and larger measurement. After `jfleg-v3` it holds 14 unread `natural` sentences.
 
 This supersedes section 4's *The test split is left unread* for the 20 `natural` sentences of `jfleg-v3` alone, and the last paragraph of the note of 2026-12-10, whose decision this is. Context's *509* sentences of 200 characters or shorter is 510 by the rebuild (#2585). Everything else stands.
+
+## Note (2026-12-25): Groq's day is 100 requests, and its minute 10
+
+Groq's `x-ratelimit-limit-requests` header now states 100 requests a day for `openai/gpt-oss-120b`, where the row said 1 000: #2616's run of 2026-12-25 stopped at its first answer with `StaleLimits`, one request spent. Groq's rate-limits page (https://console.groq.com/docs/rate-limits, read 2026-12-25) lists 10 requests a minute, 100 a day, 8 000 tokens a minute and 200 000 a day. #3356 sets the row of `ProductionLimitTable.kt` to those four; the bytes per token stay 2.
+
+The page did not say which plan its table is for. The headers confirm only the day's requests and the minute's tokens, so the 10 requests a minute and the 200 000 tokens a day rest on the page alone, and no answer can show them stale.
+
+This supersedes two cells of section 5's table, *Of Groq's day for `openai/gpt-oss-120b`*. The counts themselves do not change:
+
+| Bound | Count | Of Groq's day |
+|---|---|---|
+| One player | 20 requests | 20 % of its 100 requests |
+| The game | 30 requests | 30 % of its 100 requests |
+
+The two token rows of that table stand.
+
+What the new numbers change:
+
+- **Requests now bind a day that has a run in it.** #2616's run is 58 requests at its most, and with the game's 30 that is 88 of the 100. Hello shares the organization, and the limit is a ceiling over all its projects, so 12 are left for Hello. A second start of that size does not fit the same day, though section 5 bounds a day's runs in tokens alone. This note sets no bound in requests: the owner starts every run and is the one who counts.
+- **A run is paced at 10 requests a minute** by `MinutePacer`, which reads the row. #2616's run does not feel it: at about 900 tokens a request, the 8 000 tokens a minute already hold it to 8. `CommittedSentenceFeedbackTest` admits that run under its cap of 60 requests and 55 000 tokens and holds it to at most 10 a minute.
+- **`serve` keeps its cap of 30 requests and 45 000 tokens**, which is inside the row's day. It paces nothing: an 11th request inside one minute is still sent, Groq answers 429, and the player reads `SentenceFeedbackUnavailable`, as section 5 has it for a request the minute cannot hold. With the old row, `serve` would have failed every answer that stated 100 requests a day as `StaleLimits`.
+
+Everything else stands.
