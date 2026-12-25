@@ -87,6 +87,7 @@ class UnreadableTokenNavigationTest : ServedAppFixture() {
     @Test
     fun `a tapped sign-out with an unreadable token still deletes the takes`() {
         showingWithAKeptTalk(Destination.Home, Destination.Me, Destination.Settings)
+        waitForRequests("/auth/session", count = 1)
         waitFor(signOut)
         failingCipher.failNext(Int.MAX_VALUE)
 
