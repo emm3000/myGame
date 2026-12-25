@@ -16,6 +16,8 @@ import androidx.compose.ui.test.performScrollToNode
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.learning.TextId
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
+import com.emm.mygame.core.ui.CopyLanguage
+import com.emm.mygame.core.ui.ProvideCopyLanguage
 import com.emm.mygame.feature.lessons.words.LessonVisit
 import kotlin.time.Duration
 
@@ -36,19 +38,25 @@ internal class PathScreenFixture(private val composeRule: ComposeContentTestRule
         composeRule.waitForIdle()
     }
 
-    fun show(read: LearnerSnapshot, placement: (@Composable () -> Unit)? = null) {
+    fun show(
+        read: LearnerSnapshot,
+        language: CopyLanguage? = null,
+        placement: (@Composable () -> Unit)? = null,
+    ) {
         this.placement = placement
         state = read.contentAt(readInstant, gap = Duration.ZERO, taps = LessonsTaps.none)
         composeRule.setContent {
-            MyGameTheme {
-                LessonsScreen(
-                    state = state,
-                    onIntent = ::answer,
-                    onLessonOpen = { visit: LessonVisit.OfLesson -> visits += visit },
-                    onTextOpen = { text: TextId -> opened += text.value },
-                    onReviewsOpen = { opened += "reviews" },
-                    placement = this.placement,
-                )
+            ProvideCopyLanguage(language = language) {
+                MyGameTheme {
+                    LessonsScreen(
+                        state = state,
+                        onIntent = ::answer,
+                        onLessonOpen = { visit: LessonVisit.OfLesson -> visits += visit },
+                        onTextOpen = { text: TextId -> opened += text.value },
+                        onReviewsOpen = { opened += "reviews" },
+                        placement = this.placement,
+                    )
+                }
             }
         }
     }

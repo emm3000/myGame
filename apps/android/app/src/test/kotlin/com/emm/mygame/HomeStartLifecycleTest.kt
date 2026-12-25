@@ -6,7 +6,6 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.emm.mygame.core.model.account.PlayerScaffold
@@ -101,14 +100,14 @@ class HomeStartLifecycleTest {
     fun `a tab change drops the opening, even when the activity recreates before Home is gone`() {
         val activity: ActivityController<MainActivity> = startingTheLesson()
         composeRule.mainClock.autoAdvance = false
-        composeRule.onNodeWithContentDescription(REVIEW_TAB).performClick()
+        composeRule.onNode(barTab(REVIEW_TAB)).performClick()
         repeat(2) { composeRule.mainClock.advanceTimeByFrame() }
 
         composeRule.runOnUiThread { activity.recreate() }
         composeRule.mainClock.autoAdvance = true
         composeRule.waitUntil(WAIT_MILLIS) { composeRule.onAllNodes(reviewTitle).fetchSemanticsNodes().isNotEmpty() }
         answerTheStart()
-        composeRule.onNodeWithContentDescription(HOME_TAB).performClick()
+        composeRule.onNode(barTab(HOME_TAB)).performClick()
 
         waitForLine(GO_ON)
         composeRule.waitForIdle()

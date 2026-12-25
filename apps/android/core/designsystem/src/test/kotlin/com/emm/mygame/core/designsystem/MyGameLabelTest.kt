@@ -27,6 +27,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpRect
@@ -234,8 +235,37 @@ class MyGameLabelTest {
         assertEquals(listOf(bold), spansOf("Informe"))
     }
 
+    @Test
+    fun `each line of a translated label carries its own language`() {
+        show { MyGameText(label = report, style = MyGameTypography.body, color = MyGameTheme.colors.ink) }
+
+        assertEquals(LocaleList("en") to LocaleList("es"), languageOf("Report") to languageOf("Informe"))
+    }
+
+    @Test
+    fun `each line of a translated styled label carries its own language`() {
+        show { CenteredStyledReport() }
+
+        assertEquals(LocaleList("en") to LocaleList("es"), languageOf("Report") to languageOf("Informe"))
+    }
+
+    @Test
+    fun `an uppercase label keeps its scaffold line's language`() {
+        assertEquals(
+            MyGameLabel(text = "REPORT", translation = "INFORME", translationLanguageTag = "es"),
+            report.uppercase(),
+        )
+    }
+
+    private fun languageOf(text: String): LocaleList? =
+        composeRule.onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode()
+            .config[SemanticsProperties.Text].single()
+            .spanStyles.firstNotNullOfOrNull { span: AnnotatedString.Range<SpanStyle> -> span.item.localeList }
+
     private fun spansOf(text: String): List<SpanStyle> =
-        layoutOf(text).layoutInput.text.spanStyles.map { span: AnnotatedString.Range<SpanStyle> -> span.item }
+        layoutOf(text).layoutInput.text.spanStyles
+            .map { span: AnnotatedString.Range<SpanStyle> -> span.item }
+            .filter { span: SpanStyle -> span.localeList == null }
 
     private fun layoutOf(text: String): TextLayoutResult {
         val layouts: MutableList<TextLayoutResult> = mutableListOf()
@@ -259,6 +289,9 @@ class MyGameLabelTest {
 
 private val reportWidth: Dp = 320.dp
 
+private val report: MyGameLabel =
+    MyGameLabel(text = "Report", translation = "Informe", translationLanguageTag = "es")
+
 private val bold: SpanStyle = SpanStyle(fontWeight = FontWeight.Bold)
 
 private fun boldLineOf(line: String): AnnotatedString =
@@ -268,7 +301,7 @@ private fun boldLineOf(line: String): AnnotatedString =
 private fun CenteredStyledReport() {
     Box(modifier = Modifier.width(reportWidth)) {
         MyGameText(
-            label = MyGameLabel(text = "Report", translation = "Informe"),
+            label = report,
             style = MyGameTypography.display.copy(textAlign = TextAlign.Center),
             color = MyGameTheme.colors.ink,
             styledLineOf = ::boldLineOf,

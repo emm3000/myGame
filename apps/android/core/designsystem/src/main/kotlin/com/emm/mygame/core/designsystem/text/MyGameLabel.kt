@@ -20,28 +20,28 @@ import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.designsystem.theme.MyGameTypography
 import com.emm.mygame.core.designsystem.theme.PreviewMyGame
 
-data class MyGameLabel(val text: String, val translation: String?) {
+data class MyGameLabel(val text: String, val translation: String?, val translationLanguageTag: String? = null) {
 
     val spoken: String get() = listOfNotNull(text, translation).joinToString(separator = "\n")
 
-    fun uppercase(): MyGameLabel = MyGameLabel(text = text.uppercase(), translation = translation?.uppercase())
+    fun uppercase(): MyGameLabel = copy(text = text.uppercase(), translation = translation?.uppercase())
+}
+
+internal fun MyGameLabel.spokenText(): AnnotatedString {
+    val scaffoldLine: String = translation ?: return AnnotatedString(text)
+    val englishLine: AnnotatedString = AnnotatedString("$text\n").inLanguage(ENGLISH_TAG)
+    return englishLine + AnnotatedString(scaffoldLine).inLanguage(translationLanguageTag)
 }
 
 @Composable
 fun MyGameText(label: MyGameLabel, style: TextStyle, color: Color, modifier: Modifier = Modifier) {
-    val translation: String? = label.translation
-    if (translation == null) {
-        MyGameText(text = label.text, style = style, color = color, modifier = modifier)
-        return
-    }
-    MyGameTranslatedLines(
-        text = label.text,
-        translation = translation,
+    MyGameText(
+        label = label,
         style = style,
+        color = color,
+        styledLineOf = { line: String -> AnnotatedString(line) },
         modifier = modifier,
-    ) { line: String, lineStyle: TextStyle ->
-        MyGameText(text = line, style = lineStyle, color = color)
-    }
+    )
 }
 
 @Composable
@@ -57,29 +57,13 @@ fun MyGameText(
         MyGameText(text = styledLineOf(label.text), style = style, color = color, modifier = modifier)
         return
     }
-    MyGameTranslatedLines(
-        text = label.text,
-        translation = translation,
-        style = style,
-        modifier = modifier,
-    ) { line: String, lineStyle: TextStyle ->
-        MyGameText(text = styledLineOf(line), style = lineStyle, color = color)
-    }
-}
-
-// Module helper: every caller passes the modifier, so a default would never be used.
-@Suppress("ModifierWithoutDefault")
-@Composable
-internal fun MyGameTranslatedLines(
-    text: String,
-    translation: String,
-    style: TextStyle,
-    modifier: Modifier,
-    drawLine: @Composable (line: String, lineStyle: TextStyle) -> Unit,
-) {
     Column(horizontalAlignment = alignmentOf(style.textAlign), modifier = modifier) {
-        val lines: List<Pair<String, TextStyle>> = listOf(text to style, translation to translationStyleOf(style))
-        lines.forEach { (line: String, lineStyle: TextStyle) -> drawLine(line, lineStyle) }
+        MyGameText(text = styledLineOf(label.text).inLanguage(ENGLISH_TAG), style = style, color = color)
+        MyGameText(
+            text = styledLineOf(translation).inLanguage(label.translationLanguageTag),
+            style = translationStyleOf(style),
+            color = color,
+        )
     }
 }
 

@@ -107,10 +107,10 @@ class SettingsNavigationTest {
     fun `opens Settings from its door in Me`() {
         show(Destination.Home)
         composeRule.waitUntil(WAIT_MILLIS) {
-            composeRule.onAllNodes(hasContentDescription("Yo") and hasClickAction()).fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodes(barTab("Yo")).fetchSemanticsNodes().isNotEmpty()
         }
 
-        composeRule.onNode(hasContentDescription("Yo") and hasClickAction()).performClick()
+        composeRule.onNode(barTab("Yo")).performClick()
         waitForLine("Ajustes")
         composeRule.onNode(hasText("Ajustes") and hasClickAction()).performClick()
 
@@ -164,7 +164,7 @@ class SettingsNavigationTest {
         waitForLine("Saved.")
         composeRule.onAllNodes(hasText("Settings") and isHeading()).assertCountEquals(1)
         composeRule.onAllNodes(hasText("Ajustes") and isHeading()).assertCountEquals(0)
-        composeRule.onAllNodes(hasContentDescription("Review") and hasClickAction()).assertCountEquals(1)
+        composeRule.onAllNodes(barTab("Review")).assertCountEquals(1)
     }
 
     @Test

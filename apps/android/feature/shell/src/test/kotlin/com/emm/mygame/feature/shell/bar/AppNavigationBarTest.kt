@@ -2,10 +2,15 @@ package com.emm.mygame.feature.shell.bar
 
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.intl.LocaleList
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.learning.overview.LearnerNextStep
 import com.emm.mygame.core.testing.reviewsStepOf
@@ -31,24 +36,45 @@ class AppNavigationBarTest {
     fun `the bar has Home, Review and Me, and Review carries the count of reviews due`() {
         showBar(CopyLanguage(ScaffoldLanguage.None, ChromePhase.English))
 
-        val spoken: List<String> = composeRule.onAllNodes(hasClickAction()).fetchSemanticsNodes()
-            .flatMap { tab: SemanticsNode -> tab.config[SemanticsProperties.ContentDescription] }
-        assertEquals(listOf("Home", "Review, Reviews due: 5", "Me"), spoken)
+        assertEquals(listOf("Home", "Review, Reviews due: 5", "Me"), saidByTheTabs().map(AnnotatedString::text))
     }
 
     @Test
     fun `the Review tab speaks what its count counts in English`() {
         showBar(CopyLanguage(ScaffoldLanguage.None, ChromePhase.English))
 
-        composeRule.onNodeWithContentDescription("Review, Reviews due: 5").assertExists()
+        composeRule.onNodeWithText("Review, Reviews due: 5").assertExists()
     }
 
     @Test
     fun `the Review tab speaks what its count counts in Spanish`() {
         showBar(CopyLanguage(ScaffoldLanguage.Spanish, ChromePhase.Scaffold))
 
-        composeRule.onNodeWithContentDescription("Repaso, Repasos pendientes: 5").assertExists()
+        composeRule.onNodeWithText("Repaso, Repasos pendientes: 5").assertExists()
     }
+
+    @Test
+    fun `a tab with a count says all its English, then all its scaffold line, each in its language`() {
+        showBar(CopyLanguage(ScaffoldLanguage.Spanish, ChromePhase.Both))
+
+        val review: AnnotatedString = saidByTheTabs()[1]
+        assertEquals("Review, Reviews due: 5\nRepaso, Repasos pendientes: 5", review.text)
+        assertEquals(
+            listOf(
+                "Review, Reviews due: 5" to LocaleList("en"),
+                "Repaso, Repasos pendientes: 5" to LocaleList("es"),
+            ),
+            review.spanStyles.map { span: AnnotatedString.Range<SpanStyle> ->
+                review.text.substring(span.start, span.end).trim() to span.item.localeList
+            },
+        )
+        composeRule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.ContentDescription))
+            .assertCountEquals(0)
+    }
+
+    private fun saidByTheTabs(): List<AnnotatedString> =
+        composeRule.onAllNodes(hasClickAction()).fetchSemanticsNodes()
+            .map { tab: SemanticsNode -> tab.config[SemanticsProperties.Text].single() }
 
     private fun showBar(language: CopyLanguage) {
         composeRule.setContent {

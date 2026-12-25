@@ -4,16 +4,13 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
-import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.performClick
-import com.emm.mygame.core.designsystem.navigation.NAVIGATION_BAR
 import com.emm.mygame.core.model.account.EmailVerificationResult
 import com.emm.mygame.core.model.account.PlayerScaffold
 import com.emm.mygame.core.model.account.RestoreResult
@@ -42,8 +39,7 @@ class MainActivityVerifyLinkTest {
 
     private val noticeResend: SemanticsMatcher = hasClickAction() and hasText(NOTICE_RESEND)
 
-    private val meTab: SemanticsMatcher =
-        hasClickAction() and hasContentDescription(ME_TAB) and hasAnyAncestor(hasTestTag(NAVIGATION_BAR))
+    private val meTab: SemanticsMatcher = barTab(ME_TAB)
 
     private val unverifiedSession: RestoreResult =
         RestoreResult.SignedIn(

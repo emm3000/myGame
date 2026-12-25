@@ -2,7 +2,6 @@ package com.emm.mygame
 
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsSelected
-import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeTestRule
@@ -43,7 +42,7 @@ class MainActivitySettingsRecreateTest {
     fun `picking a theme in the settings keeps the settings open with the new pick after the activity recreates`() {
         val activity: ActivityController<MainActivity> =
             Robolectric.buildActivity(MainActivity::class.java).setup()
-        val meTab: SemanticsMatcher = hasContentDescription(ME_TAB).and(hasClickAction())
+        val meTab: SemanticsMatcher = barTab(ME_TAB)
         composeRule.waitUntil(WAIT_MILLIS) { composeRule.onAllNodes(meTab).fetchSemanticsNodes().isNotEmpty() }
         composeRule.onNode(meTab).performClick()
         waitForLine(SETTINGS)

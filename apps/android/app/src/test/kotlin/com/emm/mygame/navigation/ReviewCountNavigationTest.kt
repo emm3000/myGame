@@ -1,8 +1,8 @@
 package com.emm.mygame.navigation
 
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.hasContentDescription
 import com.emm.mygame.Destination
+import com.emm.mygame.barTab
 import com.emm.mygame.core.model.learning.TextId
 import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import org.junit.Assert.assertEquals
@@ -46,12 +46,13 @@ class ReviewCountNavigationTest : AppNavigationFixture() {
         learner.answerRead(LearnerReadResult.Read(playedLearner().copy(nextDueAt = readAt + untilDue)))
         showingStack(*opened, learnerRead = reviewsDue)
         composeRule.waitForIdle()
-        composeRule.onNode(hasContentDescription(REVIEWS_DUE)).assertDoesNotExist()
+        composeRule.onNode(barTab("Repaso")).assertExists()
+        composeRule.onNode(barTab(REVIEWS_DUE)).assertDoesNotExist()
         assertEquals(1, learner.readCount)
 
         pass(untilDue + 1.seconds)
 
-        waitedFor(hasContentDescription(REVIEWS_DUE)).assertIsDisplayed()
+        waitedFor(barTab(REVIEWS_DUE)).assertIsDisplayed()
         assertEquals(2, learner.readCount)
     }
 

@@ -2,14 +2,11 @@ package com.emm.mygame
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
-import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
@@ -21,7 +18,6 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.test.ext.junit.rules.ActivityScenarioRule
-import com.emm.mygame.core.designsystem.navigation.NAVIGATION_BAR
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.account.PlayerChromePhase
 import com.emm.mygame.core.model.account.PlayerLanguage
@@ -106,9 +102,6 @@ class PlayerLanguageNavigationTest {
     private fun textField(label: String): SemanticsNodeInteraction =
         composeRule.onNode(hasSetTextAction() and hasContentDescription(label))
 
-    private fun barTab(label: String): SemanticsMatcher =
-        hasContentDescription(label) and hasAnyAncestor(hasTestTag(NAVIGATION_BAR))
-
     private fun headingsOf(line: String): Int =
         composeRule.onAllNodes(hasText(line) and isHeading()).fetchSemanticsNodes().size
 
@@ -143,6 +136,13 @@ class PlayerLanguageNavigationTest {
         latestRead.value = PlayerLanguage(PlayerScaffold.Spanish, PlayerChromePhase.English)
         composeRule.waitUntil(WAIT_MILLIS) { headingsOf("Inicio") == 0 }
         assertEquals(1, headingsOf("Home"))
+    }
+
+    @Test
+    fun `says the Home tab in both languages in the both phase`() {
+        showHome(PlayerLanguage(PlayerScaffold.Spanish, PlayerChromePhase.Both))
+
+        composeRule.onAllNodes(barTab("Home\nInicio")).assertCountEquals(1)
     }
 
     @Test

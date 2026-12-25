@@ -26,9 +26,9 @@ import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import com.emm.mygame.core.designsystem.art.MyGameIcon
@@ -36,6 +36,7 @@ import com.emm.mygame.core.designsystem.art.MyGameIcons
 import com.emm.mygame.core.designsystem.frame.MyGameHairline
 import com.emm.mygame.core.designsystem.text.MyGameLabel
 import com.emm.mygame.core.designsystem.text.MyGameText
+import com.emm.mygame.core.designsystem.text.spokenText
 import com.emm.mygame.core.designsystem.text.withTabularFigures
 import com.emm.mygame.core.designsystem.theme.MyGameColors
 import com.emm.mygame.core.designsystem.theme.MyGamePreviewSurface
@@ -117,14 +118,13 @@ private fun tabWidthsOf(needs: List<Int>, room: Int, floor: Int): List<Int> {
 private fun NavigationTab(item: MyGameNavigationItem) {
     val colors: MyGameColors = MyGameTheme.colors
     val color: Color = if (item.isOpen) colors.ink else colors.inkMuted
-    val description: String = listOfNotNull(item.label.spoken, item.count?.label?.spoken).joinToString(", ")
+    val said: AnnotatedString = item.saidLabel().spokenText()
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step1),
         modifier = Modifier
             .defaultMinSize(minHeight = MyGameSizes.secondary)
-            .selectable(selected = item.isOpen, role = Role.Tab, onClick = item.onClick)
-            .semantics { contentDescription = description },
+            .selectable(selected = item.isOpen, role = Role.Tab, onClick = item.onClick),
     ) {
         Box(
             modifier = Modifier
@@ -146,9 +146,21 @@ private fun NavigationTab(item: MyGameNavigationItem) {
             modifier = Modifier
                 .padding(horizontal = MyGameSpacing.step1)
                 .padding(bottom = MyGameSpacing.step1)
-                .clearAndSetSemantics { testTag = navigationLabelTagOf(item.label) },
+                .clearAndSetSemantics {
+                    testTag = navigationLabelTagOf(item.label)
+                    text = said
+                },
         )
     }
+}
+
+private fun MyGameNavigationItem.saidLabel(): MyGameLabel {
+    val counted: MyGameLabel = count?.label ?: return label
+    return MyGameLabel(
+        text = "${label.text}, ${counted.text}",
+        translation = listOfNotNull(label.translation, counted.translation).joinToString().ifEmpty { null },
+        translationLanguageTag = label.translationLanguageTag ?: counted.translationLanguageTag,
+    )
 }
 
 @Composable

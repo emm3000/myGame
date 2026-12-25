@@ -14,6 +14,9 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.intl.LocaleList
 import com.emm.mygame.core.model.learning.WordId
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
+import com.emm.mygame.core.ui.ChromePhase
+import com.emm.mygame.core.ui.CopyLanguage
+import com.emm.mygame.core.ui.ScaffoldLanguage
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -97,5 +100,13 @@ class LessonCardTest {
         screen.show(learnerWith("team", "boss"))
 
         assertEquals(LocaleList("en"), localeOf("team, boss"))
+    }
+
+    @Test
+    fun `a numbered part keeps its scaffold line's language`() {
+        screen.show(learnerWith("team"), language = CopyLanguage(ScaffoldLanguage.Spanish, ChromePhase.Both))
+        screen.inList(inCard("1. Words"))
+
+        assertEquals(LocaleList("es"), localeOf("Palabras"))
     }
 }

@@ -6,7 +6,6 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -21,8 +20,8 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import com.emm.mygame.Destination
 import com.emm.mygame.FakeAppGraph
+import com.emm.mygame.barTab
 import com.emm.mygame.core.designsystem.control.INK_PILL
-import com.emm.mygame.core.designsystem.navigation.NAVIGATION_BAR
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.account.PlayerScaffold
 import com.emm.mygame.core.model.account.RestoreResult
@@ -41,6 +40,7 @@ import com.emm.mygame.core.testing.FakePlacementRepository
 import com.emm.mygame.core.testing.FakeSessionRepository
 import com.emm.mygame.core.testing.reviewsStepOf
 import com.emm.mygame.fakePortBindings
+import com.emm.mygame.inNavigationBar
 import com.emm.mygame.learnerLessonOf
 import com.emm.mygame.learnerOf
 import com.emm.mygame.learnerWordOf
@@ -97,7 +97,7 @@ abstract class AppNavigationFixture {
         DueReviews(due = emptyList(), readFirst = emptyList(), nextDueAt = null, readAt = readAt),
     )
 
-    private val backLink: SemanticsMatcher = hasText("Repaso").and(hasClickAction())
+    private val backLink: SemanticsMatcher = hasText("Repaso").and(hasClickAction()).and(!inNavigationBar)
 
     private var backStack: NavBackStack<NavKey>? = null
 
@@ -130,8 +130,7 @@ abstract class AppNavigationFixture {
         waitForLine("Salir")
     }
 
-    protected fun tab(label: String): SemanticsNodeInteraction =
-        waitedFor(hasContentDescription(label).and(hasAnyAncestor(hasTestTag(NAVIGATION_BAR))).and(hasClickAction()))
+    protected fun tab(label: String): SemanticsNodeInteraction = waitedFor(barTab(label))
 
     protected fun signedInReading(
         learnerRead: LearnerSnapshot = playedLearner(),
