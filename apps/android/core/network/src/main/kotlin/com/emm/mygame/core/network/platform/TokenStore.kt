@@ -43,7 +43,7 @@ class TokenStore(private val file: File, private val cipher: TokenCipher) {
     internal fun write(token: String) {
         synchronized(lock) {
             val staging: File = File(file.parentFile, "${file.name}.staging")
-            staging.writeBytes(cipher.encrypt(token.encodeToByteArray()))
+            staging.writeBytes(sealed(token.encodeToByteArray()))
             if (!staging.renameTo(file)) throw IOException("Could not replace the stored session")
             isErased = false
             changeSession()
@@ -60,6 +60,19 @@ class TokenStore(private val file: File, private val cipher: TokenCipher) {
         if (read() != token) return false
         erase()
         true
+    }
+
+    private fun sealed(plain: ByteArray): ByteArray = try {
+        cipher.encrypt(plain)
+    } catch (expectedRefusedKey: GeneralSecurityException) {
+        sealedUnderNewKey(plain)
+    } catch (expectedProviderFailure: ProviderException) {
+        sealedUnderNewKey(plain)
+    }
+
+    private fun sealedUnderNewKey(plain: ByteArray): ByteArray {
+        cipher.replaceKey()
+        return cipher.encrypt(plain)
     }
 
     private fun changeSession() {

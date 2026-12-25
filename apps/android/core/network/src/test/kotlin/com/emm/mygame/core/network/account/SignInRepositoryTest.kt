@@ -90,6 +90,40 @@ class SignInRepositoryTest : SessionRepositoryFixture() {
     }
 
     @Test
+    fun `a sign-in whose key cannot be used replaces the key and signs in`() = runTest {
+        val failures: List<Exception> = listOf(
+            GeneralSecurityException("The keystore refused the key"),
+            ProviderException("The keystore could not encrypt"),
+        )
+
+        val signIns: List<Pair<String?, Int>> = failures.map { failure: Exception ->
+            val cipher = FakeTokenCipher(unusableKeyFailure = failure)
+            val store: TokenStore = tokenStore(cipher)
+            api.enqueue(nativeSession(token = "opaque-session", email = "ines@sotoverde.es"))
+            val result: SignInResult = repository(store).signIn("ines@sotoverde.es", "contrasena")
+            store.read().takeIf { result is SignInResult.SignedIn } to cipher.replacedKeys
+        }
+
+        assertEquals(List(2) { "opaque-session" to 1 }, signIns)
+    }
+
+    @Test
+    fun `a second failure answers unreachable and tries no third time`() = runTest {
+        val failures: List<Exception> = listOf(
+            GeneralSecurityException("The keystore refused the key"),
+            ProviderException("The keystore could not encrypt"),
+        )
+
+        val signIns: List<Pair<SignInResult, Int>> = failures.map { failure: Exception ->
+            val cipher = FakeTokenCipher(encryptFailure = failure)
+            api.enqueue(nativeSession(token = "opaque-session", email = "ines@sotoverde.es"))
+            repository(tokenStore(cipher)).signIn("ines@sotoverde.es", "contrasena") to cipher.sealTries
+        }
+
+        assertEquals(List(2) { SignInResult.Unreachable to 2 }, signIns)
+    }
+
+    @Test
     fun `answers unreachable when the keystore provider cannot seal the token`() = runTest {
         val sealFailure: ProviderException = ProviderException("The keystore could not encrypt")
         val store: TokenStore = tokenStore(FakeTokenCipher(encryptFailure = sealFailure))

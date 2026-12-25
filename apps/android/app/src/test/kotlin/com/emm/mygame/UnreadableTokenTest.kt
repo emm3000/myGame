@@ -71,5 +71,7 @@ class UnreadableTokenTest {
         override fun encrypt(plain: ByteArray): ByteArray = plain
 
         override fun decrypt(sealed: ByteArray): ByteArray = throw ProviderException("The keystore could not decrypt")
+
+        override fun replaceKey(): Unit = error("Reading a token never replaces its key")
     }
 }
