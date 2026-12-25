@@ -13,9 +13,12 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -49,12 +52,19 @@ class MyGameTextAreaTest {
     @get:Rule
     val composeRule: ComposeContentTestRule = createComposeRule()
 
-    private fun show(value: String, isReadOnly: Boolean = false, onValueChange: (String) -> Unit = {}) {
+    private val untranslated: MyGameLabel = MyGameLabel(text = SENTENCE_LABEL, translation = null)
+
+    private fun show(
+        value: String,
+        label: MyGameLabel = untranslated,
+        isReadOnly: Boolean = false,
+        onValueChange: (String) -> Unit = {},
+    ) {
         composeRule.setContent {
             MyGameTheme {
                 MyGameTextArea(
                     value = value,
-                    label = MyGameLabel(text = SENTENCE_LABEL, translation = null),
+                    label = label,
                     isReadOnly = isReadOnly,
                     onValueChange = onValueChange,
                 )
@@ -145,6 +155,23 @@ class MyGameTextAreaTest {
 
         composeRule.onNodeWithContentDescription(SENTENCE_LABEL)
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.IsEditable, false))
+    }
+
+    @Test
+    fun `reads a translated area's label once, English then Spanish`() {
+        show(value = "", label = MyGameLabel(text = SENTENCE_LABEL, translation = "Tu frase"))
+
+        composeRule.onAllNodesWithContentDescription("Your sentence\nTu frase").assertCountEquals(1)
+        composeRule.onAllNodesWithText(SENTENCE_LABEL).assertCountEquals(0)
+        composeRule.onAllNodesWithText("Tu frase").assertCountEquals(0)
+    }
+
+    @Test
+    fun `keeps an untranslated area's label as its drawn line and its description`() {
+        show(value = "", label = untranslated)
+
+        composeRule.onAllNodesWithText(SENTENCE_LABEL).assertCountEquals(1)
+        composeRule.onAllNodesWithContentDescription(SENTENCE_LABEL).assertCountEquals(1)
     }
 
     @Test

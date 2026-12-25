@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -47,8 +48,14 @@ fun MyGameTextArea(
 ) {
     val colors: MyGameColors = MyGameTheme.colors
     val shape: Shape = RoundedCornerShape(MyGameRadii.md)
+    val hiddenWhenTranslated: Modifier = if (label.translation == null) Modifier else Modifier.clearAndSetSemantics { }
     Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step1), modifier = modifier.fillMaxWidth()) {
-        MyGameText(label = label, style = MyGameTypography.label, color = colors.inkMuted)
+        MyGameText(
+            label = label,
+            style = MyGameTypography.label,
+            color = colors.inkMuted,
+            modifier = hiddenWhenTranslated,
+        )
         BasicTextField(
             value = value,
             onValueChange = onValueChange,
