@@ -121,14 +121,29 @@ class CopyReaderFormatTest {
     @Test
     fun `writes each line of the both phase on its own language's clock`() {
         assertEquals(
-            MyGameLabel(text = "3:05\u202FPM", translation = "15:05"),
+            MyGameLabel(text = "3:05\u202FPM", translation = "15:05", translationLanguageTag = "es"),
             both.chrome { timeOf(afternoon) },
         )
     }
 
     @Test
     fun `writes each line of the both phase with its own language's day`() {
-        assertEquals(MyGameLabel(text = "Nov 8", translation = "8 nov"), both.chrome { dayOf(noon) })
+        assertEquals(
+            MyGameLabel(text = "Nov 8", translation = "8 nov", translationLanguageTag = "es"),
+            both.chrome { dayOf(noon) },
+        )
+    }
+
+    @Test
+    fun `the scaffold line names its language`() {
+        assertEquals("es", both.chrome { dayOf(noon) }.translationLanguageTag)
+    }
+
+    @Test
+    fun `a line both languages write alike names no scaffold language`() {
+        val sameLine: MyGameLabel = both.chrome { "Riverton" }
+
+        assertEquals(MyGameLabel(text = "Riverton", translation = null), sameLine)
     }
 
     @Test
@@ -175,7 +190,11 @@ class CopyReaderFormatTest {
     @Test
     fun `writes each line of the both phase in its own language with its arguments`() {
         assertEquals(
-            MyGameLabel(text = "Riverton: now level 3.", translation = "Riverton: ahora en nivel 3."),
+            MyGameLabel(
+                text = "Riverton: now level 3.",
+                translation = "Riverton: ahora en nivel 3.",
+                translationLanguageTag = "es",
+            ),
             both.chrome(R.string.core_ui_test_level_reached, "place" to "Riverton", "level" to 3),
         )
     }

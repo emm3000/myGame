@@ -1,10 +1,6 @@
 package com.emm.mygame
 
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.hasAnyAncestor
-import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasContentDescription
-import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.ComposeTestRule
@@ -12,7 +8,6 @@ import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import com.emm.mygame.core.designsystem.navigation.NAVIGATION_BAR
 import com.emm.mygame.core.model.account.RestoreResult
 import com.emm.mygame.core.testing.FakeSessionRepository
 import org.junit.After
@@ -80,8 +75,7 @@ class SignOutRebuildTest {
         composeRule.onNode(hasText("Ajustes").and(isHeading())).assertExists()
     }
 
-    private val reviewTab: SemanticsMatcher =
-        hasContentDescription("Repaso").and(hasAnyAncestor(hasTestTag(NAVIGATION_BAR))).and(hasClickAction())
+    private val reviewTab: SemanticsMatcher = barTab("Repaso")
 
     private companion object {
         const val WAIT_MILLIS: Long = 5_000

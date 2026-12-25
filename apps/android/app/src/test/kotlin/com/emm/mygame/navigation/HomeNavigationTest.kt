@@ -4,14 +4,13 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.doubleClick
-import androidx.compose.ui.test.hasAnyAncestor
-import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
+import com.emm.mygame.barTab
 import com.emm.mygame.core.designsystem.navigation.NAVIGATION_BAR
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.overview.LearnerNextStep
@@ -162,9 +161,7 @@ class HomeNavigationTest : AppNavigationFixture() {
             ),
         )
 
-        waitedFor(
-            hasContentDescription("Repaso, Repasos pendientes: 3").and(hasAnyAncestor(hasTestTag(NAVIGATION_BAR))),
-        )
+        waitedFor(barTab("Repaso, Repasos pendientes: 3"))
     }
 
     @Test

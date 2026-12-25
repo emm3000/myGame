@@ -3,7 +3,6 @@ package com.emm.mygame
 import android.content.Intent
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.hasClickAction
@@ -79,8 +78,8 @@ class MainActivityReminderTapTest {
     }
 
     private fun openMe() {
-        waitFor(hasContentDescription(ME_TAB).and(hasClickAction()))
-        composeRule.onNode(hasContentDescription(ME_TAB).and(hasClickAction())).performClick()
+        waitFor(barTab(ME_TAB))
+        composeRule.onNode(barTab(ME_TAB)).performClick()
         waitFor(settingsDoor)
     }
 
@@ -95,7 +94,7 @@ class MainActivityReminderTapTest {
 
     private fun assertOnHomeAlone() {
         waitFor(hasText(HOME_TITLE).and(isHeading()))
-        composeRule.onAllNodes(hasText(HOME_TITLE).and(hasClickAction())).assertCountEquals(0)
+        composeRule.onAllNodes(hasText(HOME_TITLE).and(hasClickAction()).and(!inNavigationBar)).assertCountEquals(0)
     }
 
     private companion object {

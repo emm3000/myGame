@@ -89,5 +89,4 @@ private fun LessonParts(modifier: Modifier = Modifier) {
     }
 }
 
-private fun MyGameLabel.numbered(number: Int): MyGameLabel =
-    MyGameLabel(text = "$number. $text", translation = translation)
+private fun MyGameLabel.numbered(number: Int): MyGameLabel = copy(text = "$number. $text")

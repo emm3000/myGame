@@ -1,10 +1,17 @@
 package com.emm.mygame.core.designsystem
 
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
@@ -48,30 +55,67 @@ class MyGameNavigationBarTest {
     val composeRule: ComposeContentTestRule = createComposeRule()
 
     @Test
-    fun `an item with a count speaks its label and what the count counts`() {
+    fun `a tab with a count in one language says its label, then what the count counts`() {
+        setReviewTab(label = spanish("Repaso"), due = spanish("Repasos pendientes: 5"))
+
+        assertEquals(listOf(AnnotatedString("Repaso, Repasos pendientes: 5")), saidByTheTab())
+    }
+
+    @Test
+    fun `a tab with a count says all its English, then all its scaffold line, each in its language`() {
+        setReviewTab(
+            label = MyGameLabel(text = "Review", translation = "Repaso", translationLanguageTag = "es"),
+            due = MyGameLabel(
+                text = "Reviews due: 5",
+                translation = "Repasos pendientes: 5",
+                translationLanguageTag = "es",
+            ),
+        )
+
+        val said: AnnotatedString = saidByTheTab().single()
+        assertEquals("Review, Reviews due: 5\nRepaso, Repasos pendientes: 5", said.text)
+        assertEquals(
+            listOf(
+                "Review, Reviews due: 5" to LocaleList("en"),
+                "Repaso, Repasos pendientes: 5" to LocaleList("es"),
+            ),
+            said.spanStyles.map { span: AnnotatedString.Range<SpanStyle> ->
+                said.text.substring(span.start, span.end).trim() to span.item.localeList
+            },
+        )
+    }
+
+    @Test
+    fun `a tab carries no content description, which could name no language`() {
+        setScaffoldedBar()
+
+        composeRule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.ContentDescription))
+            .assertCountEquals(0)
+    }
+
+    private fun setReviewTab(label: MyGameLabel, due: MyGameLabel) {
         composeRule.setContent {
             MyGameTheme {
                 MyGameNavigationBar(
                     items = MyGameNavigationItems(
                         listOf(
                             MyGameNavigationItem(
-                                label = MyGameLabel(text = "Review", translation = null),
+                                label = label,
                                 icon = MyGameIcons.review,
                                 isOpen = false,
                                 onClick = {},
-                                count = MyGameNavigationCount(
-                                    drawn = "5",
-                                    label = MyGameLabel(text = "Reviews due: 5", translation = null),
-                                ),
+                                count = MyGameNavigationCount(drawn = "5", label = due),
                             ),
                         ),
                     ),
                 )
             }
         }
-
-        composeRule.onNodeWithContentDescription("Review, Reviews due: 5").assertExists()
     }
+
+    private fun saidByTheTab(): List<AnnotatedString> =
+        composeRule.onNode(hasClickAction()).fetchSemanticsNode()
+            .config.getOrElse(SemanticsProperties.Text) { emptyList() }
 
     @Test
     @Config(qualifiers = "+w240dp-h640dp", fontScale = 2.0f)
@@ -90,8 +134,8 @@ class MyGameNavigationBarTest {
             }
         }
 
-        val oneLineTab: Float = composeRule.onNodeWithContentDescription("Yo").getBoundsInRoot().height.value
-        val widestTab: Float = composeRule.onNodeWithContentDescription("Repaso").getBoundsInRoot().height.value
+        val oneLineTab: Float = composeRule.onNodeWithText("Yo").getBoundsInRoot().height.value
+        val widestTab: Float = composeRule.onNodeWithText("Repaso").getBoundsInRoot().height.value
 
         assertTrue("$widestTab dp against $oneLineTab dp", widestTab <= oneLineTab + MEASURED_TOLERANCE)
     }
@@ -156,5 +200,5 @@ class MyGameNavigationBarTest {
     }
 
     private fun tabBoundsOf(label: MyGameLabel): DpRect =
-        composeRule.onNodeWithContentDescription(label.spoken, substring = true).getBoundsInRoot()
+        composeRule.onNodeWithText(label.text, substring = true).getBoundsInRoot()
 }

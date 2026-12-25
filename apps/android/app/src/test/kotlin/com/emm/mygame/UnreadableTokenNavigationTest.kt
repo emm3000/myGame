@@ -2,16 +2,12 @@ package com.emm.mygame
 
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasContentDescription
-import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.navigation3.runtime.NavKey
-import com.emm.mygame.core.designsystem.navigation.NAVIGATION_BAR
 import com.emm.mygame.core.model.learning.talk.TalkTask
 import com.emm.mygame.core.network.platform.TokenCipher
 import com.emm.mygame.core.testing.FakeStudyAnswerSink
@@ -108,8 +104,7 @@ class UnreadableTokenNavigationTest : ServedAppFixture() {
     }
 
     private fun openTab(label: String) {
-        val tab: SemanticsMatcher =
-            hasContentDescription(label) and hasAnyAncestor(hasTestTag(NAVIGATION_BAR)) and hasClickAction()
+        val tab: SemanticsMatcher = barTab(label)
         waitFor(tab)
         composeRule.onNode(tab).performClick()
     }

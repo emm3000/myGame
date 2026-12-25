@@ -10,10 +10,8 @@ import androidx.compose.runtime.saveable.SaveableStateRegistry
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsSelected
-import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
-import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.navigation3.runtime.NavBackStack
@@ -21,6 +19,7 @@ import androidx.navigation3.runtime.NavKey
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import com.emm.mygame.Destination
 import com.emm.mygame.FakeAppGraph
+import com.emm.mygame.barTab
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.account.PlayerScaffold
 import com.emm.mygame.core.model.account.RestoreResult
@@ -153,7 +152,7 @@ class RemovedDestinationNavigationTest {
         restoring(listOf(Destination.Home, Destination.Settings), renamed = emptyMap())
 
         waitFor(settingsTitle)
-        composeRule.onNode(hasContentDescription("Yo") and isSelectable()).assertIsSelected()
+        composeRule.onNode(barTab("Yo")).assertIsSelected()
     }
 
     @Test

@@ -33,10 +33,16 @@ class PlayerCopy(context: Context, private val language: CopyLanguage?) {
 
     fun englishWithMeaning(@StringRes id: Int): MyGameLabel =
         bilingualLabelOf(english = english.text(id), scaffolded = scaffold.text(id))
-}
 
-private fun bilingualLabelOf(english: String, scaffolded: String): MyGameLabel =
-    MyGameLabel(text = english, translation = scaffolded.takeUnless { it == english })
+    private fun bilingualLabelOf(english: String, scaffolded: String): MyGameLabel {
+        if (scaffolded == english) return MyGameLabel(text = english, translation = null)
+        return MyGameLabel(
+            text = english,
+            translation = scaffolded,
+            translationLanguageTag = scaffold.locale.toLanguageTag(),
+        )
+    }
+}
 
 @Composable
 fun rememberPlayerCopy(): PlayerCopy {
