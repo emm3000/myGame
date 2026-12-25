@@ -38,12 +38,12 @@ A `Verify` line names the catalog key it reads, with its full namespace (`androi
 | `smoke` | the 5 SMK cases | 50 min |
 | `full` | the smoke cases and every case marked `full` | 90 min |
 | `learning`, *Lessons and reviews* | SMK-03, SMK-04, LES-03, REV-01, REV-02, REV-03, REV-04, NET-01 | 90 min |
-| `learning`, *Layouts, bar and reminder* | RND-02, BAR-01, SMK-06, SMK-07, REM-01, REM-02, REM-04 to REM-09 | 90 min |
+| `learning`, *Layouts, bar and reminder* | RND-02, BAR-01, REM-01, SMK-06, SMK-07, REM-05, REM-06, REM-08, REM-09, REM-02, REM-04, REM-07 | 90 min |
 
 A run takes one row, its charter inside the box. The two `learning` halves are two runs, since together they pass one box:
 
 - ***Lessons and reviews*** runs at the default scale, every case on an `es` account and again on a `none` one, with a verdict for each. A case here quotes the English of `none`; the `es` run reads the same keys in `es.json`. Once an `es` account holds a card of each of the 16 chrome lessons, its chrome is drawn in both languages (`chromePhaseOf`), so LES-03 from its step 3 and RND-02 read both.
-- ***Layouts, bar and reminder*** runs RND-02 at font scale 2.0, in portrait and in landscape, on an `es` and a `none` account, and every other case once, at the default scale, on the account its Setup names.
+- ***Layouts, bar and reminder*** runs RND-02 at font scale 2.0, in portrait and in landscape, on an `es` and a `none` account, and every other case once, at the default scale, on the account its Setup names. Its reminder cases run in the table's order, in `full` too: REM-01 and SMK-06 may clear the app, which signs the player out, and REM-05, REM-06, REM-08 and REM-09 need SMK-07's account still signed in.
 
 ## Setup
 
@@ -627,7 +627,7 @@ Setup: SMK-07's account, the reminder on, reviews due
 #### REM-09 Signing out cancels the alarm and removes the reminder · P1 · full, learning
 
 Source: ADR 046, *What the reminder is*
-Setup: SMK-07's account, the reminder posted and still in the shade
+Setup: SMK-07's account, the reminder on, reviews due, notifications allowed (after REM-08, `adb -s emulator-<port> shell pm grant com.emm.mygame android.permission.POST_NOTIFICATIONS`); a new reminder in the shade, since SMK-07's tap removed its own: send the app to the background, fire the alarm again (*Recipe: the device clock and the alarm*), leave the post untapped and open the app from its icon
 
 1. Open Me, then *Settings*, and sign out.
 2. Verify the posted reminder is gone and `dumpsys alarm` holds no alarm for `com.emm.mygame`.
