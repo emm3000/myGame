@@ -6,11 +6,19 @@ import kotlinx.coroutines.flow.receiveAsFlow
 
 class SessionEnds {
 
-    private val reports: Channel<Unit> = Channel(Channel.CONFLATED)
+    private val endReports: Channel<Unit> = Channel(Channel.CONFLATED)
 
-    val ended: Flow<Unit> = reports.receiveAsFlow()
+    private val unreadableReports: Channel<Unit> = Channel(Channel.CONFLATED)
+
+    val ended: Flow<Unit> = endReports.receiveAsFlow()
+
+    val tokenUnreadable: Flow<Unit> = unreadableReports.receiveAsFlow()
 
     internal fun report() {
-        reports.trySend(Unit)
+        endReports.trySend(Unit)
+    }
+
+    internal fun reportUnreadableToken() {
+        unreadableReports.trySend(Unit)
     }
 }

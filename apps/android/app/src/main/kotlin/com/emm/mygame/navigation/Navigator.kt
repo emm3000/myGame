@@ -81,6 +81,10 @@ internal class Navigator(
         ended.collect { signedOut(isSessionEnded = true) }
     }
 
+    suspend fun followUnreadableTokens(unreadable: Flow<Unit>) {
+        unreadable.collect { checkSessionAgain() }
+    }
+
     fun openTab(tab: Tab) {
         if (!areLinksEnabled || !backStack.isSignedIn()) return
         backStack.showAlone(listOfNotNull(Destination.Home, tab.root.takeIf { tab != Tab.Home }))
@@ -116,6 +120,11 @@ internal class Navigator(
     fun openReminder() {
         if (!areLinksEnabled || !backStack.isSignedIn()) return
         backStack.showAlone(listOf(Destination.Home))
+    }
+
+    private fun checkSessionAgain() {
+        if (!areLinksEnabled || !backStack.isSignedIn()) return
+        backStack.showAlone(listOf(Destination.SignIn(isSessionEnded = false)))
     }
 
     private fun openAboveTab(task: Destination) {
