@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.emm.mygame",
+      "sha256_cert_fingerprints": [
+        "16:43:CE:D6:B4:7C:23:51:4F:D6:92:62:2F:18:A0:15:B2:FD:3B:8A:43:86:A3:64:9B:8A:F9:36:3E:13:4C:94"
+      ]
+    }
+  }
+]
