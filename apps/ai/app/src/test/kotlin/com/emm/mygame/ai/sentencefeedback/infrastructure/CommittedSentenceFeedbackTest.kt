@@ -1,5 +1,7 @@
 package com.emm.mygame.ai.sentencefeedback.infrastructure
 
+import com.emm.mygame.ai.platform.infrastructure.commandline.ClockWait
+import com.emm.mygame.ai.platform.infrastructure.commandline.MovableClock
 import com.emm.mygame.ai.run.domain.LimitTable
 import com.emm.mygame.ai.run.domain.ModelId
 import com.emm.mygame.ai.run.domain.ModelLimits
@@ -8,27 +10,46 @@ import com.emm.mygame.ai.run.domain.Outcome
 import com.emm.mygame.ai.run.domain.PromptId
 import com.emm.mygame.ai.run.domain.ReasoningEffort
 import com.emm.mygame.ai.run.domain.RequestsAndTokens
+import com.emm.mygame.ai.run.domain.RetryPolicy
+import com.emm.mygame.ai.run.domain.RunEnd
+import com.emm.mygame.ai.run.domain.RunHeader
 import com.emm.mygame.ai.run.domain.RunPlan
+import com.emm.mygame.ai.run.domain.SpendLedger
 import com.emm.mygame.ai.run.domain.Vendor
 import com.emm.mygame.ai.run.infrastructure.PromptReader
 import com.emm.mygame.ai.run.infrastructure.TEST_JSON
 import com.emm.mygame.ai.run.infrastructure.productionLimitTable
+import com.emm.mygame.ai.sentencefeedback.application.AnswerSentence
+import com.emm.mygame.ai.sentencefeedback.application.RunSentenceFeedback
+import com.emm.mygame.ai.sentencefeedback.application.SentenceFeedbackRun
 import com.emm.mygame.ai.sentencefeedback.domain.FeedbackCandidate
 import com.emm.mygame.ai.sentencefeedback.domain.FeedbackDataset
+import com.emm.mygame.ai.sentencefeedback.domain.FeedbackEntry
 import com.emm.mygame.ai.sentencefeedback.domain.FeedbackExample
 import com.emm.mygame.ai.sentencefeedback.domain.FeedbackLabel
+import com.emm.mygame.ai.sentencefeedback.domain.FeedbackModel
 import com.emm.mygame.ai.sentencefeedback.domain.FeedbackPrompt
+import com.emm.mygame.ai.sentencefeedback.domain.FeedbackRecord
+import com.emm.mygame.ai.sentencefeedback.domain.FeedbackRecorder
+import com.emm.mygame.ai.sentencefeedback.domain.FeedbackRequest
+import com.emm.mygame.ai.sentencefeedback.domain.ModelFeedback
+import com.emm.mygame.ai.sentencefeedback.domain.SentenceFeedback
 import com.emm.mygame.ai.sentencefeedback.domain.SentenceReading
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.fail
 import java.nio.file.Path
+import java.time.Duration
+import java.time.Instant
+import java.time.InstantSource
 import kotlin.io.path.readText
 
 private const val MOST_SENTENCE_CHARACTERS: Int = 200
 
 private val folder: Path = Path.of(System.getProperty("mygame.ai.datasets")).resolve("sentence-feedback")
+
+private val oneMinute: Duration = Duration.ofMinutes(1)
 
 private val groqModel = ModelId("openai/gpt-oss-120b")
 
@@ -142,6 +163,32 @@ class CommittedSentenceFeedbackTest {
     }
 
     @Test
+    fun `the second look of sentence-feedback-3 over jfleg-v2 is admitted and sends at most 10 requests a minute`() {
+        val thirdCandidate: FeedbackCandidate = candidate.copy(prompt = promptOf("sentence-feedback-3"))
+        val clock = MovableClock(Instant.parse("2026-12-25T10:00:00Z"))
+        val model = NaturalAnswersNotingInstants(clock)
+        val secondLook = RunSentenceFeedback(limits, clock, AnswerSentence(model), ClockWait(clock), UnkeptRecord)
+        var printedMost: RequestsAndTokens? = null
+
+        val outcome: Outcome<FeedbackRecord> = secondLook.execute(
+            SentenceFeedbackRun(
+                candidate = thirdCandidate,
+                dataset = jflegV2,
+                ledger = SpendLedger(RequestsAndTokens(requests = 60, tokens = 55_000)),
+                retries = RetryPolicy(count = 0, defaultWait = oneMinute, longestWait = oneMinute),
+            ),
+        ) { header: RunHeader -> printedMost = header.candidateMost }
+
+        val mostInAMinute: Int = model.sentAt.maxOf { first: Instant ->
+            model.sentAt.count { sent: Instant -> sent >= first && sent < first.plus(oneMinute) }
+        }
+        assertEquals(RequestsAndTokens(requests = 58, tokens = 53_158), printedMost)
+        assertEquals(RunEnd.Complete, (outcome as Outcome.Success).value.end)
+        assertEquals(58, model.sentAt.size)
+        assertTrue(mostInAMinute <= 10, "a minute holds $mostInAMinute requests")
+    }
+
+    @Test
     fun `one request with a 200-character sentence is 1 500 tokens or fewer at the Groq row`() {
         val longest: String = "a".repeat(MOST_SENTENCE_CHARACTERS)
 
@@ -157,6 +204,26 @@ class CommittedSentenceFeedbackTest {
         assertTrue(template.indexOf("\"kind\"") in 0 until template.indexOf("{{sentence}}"), "the schema comes first")
         assertEquals("{{sentence}}", template.trimEnd().takeLast("{{sentence}}".length))
     }
+}
+
+private class NaturalAnswersNotingInstants(private val clock: InstantSource) : FeedbackModel {
+    private val _sentAt: MutableList<Instant> = mutableListOf()
+    val sentAt: List<Instant> get() = _sentAt
+
+    override val vendor: Vendor = Vendor("Groq")
+
+    override fun feedbackOn(request: FeedbackRequest, limits: ModelLimits): Outcome<ModelFeedback> {
+        _sentAt += clock.instant()
+        return answeredWith(SentenceFeedback.Natural)
+    }
+}
+
+private object UnkeptRecord : FeedbackRecorder {
+    override fun recordHeader(header: RunHeader): Outcome<Unit> = Outcome.Success(Unit)
+
+    override fun recordEntry(entry: FeedbackEntry): Outcome<Unit> = Outcome.Success(Unit)
+
+    override fun recordEnd(end: RunEnd): Outcome<Unit> = Outcome.Success(Unit)
 }
 
 private fun promptOf(id: String): FeedbackPrompt =
