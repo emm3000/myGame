@@ -2,6 +2,8 @@ package com.emm.mygame.navigation
 
 import androidx.navigation3.runtime.NavKey
 import com.emm.mygame.Destination
+import com.emm.mygame.core.model.account.EmailVerificationToken
+import com.emm.mygame.core.model.account.PasswordResetToken
 import com.emm.mygame.core.model.learning.talk.TalkTask
 import com.emm.mygame.core.model.voice.TakeName
 import com.emm.mygame.core.testing.FakePhoneRecorder
@@ -265,5 +267,61 @@ class NavigatorSessionTest : NavigatorFixture() {
         navigatorOf(backStack).followSessionEnds(flowOf(Unit, Unit))
 
         assertSame(shown, backStack.single())
+    }
+
+    @Test
+    fun `leaves sign-in alone without the session-ended line when the token becomes unreadable`() = runTest {
+        val signedInStacks: List<MutableList<NavKey>> = listOf(
+            mutableListOf(Destination.Home),
+            mutableListOf(Destination.Home, Destination.Me, Destination.Settings),
+            mutableListOf(Destination.Home, Destination.ReviewTab, courseText),
+        )
+
+        signedInStacks.forEach { backStack: MutableList<NavKey> ->
+            navigatorOf(backStack).followUnreadableTokens(flowOf(Unit, Unit))
+
+            assertEquals(listOf<NavKey>(signIn), backStack)
+        }
+    }
+
+    @Test
+    fun `keeps every take when the token becomes unreadable`() = runTest {
+        val recorder: FakePhoneRecorder = recorderHoldingTakes()
+        val held: Set<TakeName> = recorder.heldKeptTakes
+
+        navigatorOf(mutableListOf(Destination.Home), recorder).followUnreadableTokens(flowOf(Unit))
+
+        assertEquals(recordedFrames.toSet() to held, recorder.heldFrames to recorder.heldKeptTakes)
+    }
+
+    @Test
+    fun `changes nothing when an unreadable token is reported over a stack that is not signed in`() = runTest {
+        val signedOutStacks: List<List<NavKey>> = listOf(
+            listOf(signIn),
+            listOf(sessionEndedSignIn),
+            listOf(signIn, Destination.SignUp),
+            listOf(signIn, Destination.ForgotPassword),
+            listOf(Destination.ResetPassword(PasswordResetToken("mailed-token"))),
+            listOf(Destination.VerifyEmail(EmailVerificationToken("mailed-token"))),
+        )
+
+        signedOutStacks.forEach { shown: List<NavKey> ->
+            val backStack: MutableList<NavKey> = shown.toMutableList()
+
+            navigatorOf(backStack).followUnreadableTokens(flowOf(Unit))
+
+            assertEquals(shown, backStack)
+        }
+    }
+
+    @Test
+    fun `leaves a tapped sign-out to finish when the token becomes unreadable meanwhile`() = runTest {
+        val backStack: MutableList<NavKey> = mutableListOf(Destination.Home, Destination.Me, Destination.Settings)
+        val navigator: Navigator = navigatorOf(backStack)
+        navigator.signingOut()
+
+        navigator.followUnreadableTokens(flowOf(Unit))
+
+        assertEquals(listOf(Destination.Home, Destination.Me, Destination.Settings), backStack)
     }
 }

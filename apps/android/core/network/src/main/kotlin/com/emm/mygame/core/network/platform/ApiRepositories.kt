@@ -171,14 +171,16 @@ private fun ApiEndpoint.signedInClient(
     sessionEnds: SessionEnds,
     callTimeout: Duration,
 ): OkHttpClient {
-    val bearer: BearerInterceptor = BearerInterceptor(tokenStore = tokenStore) { refusedToken: String ->
-        if (tokenStore.clearIfHolding(refusedToken)) sessionEnds.report()
-    }
+    val bearer: BearerInterceptor = BearerInterceptor(
+        tokenStore = tokenStore,
+        onUnreadable = sessionEnds::reportUnreadableToken,
+        onRefused = { refusedToken: String -> if (tokenStore.clearIfHolding(refusedToken)) sessionEnds.report() },
+    )
     return bearerClient(bearer = bearer, callTimeout = callTimeout)
 }
 
 private fun ApiEndpoint.signOutApi(tokenStore: TokenStore, callTimeout: Duration): DefaultApi {
-    val bearer: BearerInterceptor = BearerInterceptor(tokenStore = tokenStore) {}
+    val bearer: BearerInterceptor = BearerInterceptor(tokenStore = tokenStore, onUnreadable = {}, onRefused = {})
     return defaultApi(client = bearerClient(bearer = bearer, callTimeout = callTimeout))
 }
 

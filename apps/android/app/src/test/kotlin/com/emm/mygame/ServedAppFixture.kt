@@ -4,6 +4,8 @@ import android.app.Application
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.navigation3.runtime.NavBackStack
+import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
@@ -14,8 +16,11 @@ import com.emm.mygame.core.network.platform.SessionEnds
 import com.emm.mygame.core.network.platform.TokenCipher
 import com.emm.mygame.core.network.platform.TokenStore
 import com.emm.mygame.core.network.reminder.StudyAnswers
+import com.emm.mygame.core.testing.FakePhoneRecorder
 import com.emm.mygame.navigation.AppNavigation
+import java.io.File
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.TimeUnit
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlinx.coroutines.Dispatchers
@@ -48,15 +53,29 @@ abstract class ServedAppFixture {
 
     protected val askedPaths: MutableList<String> = CopyOnWriteArrayList()
 
+    protected val recorder: FakePhoneRecorder = FakePhoneRecorder(isAllowed = true)
+
+    protected val session: File by lazy { File(folder.root, "session") }
+
+    protected open val cipher: TokenCipher = PlainCipher
+
+    private val sessionEnds: SessionEnds = SessionEnds()
+
+    private var backStack: NavBackStack<NavKey>? = null
+
     protected abstract val answers: Map<String, String>
+
+    protected open val slowPaths: Set<String> = emptySet()
 
     @Before
     fun startApi() {
         api.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 askedPaths += request.url.encodedPath
-                val answer: String = answers[request.url.encodedPath] ?: return json(500, "{}")
-                return json(200, answer)
+                val answer: String? = answers[request.url.encodedPath]
+                val response: MockResponse = if (answer == null) json(500, "{}") else json(200, answer)
+                if (request.url.encodedPath !in slowPaths) return response
+                return response.newBuilder().headersDelay(1, TimeUnit.SECONDS).build()
             }
         }
         api.start()
@@ -71,8 +90,11 @@ abstract class ServedAppFixture {
         val app = FakeAppGraph(
             fakePortBindings(
                 clock = morning,
+                sessionEnds = sessionEnds,
+                sessions = repositories.sessions,
                 learner = repositories.learner,
                 learning = repositories.learning,
+                recorder = recorder,
             ),
         )
         composeRule.setContent {
@@ -81,20 +103,23 @@ abstract class ServedAppFixture {
                     AppNavigation(
                         reminderTaps = emptyFlow(),
                         mailedLinks = emptyFlow(),
-                        backStack = rememberNavBackStack(*destinations),
+                        backStack = rememberNavBackStack(*destinations)
+                            .also { stack: NavBackStack<NavKey> -> backStack = stack },
                     )
                 }
             }
         }
     }
 
+    protected fun shownStack(): List<NavKey> = composeRule.runOnIdle { checkNotNull(backStack).toList() }
+
     protected fun repositoriesOver(sink: StudyAnswerSink): ApiRepositories {
-        val tokens = TokenStore(folder.newFile("session").apply { writeText("opaque-session") }, PlainCipher)
+        val tokens = TokenStore(session.apply { writeText("opaque-session") }, cipher)
         return ApiRepositories(
             baseUrl = api.url("/").toString(),
             tokenStore = tokens,
             languages = PlayerLanguages(tokens, onNamed = {}),
-            sessionEnds = SessionEnds(),
+            sessionEnds = sessionEnds,
             studyAnswers = StudyAnswers(tokens, sink),
             ioDispatcher = Dispatchers.IO,
         )

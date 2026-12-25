@@ -2,15 +2,21 @@ package com.emm.mygame.core.network.account
 
 import app.cash.turbine.test
 import com.emm.mygame.core.model.account.SessionRepository
+import com.emm.mygame.core.model.learning.overview.LearnerRepository
+import com.emm.mygame.core.network.platform.FakeTokenCipher
 import com.emm.mygame.core.network.platform.TokenStore
+import java.security.ProviderException
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SessionEndRepositoryTest : SessionRepositoryFixture() {
+
+    private val keystoreFailure: ProviderException = ProviderException("The keystore could not decrypt")
 
     @Test
     fun `ends the session when the restore answers 401`() = runTest {
@@ -60,6 +66,46 @@ class SessionEndRepositoryTest : SessionRepositoryFixture() {
         api.enqueue(MockResponse.Builder().code(401).build())
 
         sessionEnds.ended.test {
+            sessions.signOut()
+
+            expectNoEvents()
+        }
+    }
+
+    @Test
+    fun `reports an unreadable token on the first request that finds it`() = runTest {
+        val store: TokenStore = tokenStore(FakeTokenCipher(decryptFailure = keystoreFailure)).apply { write("opaque") }
+        val learner: LearnerRepository = learnerRepository(store)
+        api.enqueue(MockResponse.Builder().code(401).build())
+
+        sessionEnds.tokenUnreadable.test {
+            learner.read()
+
+            awaitItem()
+        }
+    }
+
+    @Test
+    fun `keeps the token it cannot read and ends no session`() = runTest {
+        val store: TokenStore = tokenStore(FakeTokenCipher(decryptFailure = keystoreFailure)).apply { write("opaque") }
+        val learner: LearnerRepository = learnerRepository(store)
+        api.enqueue(MockResponse.Builder().code(401).build())
+
+        sessionEnds.ended.test {
+            learner.read()
+
+            expectNoEvents()
+            assertTrue(sessionFile().exists())
+        }
+    }
+
+    @Test
+    fun `reports no unreadable token from a sign-out`() = runTest {
+        val store: TokenStore = tokenStore(FakeTokenCipher(decryptFailure = keystoreFailure)).apply { write("opaque") }
+        val sessions: SessionRepository = repository(store)
+        api.enqueue(MockResponse.Builder().code(401).build())
+
+        sessionEnds.tokenUnreadable.test {
             sessions.signOut()
 
             expectNoEvents()

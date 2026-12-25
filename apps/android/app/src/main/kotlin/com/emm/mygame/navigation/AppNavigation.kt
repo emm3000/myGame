@@ -56,7 +56,7 @@ internal fun AppNavigation(
     val learners: LearnerRepository = koinInject()
     NavigatorEventsEffect(
         navigator = navigator,
-        sessionEnds = sessionEnds.ended,
+        sessionEnds = sessionEnds,
         reminderTaps = reminderTaps,
         mailedLinks = mailedLinks,
     )
@@ -94,12 +94,15 @@ internal fun AppNavigation(
 @Composable
 private fun NavigatorEventsEffect(
     navigator: Navigator,
-    sessionEnds: Flow<Unit>,
+    sessionEnds: SessionEnds,
     reminderTaps: Flow<Unit>,
     mailedLinks: Flow<Destination.MailedLink>,
 ) {
     LaunchedEffect(navigator) {
-        navigator.followSessionEnds(sessionEnds)
+        navigator.followSessionEnds(sessionEnds.ended)
+    }
+    LaunchedEffect(navigator) {
+        navigator.followUnreadableTokens(sessionEnds.tokenUnreadable)
     }
     LaunchedEffect(navigator) {
         reminderTaps.collect { navigator.openReminder() }
