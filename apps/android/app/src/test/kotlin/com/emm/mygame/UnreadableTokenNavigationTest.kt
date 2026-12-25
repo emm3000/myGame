@@ -59,7 +59,7 @@ class UnreadableTokenNavigationTest : ServedAppFixture() {
 
         openTab("Repaso")
 
-        composeRule.waitUntil(WAIT_MILLIS) { "/auth/session" in askedPaths }
+        waitForRequests("/auth/session", count = 1)
         composeRule.waitUntil(WAIT_MILLIS) { shownStack() == listOf<NavKey>(Destination.Home) }
         assertEquals(2 to "opaque-session", recorder.heldKeptTakes.size to session.readText())
     }
@@ -70,7 +70,7 @@ class UnreadableTokenNavigationTest : ServedAppFixture() {
 
         showing(repositoriesOver(FakeStudyAnswerSink()), Destination.SignIn(isSessionEnded = false))
 
-        composeRule.waitUntil(WAIT_MILLIS) { askedPaths.count { path: String -> path == "/auth/session" } == 2 }
+        waitForRequests("/auth/session", count = 2)
         composeRule.waitUntil(WAIT_MILLIS) { shownStack() == listOf<NavKey>(Destination.Home) }
     }
 
@@ -99,7 +99,10 @@ class UnreadableTokenNavigationTest : ServedAppFixture() {
     private fun showingWithAKeptTalk(vararg destinations: Destination) {
         FakeTalkTakes(recorder).holdKept(TalkTask.Bug, Instant.parse("2026-12-24T09:00:00Z"))
         showing(repositoriesOver(FakeStudyAnswerSink()), *destinations)
-        composeRule.waitUntil(WAIT_MILLIS) { "/learner" in askedPaths }
+        composeRule.waitUntil(WAIT_MILLIS) {
+            composeRule.waitForIdle()
+            "/learner" in askedPaths
+        }
         composeRule.waitForIdle()
     }
 
@@ -108,6 +111,13 @@ class UnreadableTokenNavigationTest : ServedAppFixture() {
             hasContentDescription(label) and hasAnyAncestor(hasTestTag(NAVIGATION_BAR)) and hasClickAction()
         waitFor(tab)
         composeRule.onNode(tab).performClick()
+    }
+
+    private fun waitForRequests(path: String, count: Int) {
+        composeRule.waitUntil(WAIT_MILLIS) {
+            composeRule.waitForIdle()
+            askedPaths.count { asked: String -> asked == path } == count
+        }
     }
 
     private fun waitFor(matcher: SemanticsMatcher) {
