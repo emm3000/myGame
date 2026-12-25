@@ -66,6 +66,24 @@ class TokenStoreTest {
     }
 
     @Test
+    fun `a token that cannot be decrypted never replaces the key`() {
+        val failures: List<Exception> = listOf(
+            GeneralSecurityException("The key under this ciphertext is gone"),
+            ProviderException("The keystore could not decrypt"),
+            IllegalArgumentException("The keystore refused the nonce"),
+        )
+        val cipher = FakeTokenCipher()
+        val store = TokenStore(sessionFile(), cipher).apply { write("opaque-session") }
+
+        failures.forEach { failure: Exception ->
+            cipher.decryptFailure = failure
+            store.read()
+        }
+
+        assertEquals(0, cipher.replacedKeys)
+    }
+
+    @Test
     fun `a token written over one that cannot be decrypted is read back`() {
         val cipher = FakeTokenCipher()
         val store = TokenStore(sessionFile(), cipher).apply { write("lost-session") }

@@ -107,6 +107,8 @@ abstract class ServedAppFixture {
         override fun encrypt(plain: ByteArray): ByteArray = plain
 
         override fun decrypt(sealed: ByteArray): ByteArray = sealed
+
+        override fun replaceKey(): Unit = Unit
     }
 
     protected companion object {

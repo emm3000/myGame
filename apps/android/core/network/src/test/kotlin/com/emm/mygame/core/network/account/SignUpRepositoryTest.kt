@@ -145,6 +145,17 @@ class SignUpRepositoryTest : SessionRepositoryFixture() {
     }
 
     @Test
+    fun `a sign-up whose key cannot be used replaces the key and signs in`() = runTest {
+        val store: TokenStore =
+            tokenStore(FakeTokenCipher(unusableKeyFailure = ProviderException("The keystore could not encrypt")))
+        api.enqueue(createdSession(token = "fresh-session", email = "elena@encinar.es"))
+
+        val result: SignUpResult = repository(store).signUp("elena@encinar.es", "hierro-y-lana", PlayerScaffold.Spanish)
+
+        assertEquals("fresh-session", store.read().takeIf { result is SignUpResult.SignedIn })
+    }
+
+    @Test
     fun `signs up once when the connection drops before the api answers`() = runTest {
         api.enqueue(droppedBeforeTheAnswer())
         api.enqueue(createdSession(token = "fresh-session", email = "elena@encinar.es"))

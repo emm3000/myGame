@@ -23,10 +23,14 @@ class KeystoreTokenCipher(private val keyAlias: String) : TokenCipher {
         return cipher.doFinal(sealed, NONCE_BYTES, sealed.size - NONCE_BYTES)
     }
 
-    private fun key(): SecretKey {
-        val keyStore: KeyStore = KeyStore.getInstance(KEY_STORE).apply { load(null) }
-        return keyStore.getKey(keyAlias, null) as? SecretKey ?: generatedKey()
+    override fun replaceKey() {
+        loadedKeyStore().deleteEntry(keyAlias)
+        generatedKey()
     }
+
+    private fun key(): SecretKey = loadedKeyStore().getKey(keyAlias, null) as? SecretKey ?: generatedKey()
+
+    private fun loadedKeyStore(): KeyStore = KeyStore.getInstance(KEY_STORE).apply { load(null) }
 
     private fun generatedKey(): SecretKey {
         val spec: KeyGenParameterSpec = KeyGenParameterSpec.Builder(
