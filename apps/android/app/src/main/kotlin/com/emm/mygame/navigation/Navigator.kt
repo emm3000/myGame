@@ -82,7 +82,11 @@ internal class Navigator(
     }
 
     suspend fun followUnreadableTokens(unreadable: Flow<Unit>) {
-        unreadable.collect { checkSessionAgain() }
+        unreadable.collect {
+            if (areLinksEnabled && backStack.isSignedIn()) {
+                backStack.showAlone(listOf(Destination.SignIn(isSessionEnded = false)))
+            }
+        }
     }
 
     fun openTab(tab: Tab) {
@@ -91,7 +95,7 @@ internal class Navigator(
     }
 
     fun openLesson(lesson: LessonId) {
-        openAboveTab(Destination.LessonWords(lesson))
+        if (areLinksEnabled) backStack.addAboveTab(Destination.LessonWords(lesson))
     }
 
     fun openLessonReviews(lesson: LessonId) {
@@ -114,31 +118,25 @@ internal class Navigator(
     }
 
     fun openReviews() {
-        openAboveTab(Destination.Review)
+        if (areLinksEnabled) backStack.addAboveTab(Destination.Review)
     }
 
     fun openReminder() {
         if (!areLinksEnabled || !backStack.isSignedIn()) return
         backStack.showAlone(listOf(Destination.Home))
     }
-
-    private fun checkSessionAgain() {
-        if (!areLinksEnabled || !backStack.isSignedIn()) return
-        backStack.showAlone(listOf(Destination.SignIn(isSessionEnded = false)))
-    }
-
-    private fun openAboveTab(task: Destination) {
-        if (!areLinksEnabled) return
-        when (backStack.lastOrNull()) {
-            Destination.Home, Destination.ReviewTab -> backStack.add(task)
-            else -> Unit
-        }
-    }
 }
 
 private fun Tab.rootAboveHome(): Destination? = root.takeIf { this != Tab.Home }
 
 private fun List<NavKey>.isSignedIn(): Boolean = firstOrNull() == Destination.Home
+
+private fun MutableList<NavKey>.addAboveTab(task: Destination) {
+    when (lastOrNull()) {
+        Destination.Home, Destination.ReviewTab -> add(task)
+        else -> Unit
+    }
+}
 
 private fun MutableList<NavKey>.showAlone(destinations: List<Destination>) {
     if (this == destinations) return
