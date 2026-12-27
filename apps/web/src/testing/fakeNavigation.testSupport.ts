@@ -22,7 +22,12 @@ window.history.pushState = (data, unused, address): void => {
   tellListeners()
 }
 
-window.addEventListener('popstate', tellListeners)
+const traverse = (): void => {
+  onRouterTransitionStart(window.location.href)
+  tellListeners()
+}
+
+window.addEventListener('popstate', traverse)
 
 export const goTo = (address: string): void => window.history.pushState(null, '', address)
 
