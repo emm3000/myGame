@@ -23,12 +23,16 @@ public record LessonWord(
     return lemma.contains(" ");
   }
 
+  public static String toHeadword(String lemma) {
+    return lemma.toLowerCase(Locale.ROOT);
+  }
+
   public boolean isUnit() {
     return isUnitLemma(acceptedForms.getFirst());
   }
 
   public String headword() {
-    return acceptedForms.getFirst().toLowerCase(Locale.ROOT);
+    return toHeadword(acceptedForms.getFirst());
   }
 
   public Optional<String> findWholeFrame(String gappedFrame) {

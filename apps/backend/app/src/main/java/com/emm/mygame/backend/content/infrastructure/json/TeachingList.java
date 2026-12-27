@@ -1,11 +1,13 @@
 package com.emm.mygame.backend.content.infrastructure.json;
 
+import com.emm.mygame.backend.learning.curriculum.domain.LessonWord;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public record TeachingList(Map<String, Set<String>> headwordsByForm) {
 
@@ -23,7 +25,7 @@ public record TeachingList(Map<String, Set<String>> headwordsByForm) {
     Map<String, Set<String>> headwordsByForm = new HashMap<>();
     for (String line : csv.lines().toList()) {
       if (!line.isEmpty() && !line.startsWith(REMARK)) {
-        List<String> forms = List.of(HeadwordList.lowerCased(line).split(",", -1));
+        List<String> forms = Stream.of(line.split(",", -1)).map(LessonWord::toHeadword).toList();
         for (String form : forms) {
           headwordsByForm.computeIfAbsent(form, _ -> new HashSet<>()).add(forms.getFirst());
         }

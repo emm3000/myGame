@@ -1,8 +1,8 @@
 package com.emm.mygame.backend.content.infrastructure.json.frames;
 
-import com.emm.mygame.backend.content.infrastructure.json.HeadwordList;
 import com.emm.mygame.backend.content.infrastructure.json.LexiconEntry;
 import com.emm.mygame.backend.content.infrastructure.json.TeachingList;
+import com.emm.mygame.backend.learning.curriculum.domain.LessonWord;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -21,7 +21,7 @@ class WrittenForms {
   }
 
   Reading readForm(String form, Map<String, String> homographs) {
-    String written = HeadwordList.lowerCased(form);
+    String written = LessonWord.toHeadword(form);
     Set<String> candidates = candidatesOf(written);
     String named = homographs.get(written);
     if (named != null) {
@@ -46,10 +46,10 @@ class WrittenForms {
     Map<String, String> lemmas = new HashMap<>();
     for (LexiconEntry entry : lexicon) {
       if (entry.isOffList() != null) {
-        String lemma = HeadwordList.lowerCased(entry.lemma());
+        String lemma = LessonWord.toHeadword(entry.lemma());
         Stream.of(List.of(lemma), entry.acceptedForms(), entry.inflectedForms())
             .flatMap(List::stream)
-            .forEach(form -> lemmas.put(HeadwordList.lowerCased(form), lemma));
+            .forEach(form -> lemmas.put(LessonWord.toHeadword(form), lemma));
       }
     }
     return Map.copyOf(lemmas);
