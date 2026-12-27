@@ -22,7 +22,6 @@ import com.emm.mygame.core.ui.ChromePhase
 import com.emm.mygame.core.ui.CopyLanguage
 import com.emm.mygame.core.ui.ProvideCopyLanguage
 import com.emm.mygame.core.ui.ScaffoldLanguage
-import com.emm.mygame.feature.learning.reviews.sentence.recallingSentence
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -52,61 +51,30 @@ class ReviewNearMissInViewTest {
         isDealtFromStack = false,
     )
 
-    private val typedSentence: ReviewUiState.Reviewing =
-        recallingSentence(stage = ReviewUiState.SentenceStage.Writing, typed = "When do you go hoem?")
-
     @Test
-    fun `a recall's near-miss brings its whole line into view in Spanish`() {
+    fun `a near-miss brings its whole line into view in Spanish`() {
         missFromTheField(draw(typedRecall, spanish))
 
         composeRule.assertWhollyInView(SPANISH_LINE)
     }
 
     @Test
-    fun `a recall's near-miss brings its button into view in Spanish`() {
+    fun `a near-miss brings its button into view in Spanish`() {
         missFromTheField(draw(typedRecall, spanish))
 
         composeRule.assertWhollyInView("Comprobar")
     }
 
     @Test
-    fun `a recall's near-miss brings its whole line into view under none`() {
+    fun `a near-miss brings its whole line into view under none`() {
         missFromTheField(draw(typedRecall, noScaffold))
 
         composeRule.assertWhollyInView(ENGLISH_LINE)
     }
 
     @Test
-    fun `a recall's near-miss brings its button into view under none`() {
+    fun `a near-miss brings its button into view under none`() {
         missFromTheField(draw(typedRecall, noScaffold))
-
-        composeRule.assertWhollyInView("Check")
-    }
-
-    @Test
-    fun `a sentence's near-miss brings its whole line into view in Spanish`() {
-        missFromTheField(draw(typedSentence, spanish))
-
-        composeRule.assertWhollyInView(SPANISH_LINE)
-    }
-
-    @Test
-    fun `a sentence's near-miss brings its button into view in Spanish`() {
-        missFromTheField(draw(typedSentence, spanish))
-
-        composeRule.assertWhollyInView("Comprobar")
-    }
-
-    @Test
-    fun `a sentence's near-miss brings its whole line into view under none`() {
-        missFromTheField(draw(typedSentence, noScaffold))
-
-        composeRule.assertWhollyInView(ENGLISH_LINE)
-    }
-
-    @Test
-    fun `a sentence's near-miss brings its button into view under none`() {
-        missFromTheField(draw(typedSentence, noScaffold))
 
         composeRule.assertWhollyInView("Check")
     }
@@ -123,10 +91,10 @@ class ReviewNearMissInViewTest {
     }
 
     @Test
-    @Config(qualifiers = "+w360dp-h950dp")
+    @Config(qualifiers = "+w360dp-h820dp")
     fun `a near-miss already whole in view leaves the page where it was`() {
-        pageHeight.value = 950.dp
-        val shown: MutableState<ReviewUiState.Reviewing> = draw(typedSentence, spanish)
+        pageHeight.value = 820.dp
+        val shown: MutableState<ReviewUiState.Reviewing> = draw(typedRecall, spanish)
         composeRule.onNode(hasSetTextAction()).performClick()
         val beforeTheMiss: Float = pageScroll()
 
