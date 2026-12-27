@@ -1,5 +1,6 @@
 package com.emm.mygame.ai
 
+import com.emm.mygame.ai.call.infrastructure.CallConfiguration
 import com.emm.mygame.ai.contentreview.infrastructure.ContentReviewConfiguration
 import com.emm.mygame.ai.drafting.infrastructure.DraftingConfiguration
 import com.emm.mygame.ai.platform.infrastructure.commandline.CommandLineConfiguration
@@ -14,6 +15,7 @@ import org.springframework.context.annotation.Import
     ContentReviewConfiguration::class,
     DraftingConfiguration::class,
     SentenceFeedbackConfiguration::class,
+    CallConfiguration::class,
     CommandLineConfiguration::class,
 )
 class AiConfiguration

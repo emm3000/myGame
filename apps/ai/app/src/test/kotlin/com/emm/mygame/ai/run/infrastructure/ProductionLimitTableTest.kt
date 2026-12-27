@@ -38,7 +38,7 @@ class ProductionLimitTableTest {
     )
 
     @Test
-    fun `the production table holds exactly Groq's row read on 2026-12-25 and the Hydrogen row of A1`() {
+    fun `the production table holds exactly Groq's two rows and the Hydrogen row of A1`() {
         val statedTable: LimitTable = LimitTable(
             models = mapOf(
                 ModelId("openai/gpt-oss-120b") to ModelLimits(
@@ -46,6 +46,12 @@ class ProductionLimitTableTest {
                     perMinute = WindowLimits(requests = Limit.Of(10), tokens = Limit.Of(8_000)),
                     perDay = WindowLimits(requests = Limit.Of(100), tokens = Limit.Of(200_000)),
                     bytesPerToken = BytesPerToken.Measured(bytes = 2),
+                ),
+                ModelId("openai/gpt-oss-20b") to ModelLimits(
+                    vendor = Vendor("Groq"),
+                    perMinute = WindowLimits(requests = Limit.Of(10), tokens = Limit.Of(8_000)),
+                    perDay = WindowLimits(requests = Limit.Of(100), tokens = Limit.Of(200_000)),
+                    bytesPerToken = BytesPerToken.Unmeasured,
                 ),
                 ModelId("gemini-4-hydrogen") to ModelLimits(
                     vendor = Vendor("Google"),

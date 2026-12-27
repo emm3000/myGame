@@ -3,8 +3,7 @@ package com.emm.mygame.ai.sentencefeedback.domain
 import com.emm.mygame.ai.run.domain.Completeness
 import com.emm.mygame.ai.run.domain.DatasetId
 import com.emm.mygame.ai.run.domain.ExampleId
-import com.emm.mygame.ai.run.domain.IncompleteReason
-import com.emm.mygame.ai.run.domain.RunEnd
+import com.emm.mygame.ai.run.domain.completenessOf
 
 class FeedbackReport private constructor(
     val dataset: DatasetId,
@@ -47,11 +46,3 @@ class FeedbackReport private constructor(
 }
 
 private fun Int.reaches(least: Int?): Boolean = least == null || this >= least
-
-private fun completenessOf(end: RunEnd, withoutEntry: List<ExampleId>): Completeness {
-    val stopped: IncompleteReason? = (end as? RunEnd.Stopped)?.let { IncompleteReason.RunStopped(it.failure) }
-    val missing: IncompleteReason? =
-        if (withoutEntry.isEmpty()) null else IncompleteReason.ExamplesWithoutEntry(withoutEntry)
-    val reasons: List<IncompleteReason> = listOfNotNull(stopped, missing)
-    return if (reasons.isEmpty()) Completeness.Complete else Completeness.Incomplete(reasons)
-}

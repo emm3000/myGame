@@ -1,4 +1,4 @@
-package com.emm.mygame.ai.sentencefeedback.domain
+package com.emm.mygame.ai.run.domain.reading
 
 private val straightQuotesByTypographic: Map<Char, Char> = mapOf(
     '‘' to '\'',

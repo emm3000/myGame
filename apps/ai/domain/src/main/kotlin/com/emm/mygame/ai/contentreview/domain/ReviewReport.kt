@@ -3,9 +3,8 @@ package com.emm.mygame.ai.contentreview.domain
 import com.emm.mygame.ai.run.domain.Completeness
 import com.emm.mygame.ai.run.domain.DatasetId
 import com.emm.mygame.ai.run.domain.ExampleId
-import com.emm.mygame.ai.run.domain.IncompleteReason
 import com.emm.mygame.ai.run.domain.Outcome
-import com.emm.mygame.ai.run.domain.RunEnd
+import com.emm.mygame.ai.run.domain.completenessOf
 
 class ReviewReport private constructor(
     val dataset: DatasetId,
@@ -54,19 +53,6 @@ private data class GradedExample(val label: Verdict, val grade: Grade) {
 
 private fun gradeOf(example: Example, entry: ReviewEntry?): Grade =
     if (entry == null) Grade.Unanswered else example.grade(entry.answer)
-
-private fun completenessOf(end: RunEnd, withoutEntry: List<ExampleId>): Completeness {
-    val reasons: List<IncompleteReason> = listOfNotNull(
-        stoppedReasonOf(end),
-        if (withoutEntry.isEmpty()) null else IncompleteReason.ExamplesWithoutEntry(withoutEntry),
-    )
-    return if (reasons.isEmpty()) Completeness.Complete else Completeness.Incomplete(reasons)
-}
-
-private fun stoppedReasonOf(end: RunEnd): IncompleteReason? = when (end) {
-    RunEnd.Complete -> null
-    is RunEnd.Stopped -> IncompleteReason.RunStopped(end.failure)
-}
 
 private fun anotherDataset(recordDataset: DatasetId, dataset: DatasetId): ContentReviewFailure =
     ContentReviewFailure.RecordOfAnotherDataset(recordDataset = recordDataset, dataset = dataset)

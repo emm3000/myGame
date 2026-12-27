@@ -11,6 +11,8 @@ import com.emm.mygame.ai.run.domain.WindowLimits
 
 val GPT_OSS_120B: ModelId = ModelId("openai/gpt-oss-120b")
 
+val GPT_OSS_20B: ModelId = ModelId("openai/gpt-oss-20b")
+
 val GROQ_FREE_PLAN_LIMITS: Map<String, String> =
     mapOf("x-ratelimit-limit-requests" to "1000", "x-ratelimit-limit-tokens" to "8000")
 

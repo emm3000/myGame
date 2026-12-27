@@ -41,6 +41,7 @@ sealed interface RunFailure {
         val model: ModelId,
         val usage: TokenUsage,
         val refused: RefusedGeneration? = null,
+        val requestsLeft: Long? = null,
     ) : RunFailure {
         data class RefusedGeneration(val errorCode: String?, val errorMessage: String?, val failedGeneration: String) {
             override fun toString(): String = "RefusedGeneration(errorCode=$errorCode)"

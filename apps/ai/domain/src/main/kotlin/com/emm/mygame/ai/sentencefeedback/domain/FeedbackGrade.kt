@@ -1,6 +1,7 @@
 package com.emm.mygame.ai.sentencefeedback.domain
 
 import com.emm.mygame.ai.run.domain.Outcome
+import com.emm.mygame.ai.run.domain.reading.SentenceReading
 
 enum class FeedbackGrade {
     Missed,
