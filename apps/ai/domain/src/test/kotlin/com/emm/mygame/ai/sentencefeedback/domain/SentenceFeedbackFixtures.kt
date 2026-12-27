@@ -17,6 +17,8 @@ import java.time.Instant
 
 val JFLEG_V1: DatasetId = DatasetId(name = "jfleg", version = 1)
 
+val JFLEG_V4: DatasetId = DatasetId(name = "jfleg", version = 4)
+
 const val FEEDBACK_TEMPLATE: String = "Check the sentence.\nSentence:\n{{sentence}}\n"
 
 val lowEffortParameters: ModelParameters = ModelParameters(
