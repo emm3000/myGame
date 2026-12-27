@@ -165,6 +165,10 @@ a bar of three pieces:
   Storing the steps would cost a table and a write for each, to save
   four taps.
 
+**Added 2026-12-27** (#3400): a word's page draws no lesson number, theme
+or place in the list, since the bar holds the place. *Say the whole
+sentence* is drawn on the first sentence alone.
+
 ### 4. Review
 
 - **The reviews due**: *Reviews due: N* and *Start the reviews*. With
@@ -249,6 +253,11 @@ Home's now is the reviews by then, so *Study lesson N* or, with every
 lesson studied, *Go home* turns outlined where it stands; beside *Work
 on these words* and *Go on*, which stay filled, it is outlined (#2849,
 question 1).
+
+**Added 2026-12-27** (#3399): *A sitting lives in the phone's memory, and
+a killed process ends it. The reviews opened again start a new sitting,
+whose end counts the words answered since and names those missed or
+learned since; no rating is lost.*
 
 ### 6. Me and Settings
 
@@ -377,8 +386,11 @@ How they keep the rules:
 | Me | each list's count | the words sent for the list, plus its kept count |
 | the practice of the missed words, all kept by then | the words kept back | the missed words it was opened with |
 | *Study again*, left open | its words kept back | the lesson's `keptCount`, plus the words ahead dropped since |
-| the words of a lesson, the placement | the place in the list, *Word 2 of 5* | the list's order and length |
+| the placement | the place in the list, *Word 2 of 5* | the list's order and length |
 | wherever a lesson is named by its number | the lesson's number | its place among the lessons of `GET /learner` |
+
+**Added 2026-12-27** (#3400): the words of a lesson draw no place in the
+list, so *Word 2 of 5* is the placement's alone.
 
 **Why not widen `GET /learner` instead.** Every screen reads it.
 Measured on trunk's content for a learner of `es` with 40 lessons, it

@@ -499,7 +499,8 @@ that day, #3387, #3388 and #3393.
 1. The block: the gloss, then the whole frame under *The sentence*
    (`review_comparison_frame`), in place of the gapped one.
 2. *Listen*, under the block.
-3. The prompt and the typed word, read-only, as today.
+3. The typed word, read-only. Changed 2026-12-27 (#3401): the prompt
+   leaves with the rating.
 4. The verdict's line, with the right answer of a wrong one, then *Next*.
 
 - **It is the verdict of a same sentence** (`SentenceCard.kt`), so a
@@ -685,7 +686,7 @@ section 5 was right.
 
 Added 2026-12-27: the log cannot show that as written. With every later
 frame open, 320 of the 500 words never change sentence, and the log
-records neither the frame a verdict carried nor a tap on *Listen*. What it
+records neither whether a verdict carried its frame nor a tap on *Listen*. What it
 can show is a comparison, on the words whose sentence changes: the reviews
 from before slice 3 reached the phone beside those from after it. If a
 changed sentence is missed more often after slice 3 than before it, the
