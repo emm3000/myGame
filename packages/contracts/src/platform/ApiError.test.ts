@@ -67,4 +67,24 @@ describe('ApiErrorSchema', () => {
 
     expect(ApiErrorSchema.parse(unavailable)).toEqual(unavailable)
   })
+
+  it.each(['UnknownCall', 'CallOver'])('parses %s as the kind alone', (kind) => {
+    expect(ApiErrorSchema.parse({ kind })).toEqual({ kind })
+  })
+
+  it('parses a refused reply with its fault', () => {
+    const refused = { kind: 'ReplyRefused', params: { fault: 'outOfTurn' } }
+
+    expect(ApiErrorSchema.parse(refused)).toEqual(refused)
+  })
+
+  it('parses a line that never came with the resends left', () => {
+    const unavailable = { kind: 'CallUnavailable', params: { resendsLeft: 0 } }
+
+    expect(ApiErrorSchema.parse(unavailable)).toEqual(unavailable)
+  })
+
+  it('rejects a line that never came with no count of resends', () => {
+    expect(ApiErrorSchema.safeParse({ kind: 'CallUnavailable' }).success).toBe(false)
+  })
 })

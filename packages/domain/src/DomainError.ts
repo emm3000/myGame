@@ -1,3 +1,5 @@
+import type { CallId } from '#learning/calls/domain/Call'
+import type { ReplyFault } from '#learning/calls/domain/ReplyFault'
 import type { LessonId, WordId } from '#learning/domain/Lesson'
 import type { OwnSentenceFault } from '#learning/feedback/domain/OwnSentenceFault'
 import type { PlayerId } from '#player/PlayerId'
@@ -35,6 +37,10 @@ export type DomainError =
   | { readonly kind: 'SentenceFeedbackUnavailable' }
   | { readonly kind: 'NotEnoughCallPhrases' }
   | { readonly kind: 'CallBudgetSpent'; readonly nextAt: Instant }
+  | { readonly kind: 'UnknownCall'; readonly callId: CallId }
+  | { readonly kind: 'CallOver'; readonly callId: CallId }
+  | { readonly kind: 'ReplyRefused'; readonly fault: ReplyFault }
+  | { readonly kind: 'CallUnavailable'; readonly resendsLeft: number }
   | { readonly kind: 'UnknownBand'; readonly band: number }
   | { readonly kind: 'PlacementNotOffered' }
   | { readonly kind: 'PlacementAlreadyTaken' }

@@ -45,6 +45,8 @@ const answers: Readonly<Record<SlotlessRefusalKind, RefusalAnswer>> = {
   MailNotSent: { status: 503, kind: 'MailNotSent' },
   SentenceFeedbackUnavailable: { status: 503, kind: 'SentenceFeedbackUnavailable' },
   NotEnoughCallPhrases: { status: 409, kind: 'NotEnoughCallPhrases' },
+  UnknownCall: { status: 404, kind: 'UnknownCall' },
+  CallOver: { status: 409, kind: 'CallOver' },
   NegativeDuration: internalFailure,
   FractionalDuration: internalFailure,
   InvalidMemoryCard: internalFailure,
@@ -73,6 +75,13 @@ const refusalBodyOf = (refusal: Refusal): RefusalBody => {
   switch (refusal.kind) {
     case 'OwnSentenceRefused':
       return { status: 422, body: { kind: refusal.kind, params: { fault: refusal.fault } } }
+    case 'ReplyRefused':
+      return { status: 422, body: { kind: refusal.kind, params: { fault: refusal.fault } } }
+    case 'CallUnavailable':
+      return {
+        status: 503,
+        body: { kind: refusal.kind, params: { resendsLeft: refusal.resendsLeft } },
+      }
     case 'FeedbackBudgetSpent':
     case 'CallBudgetSpent':
       return {
