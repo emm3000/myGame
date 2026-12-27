@@ -27,6 +27,8 @@ Open the address, and the screen is there: `/` is `src/app/(signed-in)/(today)/`
 `android-export/`, beside `src/`, writes the colors and the drawings of the Android app.
 The web itself never uses it.
 
+Beside the folders, `instrumentation-client.ts` is a file Next.js names. Next.js calls it each time a change of screen starts, and it notes in `shell/screenVisit.ts` that the player left.
+
 ## The files of a screen
 
 | File | What it does |
@@ -90,6 +92,7 @@ There is no `common`, `utils` or `hooks` folder.
 - **To read**, `page.tsx` calls a function of `api/readApi.ts`. A failed read draws `error.tsx`, unless the page catches it because the screen can do without that data.
 - **When the thing does not exist**, `page.tsx` returns `learn/NothingToReadScreen.tsx` in place of its own screen. For a text the player has not reached, the read gives `undefined`. A lesson has no read of its own: it is missing from the learner, or has no word to read. A page never calls Next.js's `notFound()`: Next.js would keep that screen until the address changes, even if a new read finds the thing.
 - **To send**, a component calls a function of `api/sendApi.ts` through `api/useSend.ts`. When the api accepts, the server reads the screen again, unless the component passes its own next step, such as showing a confirmation. When it refuses, the screen stays and says why. The placement also reads again after a refusal, through `placement/usePlacementSend.ts`, because the api gives no reason. The reviews do it when the refusal has a reason: see *A review*.
+- **To open another screen once the api accepts**, as `learner/useStartLesson.ts` does, the hook compares `currentVisit()` before and after the request. When the player left meanwhile, it opens nothing, even if they came back. The address alone does not tell: on a slow network it changes only when the next screen arrives, some time after the press. The server still reads the open screen again, so no screen offers a lesson already started.
 - **To use what the api sends back**, such as the verdict of a review, the function returns `SendOutcomeWith` in place of `SendOutcome`, and the component reads `outcome.reply` once it is accepted.
 - **To sign in or sign up**, a form uses `app/(signed-out)/useSendThenOpenToday.ts`. When the api accepts, it deletes the takes and loads `/` as a new page, not through the router: Next.js keeps the pages it has shown, and they belong to the previous player.
 - **To sign out**, `app/(signed-in)/me/SignOutButton.tsx` deletes the takes at the press. When the api accepts, it loads `/sign-in` as a new page, not through the router: Next.js would keep the player's pages, and Back could show them if the api stopped answering just then.

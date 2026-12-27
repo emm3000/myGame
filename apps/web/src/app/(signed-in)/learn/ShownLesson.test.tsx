@@ -3,6 +3,8 @@ import { act, fireEvent, screen, within } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
 import { lessonOf, wordsAt } from '@/learner/learnerAt.testSupport'
 import { fakeRouter } from '@/testing/fakeNavigation.testSupport'
+import { holdAnswer } from '@/testing/heldAnswer.testSupport'
+import { openTab } from '@/testing/openTab.testSupport'
 import { type FakeApi, startFakeApi } from '@/testing/startFakeApi.testSupport'
 import { openLearn, secondLessonNext, showLessonOfRow, shownLesson } from './openLearn.testSupport'
 
@@ -68,18 +70,41 @@ it('goes to the words of the lesson once it is started', async () => {
 })
 
 it('goes to the lesson it started even when another is shown before the api answers', async () => {
-  let accept = (): void => undefined
-  const answer = new Promise<Response>((resolve) => {
-    accept = () => resolve(Response.json(secondLessonNext()))
-  })
-  startWithSecondLessonNext({ startLessonAnswer: () => answer })
+  const start = holdAnswer(secondLessonNext())
+  startWithSecondLessonNext({ startLessonAnswer: start.answer })
   await openLearn()
   await study(2)
   await showLessonOfRow(3)
 
-  await act(async () => accept())
+  await start.arrive()
 
   expect(window.location.pathname).toBe('/learn/lessons/lesson-2')
+})
+
+it('opens nothing when the lesson starts after the learner left Learn', async () => {
+  const start = holdAnswer(secondLessonNext())
+  startWithSecondLessonNext({ startLessonAnswer: start.answer })
+  await openLearn()
+  await study(2)
+  await openTab('me')
+
+  await start.arrive()
+
+  expect(window.location.pathname).toBe('/me')
+})
+
+it('opens nothing when the learner showed another lesson, left Learn and came back', async () => {
+  const start = holdAnswer(secondLessonNext())
+  startWithSecondLessonNext({ startLessonAnswer: start.answer })
+  await openLearn()
+  await study(2)
+  await showLessonOfRow(3)
+  await openTab('me')
+  await openTab('learn')
+
+  await start.arrive()
+
+  expect(window.location.pathname).toBe('/learn')
 })
 
 it('has the ring and the due count read again once the lesson is started', async () => {
