@@ -96,6 +96,15 @@ describe('the learning routes', () => {
       expect([verdict.kind, 'frame' in verdict]).toEqual(['correct', false])
     })
 
+    it('leaves the frame out of a wrong recall, though its review showed one', async () => {
+      const player = await seedTheFirstRecall()
+      await readReviews(player)
+
+      const { verdict } = await answered(player, 'lesson-1-1', 'house')
+
+      expect([verdict.kind, 'frame' in verdict]).toEqual(['wrong', false])
+    })
+
     it('leaves the frame out of a right recognition, though its review showed one', async () => {
       const player = await studyLessonOne()
       const recognition = await dueReviewOf(player, 'lesson-1-5')

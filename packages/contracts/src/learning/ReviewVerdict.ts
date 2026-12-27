@@ -35,6 +35,7 @@ const CorrectVerdictSchema = RatedVerdictSchema.extend({
 
 const WrongVerdictSchema = RatedVerdictSchema.extend({
   kind: z.literal('wrong'),
+  frame: z.string().min(1).optional(),
 }).meta({ id: 'WrongVerdict' })
 
 const CloseVerdictSchema = RatedVerdictSchema.extend({
