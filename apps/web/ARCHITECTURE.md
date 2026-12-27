@@ -17,7 +17,7 @@ Open the address, and the screen is there: `/` is `src/app/(signed-in)/(today)/`
 | `account/` | The panel, the form, the confirmation line and the language switch that the account screens share |
 | `api/` | The only folder that calls `fetch` |
 | `shell/` | What surrounds every signed-in screen: the header, the ring, the navigation bar, and `KeepFresh.tsx`, which reads again when the player comes back |
-| `learner/` | What several screens draw or work out from the learner: the next review, the number of a lesson |
+| `learner/` | What several screens draw or work out from the learner: the next review, the number of a lesson, the start of a lesson that opens its words |
 | `voice/` | Listen, record, play |
 | `copy/` | The player's language, before and after signing in, and the line for each refusal |
 | `time/` | Clocks and countdowns |

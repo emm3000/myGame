@@ -3,7 +3,7 @@ import { act, fireEvent, screen, within } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
 import { learnerAt, studyLesson } from '@/learner/learnerAt.testSupport'
 import { fakeRouter } from '@/testing/fakeNavigation.testSupport'
-import { type FakeApi, reviewsDue, startFakeApi } from '@/testing/startFakeApi.testSupport'
+import { type FakeApi, startFakeApi } from '@/testing/startFakeApi.testSupport'
 import { openToday } from './openToday.testSupport'
 
 const startWithLessonToStudy = (start: Partial<FakeApi> = {}): FakeApi =>
@@ -17,18 +17,32 @@ const study = (): Promise<void> => act(async () => void fireEvent.click(studyBut
 const alreadyStudied = (): Response =>
   Response.json({ kind: 'LessonAlreadyStudied' }, { status: 409 })
 
-it('starts the lesson and draws the next step', async () => {
-  const startLesson = vi.fn((_request: unknown) => {
-    api.learner = learnerAt(reviewsDue(1, 'lesson-1'))
-    return Response.json(api.learner)
-  })
-  const api = startWithLessonToStudy({ startLessonAnswer: startLesson })
+it('starts the lesson it names', async () => {
+  const startLesson = vi.fn((_request: unknown) => Response.json(learnerAt(studyLesson(1))))
+  startWithLessonToStudy({ startLessonAnswer: startLesson })
   await openToday()
 
   await study()
 
   expect(startLesson.mock.calls).toEqual([[{ lessonId: 'lesson-1' }]])
-  expect(screen.getByRole('link', { name: es.lessonsLessonReadWords() })).toBeDefined()
+})
+
+it('goes to the words of the lesson once it is started', async () => {
+  startWithLessonToStudy()
+  await openToday()
+
+  await study()
+
+  expect(window.location.pathname).toBe('/learn/lessons/lesson-1')
+})
+
+it('has the ring and the due count read again once the lesson is started', async () => {
+  startWithLessonToStudy()
+  await openToday()
+
+  await study()
+
+  expect(fakeRouter.refresh).toHaveBeenCalledOnce()
 })
 
 it('sends one request for a double click', async () => {
@@ -45,7 +59,7 @@ it('sends one request for a double click', async () => {
   expect(studyButton().getAttribute('aria-busy')).toBe('true')
 })
 
-it('says why inside the card and keeps the screen when the api is stopped', async () => {
+it('says why inside the card and stays on Today when the api is stopped', async () => {
   const api = startWithLessonToStudy()
   await openToday()
   api.isStopped = true
@@ -56,15 +70,17 @@ it('says why inside the card and keeps the screen when the api is stopped', asyn
   expect(within(card).getByRole('alert').textContent).toBe(es.refusalUnexpected())
   expect(studyButton()).toBeDefined()
   expect(fakeRouter.refresh).not.toHaveBeenCalled()
+  expect(window.location.pathname).toBe('/')
 })
 
-it('says the lesson was already studied when the api refuses it', async () => {
+it('says the lesson was already studied and stays on Today when the api refuses it', async () => {
   startWithLessonToStudy({ startLessonAnswer: alreadyStudied })
   await openToday()
 
   await study()
 
   expect(screen.getByRole('alert').textContent).toBe(es.refusalLessonAlreadyStudied())
+  expect(window.location.pathname).toBe('/')
 })
 
 it('forgets the refusal of one lesson at the next', async () => {

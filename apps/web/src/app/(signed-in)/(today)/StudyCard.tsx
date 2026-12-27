@@ -1,6 +1,4 @@
 import type { ReactElement } from 'react'
-import { startLesson } from '@/api/sendApi'
-import { useSend } from '@/api/useSend'
 import { refusalLineOf } from '@/copy/refusalLineOf'
 import { usePlayerCopy } from '@/copy/usePlayerCopy'
 import { Button } from '@/design-system/Button'
@@ -8,6 +6,7 @@ import { FormAlert } from '@/design-system/FormAlert'
 import type { Label } from '@/design-system/Label'
 import { LabelText } from '@/design-system/LabelText'
 import { workingStateOf } from '@/design-system/workingStateOf'
+import { useStartLesson } from '@/learner/useStartLesson'
 import { StepCard } from './StepCard'
 
 export interface StudyCardProps {
@@ -18,7 +17,7 @@ export interface StudyCardProps {
 
 export function StudyCard({ title, lessonId, lessonNumber }: StudyCardProps): ReactElement {
   const { chrome, fixedCopy } = usePlayerCopy()
-  const { isSending, outcome, send } = useSend(() => startLesson(lessonId))
+  const { isSending, outcome, send } = useStartLesson(lessonId)
   const sending = chrome((catalog) => catalog.shellSending())
   return (
     <StepCard

@@ -1,7 +1,4 @@
-import { useRouter } from 'next/navigation'
 import { type ReactElement, type Ref, useId } from 'react'
-import { type SendOutcome, startLesson } from '@/api/sendApi'
-import { useSend } from '@/api/useSend'
 import { refusalLineOf } from '@/copy/refusalLineOf'
 import { usePlayerCopy } from '@/copy/usePlayerCopy'
 import { Button } from '@/design-system/Button'
@@ -10,6 +7,7 @@ import { focusTargetClass } from '@/design-system/focusTargetClass'
 import { LabelText } from '@/design-system/LabelText'
 import { workingStateOf } from '@/design-system/workingStateOf'
 import type { Lesson } from '@/learner/Lesson'
+import { useStartLesson } from '@/learner/useStartLesson'
 import { LessonTransition } from './LessonTransition'
 
 export interface ShownLessonProps {
@@ -20,18 +18,8 @@ export interface ShownLessonProps {
 
 export function ShownLesson({ lesson, number, titleRef }: ShownLessonProps): ReactElement {
   const titleId = useId()
-  const router = useRouter()
   const { chrome, fixedCopy } = usePlayerCopy()
-
-  const startThenOpen = async (): Promise<SendOutcome> => {
-    const outcome = await startLesson(lesson.id)
-    if (outcome.kind === 'accepted') {
-      router.push(`/learn/lessons/${lesson.id}`)
-    }
-    return outcome
-  }
-
-  const { isSending, outcome, send } = useSend(startThenOpen)
+  const { isSending, outcome, send } = useStartLesson(lesson.id)
   const sending = chrome((catalog) => catalog.shellSending())
   return (
     <LessonTransition lessonId={lesson.id}>
