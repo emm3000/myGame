@@ -15,10 +15,10 @@ Totals of the rows folded out of Recent. Until #1207 they were also split by the
 
 | Model:effort | PRs | MERGE | FIX FIRST checklist | FIX FIRST judgment | FIX FIRST spec |
 |---|---|---|---|---|---|
-| sonnet:low | 134 | 113 | 5 | 5 | 11 |
+| sonnet:low | 138 | 117 | 5 | 5 | 11 |
 | sonnet:medium | 7 | 5 | 0 | 2 | 0 |
 | sonnet:high | 3 | 0 | 0 | 2 | 1 |
-| opus:medium | 324 | 239 | 39 | 42 | 4 |
+| opus:medium | 341 | 250 | 41 | 46 | 4 |
 | opus:high | 1002 | 681 | 123 | 134 | 63 |
 | fable:high | 101 | 71 | 3 | 20 | 7 |
 
@@ -26,23 +26,23 @@ Totals of the rows folded out of Recent. Until #1207 they were also split by the
 
 | PR | Model:effort | First review | Cause | Rounds | Lines +/- |
 |---|---|---|---|---|---|
-| #3208 | opus:medium | MERGE |  | 2 | +24/-32 |
-| #3330 | opus:medium | FIX FIRST | judgment | 2 | +412/-10 |
-| #3332 | opus:medium | FIX FIRST | checklist | 2 | +443/-7 |
-| #3335 | sonnet:low | MERGE |  | 1 | +9/-9 |
-| #3333 | opus:medium | FIX FIRST | checklist | 2 | +3004/-204 |
-| #3337 | opus:medium | FIX FIRST | judgment | 2 | +413/-10 |
-| #3338 | opus:medium | MERGE |  | 1 | +684/-53 |
-| #3339 | opus:medium | MERGE |  | 1 | +535/-7 |
-| #3340 | opus:medium | MERGE |  | 1 | +439/-18 |
-| #3341 | opus:medium | MERGE |  | 1 | +620/-84 |
-| #3342 | opus:medium | MERGE |  | 1 | +224/-9 |
-| #3343 | opus:medium | FIX FIRST | judgment | 2 | +2048/-478 |
-| #3347 | sonnet:low | MERGE |  | 1 | +4/-4 |
-| #3348 | opus:medium | MERGE |  | 1 | +104/-4 |
-| #3350 | sonnet:low | MERGE |  | 1 | +12/-0 |
-| #3352 | sonnet:low | MERGE |  | 1 | +3/-3 |
-| #3349 | opus:medium | FIX FIRST | judgment | 2 | +427/-29 |
-| #3353 | opus:medium | MERGE |  | 1 | +275/-138 |
-| #3355 | opus:medium | MERGE |  | 1 | +1/-1 |
-| #3359 | opus:medium | MERGE |  | 1 | +150/-10 |
+| #3365 | sonnet:low | MERGE |  | 1 | +7/-7 |
+| #3366 | opus:medium | MERGE |  | 1 | +32/-23 |
+| #3373 | opus:high | FIX FIRST | judgment | 2 | +361/-2 |
+| #3374 | opus:medium | MERGE |  | 1 | +48/-28 |
+| #3375 | opus:high | FIX FIRST | judgment | 2 | +246/-7 |
+| #3379 | opus:medium | MERGE |  | 1 | +640/-9 |
+| #3380 | opus:medium | MERGE |  | 1 | +219/-58 |
+| #3384 | opus:medium | MERGE |  | 1 | +155/-10 |
+| #3386 | opus:medium | MERGE |  | 1 | +193/-1 |
+| #3387 | opus:medium | MERGE |  | 1 | +24/-3 |
+| #3388 | opus:medium | MERGE |  | 1 | +192/-31 |
+| #3392 | opus:medium | MERGE |  | 1 | +13/-12 |
+| #3393 | opus:medium | MERGE |  | 1 | +311/-41 |
+| #3394 | opus:medium | MERGE |  | 1 | +44/-36 |
+| #3395 | opus:medium | MERGE |  | 1 | +31/-22 |
+| #3398 | opus:medium | MERGE |  | 1 | +70/-9 |
+| #3403 | opus:medium | MERGE |  | 1 | +197/-12 |
+| #3404 | opus:medium | MERGE |  | 1 | +222/-119 |
+| #3405 | opus:medium | MERGE |  | 1 | +281/-59 |
+| #3406 | sonnet:low | MERGE |  | 1 | +47/-29 |
