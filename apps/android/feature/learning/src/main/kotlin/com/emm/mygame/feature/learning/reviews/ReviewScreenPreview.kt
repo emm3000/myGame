@@ -54,6 +54,7 @@ private val previewRecall: ReviewUiState.ReviewCard.Recall = ReviewUiState.Revie
     typed = "h",
     hint = ReviewHint(words = listOf(ReviewHintWord(firstLetter = "h", letterCount = 4))),
     openSpan = 1,
+    listen = previewListen,
 )
 
 private val previewSentence: ReviewUiState.ReviewCard.Sentence = ReviewUiState.ReviewCard.Sentence(
@@ -97,6 +98,7 @@ private val previewUnitRecall: ReviewUiState.ReviewCard.Recall = ReviewUiState.R
         ),
     ),
     openSpan = null,
+    listen = previewListen,
 )
 
 private val previewWithheldRecognition: ReviewUiState.ReviewCard.Recognition = previewRecognition.copy(
@@ -160,6 +162,10 @@ private class ReviewUiStates : PreviewParameterProvider<ReviewUiState> {
         previewReviewing.copy(
             card = previewRecall.copy(typed = "house", hint = null),
             step = ReviewUiState.ReviewStep.Wrong(correct = "home"),
+        ),
+        previewReviewing.copy(
+            card = previewRecall.copy(typed = "house", hint = null),
+            step = ReviewUiState.ReviewStep.Wrong(correct = "home", frame = "She goes home at six."),
         ),
         previewReviewing.copy(step = ReviewUiState.ReviewStep.Unreachable),
         previewReviewing.copy(isBackInDoubt = true),

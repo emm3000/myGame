@@ -74,6 +74,7 @@ class ReviewLanguageTest {
             typed = "",
             hint = null,
             openSpan = null,
+            listen = quietListen,
         ),
     )
 

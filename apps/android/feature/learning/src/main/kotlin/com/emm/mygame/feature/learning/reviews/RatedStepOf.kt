@@ -18,5 +18,8 @@ internal fun ratedStepOf(
         },
         frame = verdict.frame,
     )
-    is ReviewVerdict.Wrong -> ReviewUiState.ReviewStep.Wrong(correct = correctFormOf(card, verdict))
+    is ReviewVerdict.Wrong -> ReviewUiState.ReviewStep.Wrong(
+        correct = correctFormOf(card, verdict),
+        frame = verdict.frame,
+    )
 }

@@ -23,6 +23,7 @@ internal fun reviewCardOf(
         typed = "",
         hint = null,
         openSpan = null,
+        listen = listen,
     )
     is DueReview.Sentence -> ReviewUiState.ReviewCard.Sentence(
         wordId = review.wordId,

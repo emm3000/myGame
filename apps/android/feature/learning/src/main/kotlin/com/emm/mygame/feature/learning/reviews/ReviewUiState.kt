@@ -59,8 +59,19 @@ sealed interface ReviewUiState {
         val isWritable: Boolean
             get() = step != ReviewStep.Checking && !isRated
 
-        val matchedFrame: String?
-            get() = (step as? ReviewStep.Correct)?.frame
+        val verdictFrame: String?
+            get() = when (step) {
+                is ReviewStep.Correct -> step.frame
+                is ReviewStep.Wrong -> step.frame
+                ReviewStep.Answering,
+                ReviewStep.Checking,
+                ReviewStep.Hinting,
+                ReviewStep.NearMiss,
+                is ReviewStep.Refused,
+                ReviewStep.Unreachable,
+                ReviewStep.Close,
+                -> null
+            }
 
         val isHeardFirst: Boolean
             get() = !isRated && (card as? ReviewCard.Recognition)?.isShown == false
@@ -106,6 +117,7 @@ sealed interface ReviewUiState {
             val typed: String,
             override val hint: ReviewHint?,
             override val openSpan: Int?,
+            val listen: ListenState,
         ) : ReviewCard {
 
             override val shownAnswer: String
@@ -163,7 +175,7 @@ sealed interface ReviewUiState {
 
         data object Close : ReviewStep
 
-        data class Wrong(val correct: String) : ReviewStep
+        data class Wrong(val correct: String, val frame: String? = null) : ReviewStep
     }
 
     data class RetainedLesson(val number: Int?, val words: List<String>)

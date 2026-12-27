@@ -84,8 +84,12 @@ private fun sentenceComparisonOf(
 internal fun WireReviewVerdict.toReviewVerdict(): ReviewVerdict = when (this) {
     is WireReviewVerdict.NearmissWrapper -> ReviewVerdict.NearMiss
     is WireReviewVerdict.CorrectWrapper -> value.toCorrect()
-    is WireReviewVerdict.WrongWrapper ->
-        ReviewVerdict.Wrong(word = value.word, gloss = value.gloss, dueAt = value.dueAt.toKotlinInstant())
+    is WireReviewVerdict.WrongWrapper -> ReviewVerdict.Wrong(
+        word = value.word,
+        gloss = value.gloss,
+        dueAt = value.dueAt.toKotlinInstant(),
+        frame = value.frame,
+    )
     is WireReviewVerdict.ComparisonWrapper -> ReviewVerdict.Comparison(
         sentenceComparisonOf(word = value.word, frame = value.frame, typed = value.typed),
     )

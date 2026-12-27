@@ -285,6 +285,7 @@ class ReviewScreenTest {
             typed = typed,
             hint = hint,
             openSpan = null,
+            listen = quietListen,
         ),
         step = step,
         isDealtFromStack = false,

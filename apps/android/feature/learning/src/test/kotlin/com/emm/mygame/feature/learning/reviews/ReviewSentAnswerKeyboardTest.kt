@@ -236,6 +236,7 @@ class ReviewSentAnswerKeyboardTest {
             typed = typed,
             hint = null,
             openSpan = null,
+            listen = quietListen,
         ),
         step = ReviewUiState.ReviewStep.Answering,
         isDealtFromStack = false,
@@ -248,6 +249,7 @@ class ReviewSentAnswerKeyboardTest {
         typed = "",
         hint = null,
         openSpan = null,
+        listen = quietListen,
     )
 
     private val writtenSentence: ReviewUiState.Reviewing =

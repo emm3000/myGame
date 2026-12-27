@@ -1,5 +1,6 @@
 package com.emm.mygame.feature.learning.reviews.sentence
 
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.hasText
@@ -40,6 +41,12 @@ class SentenceListenScreenTest {
 
     private val sameSentence: ReviewUiState.ReviewStep =
         ReviewUiState.ReviewStep.Correct(retainedLesson = null, frame = WHOLE_FRAME)
+
+    private val rightRecall: ReviewUiState.ReviewStep =
+        ReviewUiState.ReviewStep.Correct(retainedLesson = null, frame = RECALLED_FRAME)
+
+    private val missedRecall: ReviewUiState.ReviewStep =
+        ReviewUiState.ReviewStep.Wrong(correct = "home", frame = RECALLED_FRAME)
 
     @Test
     fun `a comparison offers Listen as a named button`() {
@@ -145,11 +152,76 @@ class SentenceListenScreenTest {
     }
 
     @Test
-    fun `a recall's verdict offers no Listen`() {
-        val recalled: ReviewUiState.ReviewCard = reviewCardOf(homeRecall, quietListen)
-        draw(recallingSentence(stage = comparedStage, step = rightAnswer).copy(card = recalled))
+    fun `a right recall's verdict draws the whole frame in place of the gapped one`() {
+        draw(recalled(step = rightRecall))
 
+        composeRule.onNode(hasText("La frase") and hasText(RECALLED_FRAME)).performScrollTo().assertIsDisplayed()
+        composeRule.onNode(hasText(RECALL_GAP, substring = true)).assertDoesNotExist()
+    }
+
+    @Test
+    fun `a missed recall's verdict draws the whole frame in place of the gapped one`() {
+        draw(recalled(step = missedRecall))
+
+        composeRule.onNode(hasText("La frase") and hasText(RECALLED_FRAME)).performScrollTo().assertIsDisplayed()
+        composeRule.onNode(hasText(RECALL_GAP, substring = true)).assertDoesNotExist()
+    }
+
+    @Test
+    fun `a recall's verdict offers Listen`() {
+        draw(recalled(step = rightRecall))
+
+        composeRule.onNode(hasText(LISTEN) and isButton).performScrollTo().performClick()
+
+        assertEquals(listOf<ReviewIntent>(ReviewIntent.ListenTapped), intents)
+    }
+
+    @Test
+    fun `Listen stands between a recall's frame and its typed word`() {
+        draw(recalled(step = missedRecall))
+
+        val drawnTops: List<Float> = listOf(
+            hasText(RECALLED_FRAME),
+            hasText(LISTEN) and isButton,
+            hasText("house"),
+            hasText("Siguiente"),
+        ).map { matcher: SemanticsMatcher -> composeRule.onNode(matcher).fetchSemanticsNode().positionInRoot.y }
+
+        assertEquals(drawnTops.sorted(), drawnTops)
+    }
+
+    @Test
+    fun `a phone with no voice draws a recall's frame with Listen blocked by its reason`() {
+        draw(recalled(step = rightRecall, listen = mutedListen))
+
+        composeRule.onNode(hasText(RECALLED_FRAME)).assertExists()
+        composeRule.onNode(hasText(LISTEN) and hasStateDescription(NO_VOICE)).assertExists()
+    }
+
+    @Test
+    fun `a recall's verdict with no frame keeps the gapped one`() {
+        draw(recalled(step = rightAnswer))
+
+        composeRule.onNode(hasText(RECALL_GAP, substring = true)).assertExists()
+        composeRule.onNodeWithText("La frase").assertDoesNotExist()
         composeRule.onNodeWithText(LISTEN).assertDoesNotExist()
+    }
+
+    @Test
+    fun `a recall that slips once keeps its gap with no Listen`() {
+        draw(recalled(step = ReviewUiState.ReviewStep.NearMiss))
+
+        composeRule.onNode(hasText(RECALL_GAP, substring = true)).assertExists()
+        composeRule.onNodeWithText(LISTEN).assertDoesNotExist()
+    }
+
+    private fun recalled(
+        step: ReviewUiState.ReviewStep,
+        listen: ReviewUiState.ListenState = quietListen,
+    ): ReviewUiState.Reviewing {
+        val recall: ReviewUiState.ReviewCard.Recall =
+            reviewCardOf(homeRecall, listen) as ReviewUiState.ReviewCard.Recall
+        return recallingSentence(stage = comparedStage, step = step).copy(card = recall.copy(typed = "house"))
     }
 
     private fun writing(
@@ -178,5 +250,9 @@ class SentenceListenScreenTest {
         const val LISTEN: String = "Escuchar"
 
         const val WHOLE_FRAME: String = "When do you go home?"
+
+        const val RECALLED_FRAME: String = "She goes home at six."
+
+        const val RECALL_GAP: String = "She goes ___ at six."
     }
 }

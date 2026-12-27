@@ -177,6 +177,7 @@ class ReviewSupportScreenTest {
             typed = "",
             hint = null,
             openSpan = openSpan,
+            listen = quietListen,
         ),
         step = ReviewUiState.ReviewStep.Answering,
         isDealtFromStack = false,

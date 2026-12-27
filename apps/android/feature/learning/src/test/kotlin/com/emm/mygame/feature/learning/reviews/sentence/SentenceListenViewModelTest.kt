@@ -49,6 +49,17 @@ class SentenceListenViewModelTest {
         frame = WHOLE_FRAME,
     )
 
+    private val rightRecall: ReviewVerdict = ReviewVerdict.Correct(
+        word = "home",
+        gloss = "casa",
+        dueAt = firstReadAt,
+        retainedLesson = null,
+        frame = RECALLED_FRAME,
+    )
+
+    private val missedRecall: ReviewVerdict =
+        ReviewVerdict.Wrong(word = "home", gloss = "casa", dueAt = firstReadAt, frame = RECALLED_FRAME)
+
     @Test
     fun `Listen at a comparison says the frame alone, its spans joined as the api sent them`() = runTest {
         val viewModel: ReviewViewModel = reviewOf(waitingComparison)
@@ -300,20 +311,114 @@ class SentenceListenViewModelTest {
         write(viewModel, SAME_SENTENCE)
         check(viewModel, sameSentence)
 
-        assertEquals(WHOLE_FRAME, reviewingOf(viewModel).matchedFrame)
+        assertEquals(WHOLE_FRAME, reviewingOf(viewModel).verdictFrame)
         assertFalse("Listen is offered", listenOf(viewModel).canListen)
     }
 
     @Test
-    fun `a recall's verdict says nothing`() = runTest {
-        val viewModel: ReviewViewModel = reviewOf(homeRecall)
-        viewModel.onIntent(ReviewIntent.AnswerChanged("home"))
-        check(viewModel, correct)
+    fun `a right recall's verdict says its whole frame alone`() = runTest {
+        val viewModel: ReviewViewModel = recalled("home", rightRecall)
+
+        listen(viewModel)
+
+        assertTrue("the recall is not rated", reviewingOf(viewModel).isRated)
+        assertEquals(listOf(listOf(RECALLED_FRAME)), speakingVoice.said)
+    }
+
+    @Test
+    fun `a missed recall's verdict says its whole frame alone`() = runTest {
+        val viewModel: ReviewViewModel = recalled("house", missedRecall)
+
+        listen(viewModel)
+
+        assertTrue("the recall is not rated", reviewingOf(viewModel).isRated)
+        assertEquals(listOf(listOf(RECALLED_FRAME)), speakingVoice.said)
+    }
+
+    @Test
+    fun `a recall's verdict says nothing by itself`() = runTest {
+        val viewModel: ReviewViewModel = recalled("home", rightRecall)
+
+        assertEquals(RECALLED_FRAME, reviewingOf(viewModel).verdictFrame)
+        assertEquals(emptyList<List<String>>(), speakingVoice.said)
+    }
+
+    @Test
+    fun `a recall's verdict with no frame says nothing`() = runTest {
+        val viewModel: ReviewViewModel = recalled("home", correct)
 
         listen(viewModel)
 
         assertTrue("the recall is not rated", reviewingOf(viewModel).isRated)
         assertEquals(emptyList<List<String>>(), speakingVoice.said)
+    }
+
+    @Test
+    fun `a recall says nothing while it waits for its answer`() = runTest {
+        val viewModel: ReviewViewModel = reviewOf(homeRecall)
+        viewModel.onIntent(ReviewIntent.AnswerChanged("home"))
+
+        listen(viewModel)
+
+        assertEquals(emptyList<List<String>>(), speakingVoice.said)
+    }
+
+    @Test
+    fun `a recall that slips once says nothing`() = runTest {
+        val viewModel: ReviewViewModel = reviewOf(homeRecall)
+        viewModel.onIntent(ReviewIntent.AnswerChanged("hoem"))
+        viewModel.onIntent(ReviewIntent.CheckTapped)
+        learning.answerReview(ReviewAnswerResult.Answered(ReviewVerdict.NearMiss))
+        runCurrent()
+
+        listen(viewModel)
+
+        assertEquals(ReviewUiState.ReviewStep.NearMiss, reviewingOf(viewModel).step)
+        assertEquals(emptyList<List<String>>(), speakingVoice.said)
+    }
+
+    @Test
+    fun `Listen is drawn sounding while the voice says a recall's frame`() = runTest {
+        val viewModel: ReviewViewModel = recalled("home", rightRecall)
+
+        startListening(viewModel)
+
+        assertTrue("Listen is drawn quiet", recallListenOf(viewModel).isSounding)
+    }
+
+    @Test
+    fun `a voice that fails to start blocks Listen at a recall's verdict`() = runTest {
+        val viewModel: ReviewViewModel = recalled("home", rightRecall)
+
+        speakingVoice.hold(canSpeak = false)
+        runCurrent()
+
+        assertFalse("Listen is offered", recallListenOf(viewModel).canListen)
+    }
+
+    @Test
+    fun `the next card stops the voice of a recall`() = runTest {
+        val viewModel: ReviewViewModel = recalled("home", rightRecall, next = homeSentence)
+        startListening(viewModel)
+        assertTrue("the voice is silent before the next card", speakingVoice.isSpeaking)
+
+        viewModel.onIntent(ReviewIntent.NextTapped)
+        runCurrent()
+
+        assertTrue("the next card is not dealt", reviewingOf(viewModel).card is ReviewUiState.ReviewCard.Sentence)
+        assertFalse("the voice still speaks", speakingVoice.isSpeaking)
+    }
+
+    private fun TestScope.recalled(
+        typed: String,
+        verdict: ReviewVerdict,
+        next: DueReview = homeRecall,
+    ): ReviewViewModel {
+        val viewModel: ReviewViewModel = reviewOf(homeRecall)
+        viewModel.onIntent(ReviewIntent.AnswerChanged(typed))
+        viewModel.onIntent(ReviewIntent.CheckTapped)
+        rate(verdict, next)
+        return viewModel
     }
 
     private fun TestScope.reviewOf(due: DueReview, voice: FakePhoneVoice = speakingVoice): ReviewViewModel {
@@ -358,11 +463,16 @@ class SentenceListenViewModelTest {
     private fun listenOf(viewModel: ReviewViewModel): ReviewUiState.ListenState =
         (reviewingOf(viewModel).card as ReviewUiState.ReviewCard.Sentence).listen
 
+    private fun recallListenOf(viewModel: ReviewViewModel): ReviewUiState.ListenState =
+        (reviewingOf(viewModel).card as ReviewUiState.ReviewCard.Recall).listen
+
     private fun reviewingOf(viewModel: ReviewViewModel): ReviewUiState.Reviewing =
         viewModel.state.value as ReviewUiState.Reviewing
 
     private companion object {
         const val WHOLE_FRAME: String = "When do you go home?"
+
+        const val RECALLED_FRAME: String = "She goes home at six."
 
         const val SAME_SENTENCE: String = "when do you go home"
     }

@@ -150,6 +150,7 @@ class ReviewEndScreenTest {
             typed = "home",
             hint = null,
             openSpan = null,
+            listen = quietListen,
         ),
         step = ReviewUiState.ReviewStep.Correct(
             retainedLesson = ReviewUiState.RetainedLesson(number = 2, words = listOf("home", "school")),

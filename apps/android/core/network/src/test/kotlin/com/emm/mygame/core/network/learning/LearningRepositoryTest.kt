@@ -308,6 +308,18 @@ class LearningRepositoryTest {
     }
 
     @Test
+    fun `a wrong verdict carries the frame its recall showed`() = runTest {
+        api.enqueue(json(200, answerOf(WRONG_WITH_ITS_FRAME)))
+
+        val result: ReviewAnswerResult = learning().answer(WordId("lesson-1-1"), "house")
+
+        assertEquals(
+            "She goes home at six.",
+            ((result as ReviewAnswerResult.Answered).verdict as ReviewVerdict.Wrong).frame,
+        )
+    }
+
+    @Test
     fun `answers the review refusal the api names`() = runTest {
         val refusals: Map<String, ReviewRefusal> = mapOf(
             "ReviewNotDue" to ReviewRefusal.ReviewNotDue,
@@ -424,6 +436,9 @@ class LearningRepositoryTest {
         const val WRONG: String =
             """{"kind":"wrong","word":"home","gloss":"casa","dueAt":"2026-11-10T09:11:00.000Z",""" +
                 """"stableWordCount":9,"retainedWordCount":0}"""
+        const val WRONG_WITH_ITS_FRAME: String =
+            """{"kind":"wrong","word":"home","gloss":"casa","dueAt":"2026-11-10T09:11:00.000Z",""" +
+                """"stableWordCount":9,"retainedWordCount":0,"frame":"She goes home at six."}"""
     }
 }
 
