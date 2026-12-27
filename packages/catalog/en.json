@@ -201,7 +201,6 @@
   "android.learning.review_unreachable": "We could not reach the server. Try again in a moment.",
   "android.learning.review_waiting": "Sending…",
   "android.learning.review_wrong": "That is not correct.",
-  "android.learning.review_yours": "Your answer: {answer}",
   "android.learning.talk_about": "Talk about this:",
   "android.learning.talk_another": "Talk about something else",
   "android.learning.talk_bug_opening": "So, there's a bug in…",

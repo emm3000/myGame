@@ -81,8 +81,6 @@ sealed interface ReviewUiState {
 
         val wordId: WordId
 
-        val shownAnswer: String?
-
         val openSpan: Int?
 
         val hint: ReviewHint?
@@ -99,9 +97,6 @@ sealed interface ReviewUiState {
             val isShown: Boolean,
             val listen: ListenState,
         ) : ReviewCard {
-
-            override val shownAnswer: String?
-                get() = choices.firstOrNull { choice: ReviewChoice -> choice.id == chosen }?.gloss
 
             override val hint: ReviewHint?
                 get() = null
@@ -120,9 +115,6 @@ sealed interface ReviewUiState {
             val listen: ListenState,
         ) : ReviewCard {
 
-            override val shownAnswer: String
-                get() = typed
-
             override val isHintable: Boolean
                 get() = true
         }
@@ -137,9 +129,6 @@ sealed interface ReviewUiState {
             val stage: SentenceStage,
             val listen: ListenState,
         ) : ReviewCard {
-
-            override val shownAnswer: String?
-                get() = null
 
             override val isHintable: Boolean
                 get() = stage !is SentenceStage.Compared

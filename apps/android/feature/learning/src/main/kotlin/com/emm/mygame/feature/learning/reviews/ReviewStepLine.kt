@@ -166,18 +166,10 @@ private fun WrongLine(card: ReviewUiState.ReviewCard, correct: String, modifier:
         modifier = modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
     ) {
         VerdictLine(icon = MyGameIcons.cross, tag = WRONG_ICON, text = fixedCopyResource(wrongLineOf(card)))
-        card.shownAnswer?.let { answer: String ->
-            MyGameText(
-                text = withAnswer(fixedCopyResource(R.string.review_yours, "answer" to answer), card.spoken(answer)),
-                style = MyGameTypography.body,
-                color = MyGameTheme.colors.ink,
-            )
-        }
         MyGameText(
             text = withAnswer(
                 line = fixedCopyResource(R.string.review_correct_form, "answer" to correct),
                 answer = card.spoken(correct),
-                weight = FontWeight.Bold,
             ),
             style = MyGameTypography.body,
             color = MyGameTheme.colors.ink,
@@ -208,13 +200,12 @@ private fun ReviewUiState.ReviewCard.spoken(answer: String): AnnotatedString = w
     is ReviewUiState.ReviewCard.Recall, is ReviewUiState.ReviewCard.Sentence -> AnnotatedString(answer)
 }
 
-private fun withAnswer(line: String, answer: AnnotatedString, weight: FontWeight? = null): AnnotatedString =
-    buildAnnotatedString {
-        val start: Int = line.lastIndexOf(answer.text)
-        append(line.substring(0, start))
-        withStyle(SpanStyle(fontWeight = weight)) { append(answer) }
-        append(line.substring(start + answer.length))
-    }
+private fun withAnswer(line: String, answer: AnnotatedString): AnnotatedString = buildAnnotatedString {
+    val start: Int = line.lastIndexOf(answer.text)
+    append(line.substring(0, start))
+    withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(answer) }
+    append(line.substring(start + answer.length))
+}
 
 private fun ReviewRefusal.asksForAReread(): Boolean = when (this) {
     ReviewRefusal.ReviewNotDue,

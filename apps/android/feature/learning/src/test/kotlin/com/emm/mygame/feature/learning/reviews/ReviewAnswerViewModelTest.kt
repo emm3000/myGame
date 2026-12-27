@@ -151,7 +151,7 @@ class ReviewAnswerViewModelTest {
             viewModel.onIntent(ReviewIntent.CheckTapped)
             val rated: ReviewUiState.Reviewing = awaitStep { it is ReviewUiState.ReviewStep.Wrong }
             assertEquals(ReviewUiState.ReviewStep.Wrong(correct = "home"), rated.step)
-            assertEquals("house", rated.card.shownAnswer)
+            assertEquals("house", (rated.card as ReviewUiState.ReviewCard.Recall).typed)
         }
     }
 
@@ -171,7 +171,7 @@ class ReviewAnswerViewModelTest {
             viewModel.onIntent(ReviewIntent.CheckTapped)
             val rated: ReviewUiState.Reviewing = awaitStep { it is ReviewUiState.ReviewStep.Wrong }
             assertEquals(ReviewUiState.ReviewStep.Wrong(correct = "escuela"), rated.step)
-            assertEquals("dinero", rated.card.shownAnswer)
+            assertEquals(ChoiceId("0a1b2c3d"), (rated.card as ReviewUiState.ReviewCard.Recognition).chosen)
         }
     }
 }

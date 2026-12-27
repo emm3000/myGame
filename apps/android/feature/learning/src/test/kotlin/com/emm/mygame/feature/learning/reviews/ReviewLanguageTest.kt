@@ -183,9 +183,9 @@ class ReviewLanguageTest {
     fun `draws a wrong verdict in Spanish for an es player in the English phase`() {
         show(englishPhase, wrong)
 
-        assertDrawn("No es correcto.", "Tu respuesta: house", "La correcta: home")
+        assertDrawn("No es correcto.", "La correcta: home")
         assertDrawn("Esta palabra volverá en unos minutos.", "Siguiente")
-        assertNotDrawn("That is not correct.", "Your answer: house", "Next")
+        assertNotDrawn("That is not correct.", "The right answer: home", "Next")
     }
 
     @Test

@@ -263,10 +263,9 @@ class ReviewLookTest {
     }
 
     @Test
-    fun `sets the player's answer and the word's return in ink`() {
+    fun `sets the word's return in ink`() {
         draw(wrongRecall)
 
-        assertEquals(colors.ink, styleOf("Tu respuesta: house").color)
         assertEquals(colors.ink, styleOf("Esta palabra volverá en unos minutos.").color)
     }
 

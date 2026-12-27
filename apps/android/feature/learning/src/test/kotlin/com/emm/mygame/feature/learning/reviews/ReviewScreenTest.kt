@@ -115,10 +115,9 @@ class ReviewScreenTest {
     }
 
     @Test
-    fun `draws the typed form beside the correct one after a wrong recall`() {
+    fun `draws the right form after a wrong recall`() {
         draw(recalling(step = ReviewUiState.ReviewStep.Wrong(correct = "home"), typed = "house"))
 
-        composeRule.onNodeWithText("Tu respuesta: house").assertIsDisplayed()
         composeRule.onNodeWithText("La correcta: home").assertIsDisplayed()
     }
 
@@ -178,7 +177,7 @@ class ReviewScreenTest {
     }
 
     @Test
-    @Config(qualifiers = "+w360dp-h480dp")
+    @Config(qualifiers = "+w360dp-h400dp")
     fun `a new card opens at the top of the review`() {
         val shown: MutableState<ReviewUiState> =
             mutableStateOf(recalling(step = ReviewUiState.ReviewStep.Wrong(correct = "home"), typed = "house"))
@@ -196,7 +195,7 @@ class ReviewScreenTest {
     }
 
     @Test
-    @Config(qualifiers = "+w360dp-h480dp")
+    @Config(qualifiers = "+w360dp-h400dp")
     fun `a returning word opens at the top of the review`() {
         val missed: ReviewUiState.Reviewing =
             recalling(step = ReviewUiState.ReviewStep.Wrong(correct = "home"), typed = "house")
