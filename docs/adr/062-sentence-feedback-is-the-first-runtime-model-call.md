@@ -1174,5 +1174,6 @@ And two measures that were weighed:
 - **Section 4's bar**, for the run over `jfleg-v4`: the table above. The bars of `jfleg-v1` to `jfleg-v3` stand as the bars their runs were read against.
 - **The note of 2026-12-11**: its *After `jfleg-v3` it holds 14 unread `natural` sentences* is where `jfleg-v4` takes them. Its rule on second looks stands, read with this note's three counts.
 - **PRD S26 and `CONTEXT.md`** (*Sentence feedback*), in this pull request.
+- **Slice 4 of this note**: `apps/backend` does not change with the others. It is practice, no client calls it, and it may lag (ADR 069, amendment of 2026-12-20), so it goes on answering the correction until it catches up.
 
 Until slice 4 lands, the code and the rule files go on saying what trunk holds. Everything else stands.
