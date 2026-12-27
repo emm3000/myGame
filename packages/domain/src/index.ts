@@ -37,6 +37,14 @@ export type { StoredScaffold } from '#account/domain/StoredScaffold'
 export { sessionExpiryFrom, sessionLifetimeSeconds } from '#account/domain/sessionExpiryFrom'
 export type { LessonLibrary, LessonTopic, ShelvedLesson } from '#content/domain/LessonLibrary'
 export {
+  type CallLearner,
+  type CallPhrases,
+  callPhrasesOf,
+} from '#learning/calls/domain/callPhrasesOf'
+export { isLastLine } from '#learning/calls/domain/isLastLine'
+export { isUnitSaid } from '#learning/calls/domain/isUnitSaid'
+export type { Story, StoryUnit } from '#learning/calls/domain/Story'
+export {
   StartLesson,
   type StartLessonCommand,
   type StartLessonDependencies,

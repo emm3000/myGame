@@ -1,4 +1,4 @@
-import type { GrammarContent, TextsContent } from '@mygame/contracts'
+import type { GrammarContent, StoryContent, TextsContent } from '@mygame/contracts'
 import type { LaterFrame } from '@mygame/domain'
 import type { LexiconEntry } from '../infrastructure/json/readLessonContentFiles'
 import type { GateContent } from './GateContent'
@@ -15,6 +15,7 @@ type ContentParts = {
   readonly forms: ReadonlyMap<string, ReadonlySet<string>>
   readonly englishMessages: Readonly<Record<string, string>>
   readonly texts: ReadonlyArray<RunningText>
+  readonly story: StoryContent
 }
 
 type EntryExtra = Partial<Omit<LexiconEntry, 'frames'>> & {
@@ -193,6 +194,11 @@ const lessonOneParts = (): ContentParts => ({
   forms: fixtureForms(),
   englishMessages: {},
   texts: [],
+  story: {
+    id: 'food-at-home',
+    firstLine: 'We are at school.',
+    units: [{ wordId: 'lesson-1-1', forms: ['home', 'homes'], allowsWordsBetween: false }],
+  },
 })
 
 export const contentOf = (overrides: Partial<ContentParts> = {}): GateContent => {
@@ -221,6 +227,7 @@ export const contentOf = (overrides: Partial<ContentParts> = {}): GateContent =>
     englishMessages: parts.englishMessages,
     spokenRanks: new Map(),
     texts: [...parts.texts],
+    story: parts.story,
   }
 }
 
