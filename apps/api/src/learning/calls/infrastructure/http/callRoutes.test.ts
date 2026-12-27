@@ -122,6 +122,15 @@ describe('the call routes', () => {
     expect(await storedCalls()).toEqual([expect.objectContaining({ id: callId })])
   })
 
+  it('simultaneous Answers all succeed and leave one call', async () => {
+    await holdCards(everyPhrase)
+
+    const responses = await Promise.all(Array.from({ length: 6 }, () => answerCall()))
+
+    expect(responses.map(({ status }) => status)).toEqual([200, 200, 200, 200, 200, 200])
+    expect(await storedCalls()).toHaveLength(1)
+  })
+
   it('Answer asks for another phrase when one has come near its review since the offer', async () => {
     await holdCards([findOut], 1)
     await holdCards([comeUp, turnOut, endUp])
