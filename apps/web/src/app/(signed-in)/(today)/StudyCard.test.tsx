@@ -1,5 +1,5 @@
 import { es } from '@mygame/catalog'
-import { act, fireEvent, screen, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
 import { onRouterTransitionStart } from '@/instrumentation-client'
 import { learnerAt, studyLesson } from '@/learner/learnerAt.testSupport'
@@ -62,6 +62,20 @@ it('opens nothing when the lesson starts after the learner left Today and came b
   await start.arrive()
 
   expect(window.location.pathname).toBe('/')
+})
+
+it('opens nothing when the lesson starts after the learner pressed Back', async () => {
+  const start = holdAnswer(learnerAt(studyLesson(1)))
+  startWithLessonToStudy({ startLessonAnswer: start.answer })
+  fakeRouter.push('/me')
+  await openToday()
+  await study()
+  await act(async () => window.history.back())
+  await waitFor(() => expect(window.location.pathname).toBe('/me'))
+
+  await start.arrive()
+
+  expect(window.location.pathname).toBe('/me')
 })
 
 it('opens nothing when the lesson starts while the screen of another tab is still on its way', async () => {
