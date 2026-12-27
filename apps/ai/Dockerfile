@@ -11,7 +11,7 @@ USER 10001
 ENV PORT=8080
 EXPOSE 8080
 ENTRYPOINT ["java", "-Xmx256m", "-jar", "myGame-ai.jar", "serve", \
-    "--prompt", "sentence-feedback-1", "--model", "openai/gpt-oss-120b", \
+    "--prompt", "sentence-feedback-3", "--model", "openai/gpt-oss-120b", \
     "--cap-requests", "30", "--cap-tokens", "45000", \
     "--max-completion-tokens", "512", "--reasoning-effort", "low", \
     "--seed", "7", "--temperature", "0", "--top-p", "1"]

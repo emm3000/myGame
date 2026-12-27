@@ -105,7 +105,7 @@ class SentenceFeedbackRouteTest {
         val expected: JsonNode = json.readTree(
             """
             {"kind": "corrected", "correction": "I like coffee.", "modelId": "openai/gpt-oss-120b",
-             "promptId": "sentence-feedback-1", "servedModel": "openai/gpt-oss-120b",
+             "promptId": "sentence-feedback-3", "servedModel": "openai/gpt-oss-120b",
              "promptTokens": 250, "cachedTokens": 128, "completionTokens": 50}
             """.trimIndent(),
         )

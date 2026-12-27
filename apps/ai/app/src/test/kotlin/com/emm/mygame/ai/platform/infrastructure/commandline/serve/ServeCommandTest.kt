@@ -30,7 +30,7 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
 private val servedFlags: List<String> = listOf(
-    "--prompt", "sentence-feedback-1",
+    "--prompt", "sentence-feedback-3",
     "--model", "openai/gpt-oss-120b",
     "--cap-requests", "30",
     "--cap-tokens", "45000",
@@ -108,9 +108,9 @@ class ServeCommandTest {
 
         val printed: String = scene.output.toString()
 
-        assertTrue(printed.contains("serving openai/gpt-oss-120b with the prompt sentence-feedback-1"), printed)
+        assertTrue(printed.contains("serving openai/gpt-oss-120b with the prompt sentence-feedback-3"), printed)
         assertTrue(printed.contains("cap 30 requests and 45000 tokens"), printed)
-        assertTrue(printed.contains("a request with 200 one-byte characters: 1368 tokens"), printed)
+        assertTrue(printed.contains("a request with 200 one-byte characters: 1443 tokens"), printed)
     }
 
     @Test
@@ -120,7 +120,7 @@ class ServeCommandTest {
         val exit: Int = scene.command.run(withFlag("--max-completion-tokens", "1000"))
 
         assertEquals(1, exit)
-        assertTrue(scene.errors.toString().contains("LongestRequestPastMost(most=1856, bound=1500)"))
+        assertTrue(scene.errors.toString().contains("LongestRequestPastMost(most=1931, bound=1500)"))
         assertEquals(1L, scene.lifetime.listening.count)
     }
 
