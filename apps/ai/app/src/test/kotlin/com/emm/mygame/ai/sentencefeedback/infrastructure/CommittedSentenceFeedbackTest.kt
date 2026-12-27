@@ -315,6 +315,7 @@ private fun FeedbackDataset.idsSharedWith(earlier: List<FeedbackDataset>): List<
 
 private fun FeedbackDataset.idsOfSentencesSharedWith(earlier: List<FeedbackDataset>): List<String> {
     val earlierExamples: List<FeedbackExample> = earlier.flatMap(FeedbackDataset::examples)
-    val earlierSentences: Set<String> = earlierExamples.map(FeedbackExample::sentence).toSet()
-    return listOf(this).idsWhere { example -> example.sentence in earlierSentences }
+    val earlierReadings: Set<SentenceReading> =
+        earlierExamples.map { example -> SentenceReading.of(example.sentence) }.toSet()
+    return listOf(this).idsWhere { example -> SentenceReading.of(example.sentence) in earlierReadings }
 }
