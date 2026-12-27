@@ -90,12 +90,16 @@ class CommittedSentenceFeedbackTest {
 
     @Test
     fun `jfleg-v3 holds 40 corrected examples of the dev split, then 20 natural ones of the test split`() {
-        assertEquals(correctedOfDevThenNaturalOfTest(correctedCount = 40, naturalCount = 20), splitsAndLabelsOf(jflegV3))
+        val expected: List<Pair<String, FeedbackLabel>> = correctedOfDevThenNaturalOfTest(40, 20)
+
+        assertEquals(expected, splitsAndLabelsOf(jflegV3))
     }
 
     @Test
     fun `jfleg-v4 holds 40 corrected examples of the dev split, then 14 natural ones of the test split`() {
-        assertEquals(correctedOfDevThenNaturalOfTest(correctedCount = 40, naturalCount = 14), splitsAndLabelsOf(jflegV4))
+        val expected: List<Pair<String, FeedbackLabel>> = correctedOfDevThenNaturalOfTest(40, 14)
+
+        assertEquals(expected, splitsAndLabelsOf(jflegV4))
     }
 
     @Test
