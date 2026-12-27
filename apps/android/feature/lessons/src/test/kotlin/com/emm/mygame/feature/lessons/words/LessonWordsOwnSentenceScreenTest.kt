@@ -3,6 +3,7 @@ package com.emm.mygame.feature.lessons.words
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotFocused
@@ -14,6 +15,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.text.input.ImeAction
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.learning.OwnSentenceFault
 import com.emm.mygame.core.model.learning.SentenceFeedbackResult
@@ -104,6 +106,14 @@ class LessonWordsOwnSentenceScreenTest {
         composeRule.onNodeWithContentDescription(FIELD).performScrollTo().performTextInput(HOME_SENTENCE)
 
         assertEquals(listOf(LessonWordsIntent.OwnSentenceChanged(HOME_SENTENCE)), intents)
+    }
+
+    @Test
+    fun `the field offers the keyboard a new line and no key that sends`() {
+        draw(OwnSentence(HOME_SENTENCE, OwnSentence.Check.Unasked))
+
+        composeRule.onNodeWithContentDescription(FIELD)
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.ImeAction, ImeAction.Default))
     }
 
     @Test

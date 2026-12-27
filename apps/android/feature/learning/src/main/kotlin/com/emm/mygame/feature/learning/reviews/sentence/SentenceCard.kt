@@ -18,6 +18,7 @@ import com.emm.mygame.feature.learning.reviews.Prompt
 import com.emm.mygame.feature.learning.reviews.ReviewBlock
 import com.emm.mygame.feature.learning.reviews.ReviewIntent
 import com.emm.mygame.feature.learning.reviews.ReviewUiState
+import com.emm.mygame.feature.learning.reviews.goIntent
 
 @Composable
 internal fun SentenceCard(
@@ -76,6 +77,8 @@ private fun ColumnScope.SentenceWriting(
     SentenceField(
         typed = card.typed,
         isReadOnly = !reviewing.isWritable,
+        isBusy = reviewing.isBusy,
+        goIntent = reviewing.goIntent(),
         onIntent = onIntent,
     )
     if (!reviewing.isBusy && !reviewing.isRated) {

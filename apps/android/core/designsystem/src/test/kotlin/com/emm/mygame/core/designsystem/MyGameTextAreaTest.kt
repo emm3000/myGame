@@ -4,6 +4,7 @@ import android.text.InputType
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -18,7 +19,9 @@ import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.height
@@ -157,6 +160,27 @@ class MyGameTextAreaTest {
         val plain = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false)
 
         assertEquals(0, capitalizationAskedBy(keyboardOptions = plain))
+    }
+
+    @Test
+    fun `hands the keyboard's done to its owner`() {
+        var doneCount: Int = 0
+        composeRule.setContent {
+            MyGameTheme {
+                MyGameTextArea(
+                    value = "I go home.",
+                    label = MyGameLabel(text = SENTENCE_LABEL, translation = null),
+                    isReadOnly = false,
+                    onValueChange = {},
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { doneCount += 1 }),
+                )
+            }
+        }
+
+        composeRule.onNodeWithContentDescription(SENTENCE_LABEL).performImeAction()
+
+        assertEquals(1, doneCount)
     }
 
     private fun capitalizationAskedBy(keyboardOptions: KeyboardOptions?): Int {
