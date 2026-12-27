@@ -26,7 +26,7 @@ export const askSentenceFeedbackDeclaration = createRoute(
     },
     responses: {
       200: jsonResponse(
-        'Whether a fluent speaker would say the own sentence, with the sentence corrected when not.',
+        'Whether a fluent speaker would say the own sentence, by its kind alone.',
         SentenceFeedbackSchema,
       ),
       400: malformedResponse('body'),
@@ -57,7 +57,7 @@ export class AskSentenceFeedbackController {
     if (!feedback.ok) {
       return respondRefusal(c, feedback.error)
     }
-    const body: SentenceFeedback = feedback.value
+    const body: SentenceFeedback = { kind: feedback.value.kind }
     return c.json(body)
   }
 }
