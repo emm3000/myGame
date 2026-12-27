@@ -243,6 +243,14 @@ describe('the learning routes', () => {
       })
     })
 
+    it('leaves the frame out of a missed word, whose comparison showed it', async () => {
+      const player = await comparedSchool()
+
+      const { verdict } = await graded(player, 'lesson-1-2', 'missed')
+
+      expect([verdict.kind, 'frame' in verdict]).toEqual(['wrong', false])
+    })
+
     it('refuses a grade while no typed sentence waits', async () => {
       const player = await readToTheFirstSentenceRecall()
 

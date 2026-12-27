@@ -87,22 +87,39 @@ describe('the learning routes', () => {
       expect(verdict.kind).toBe('wrong')
     })
 
-    it('leaves the frame out of a right recall, though its review showed one', async () => {
+    it('answers a right recall with the whole frame its review showed', async () => {
       const player = await seedTheFirstRecall()
       await readReviews(player)
 
       const { verdict } = await answered(player, 'lesson-1-2', 'school')
 
-      expect([verdict.kind, 'frame' in verdict]).toEqual(['correct', false])
+      expect(verdict).toMatchObject({ kind: 'correct', frame: "We're at school." })
     })
 
-    it('leaves the frame out of a wrong recall, though its review showed one', async () => {
+    it('answers a wrong recall with the whole frame its review showed', async () => {
       const player = await seedTheFirstRecall()
       await readReviews(player)
 
       const { verdict } = await answered(player, 'lesson-1-1', 'house')
 
-      expect([verdict.kind, 'frame' in verdict]).toEqual(['wrong', false])
+      expect(verdict).toMatchObject({ kind: 'wrong', frame: 'This is my home.' })
+    })
+
+    it('leaves the frame out of a near-miss, though its review showed one', async () => {
+      const player = await seedTheFirstRecall()
+      await readReviews(player)
+
+      const nearMiss = await answered(player, 'lesson-1-2', 'scool')
+
+      expect(nearMiss).toEqual({ verdict: { kind: 'nearMiss' } })
+    })
+
+    it('leaves the frame out of a right recall no read showed', async () => {
+      const player = await seedTheFirstRecall()
+
+      const { verdict } = await answered(player, 'lesson-1-2', 'school')
+
+      expect([verdict.kind, 'frame' in verdict]).toEqual(['correct', false])
     })
 
     it('leaves the frame out of a right recognition, though its review showed one', async () => {

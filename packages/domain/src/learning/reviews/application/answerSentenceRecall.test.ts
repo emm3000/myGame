@@ -62,7 +62,7 @@ describe('answerReview of a sentence recall', () => {
     const answered = await type('i walk to school every day')
 
     assert(answered.ok && answered.value.kind === 'rated')
-    expect(answered.value.matchedFrame).toBe('I walk to school every day.')
+    expect(answered.value.wholeFrame).toBe('I walk to school every day.')
   })
 
   it('hands over the whole frame of the same sentence after a hint', async () => {
@@ -71,7 +71,7 @@ describe('answerReview of a sentence recall', () => {
     const answered = await type('i walk to school every day')
 
     assert(answered.ok && answered.value.kind === 'rated')
-    expect(answered.value.matchedFrame).toBe('I walk to school every day.')
+    expect(answered.value.wholeFrame).toBe('I walk to school every day.')
   })
 
   it('logs the same sentence as it was typed, with no grade', async () => {

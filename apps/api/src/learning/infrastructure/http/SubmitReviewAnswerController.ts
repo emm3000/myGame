@@ -30,7 +30,7 @@ export const submitReviewAnswerDeclaration = createRoute(
     },
     responses: {
       200: jsonResponse(
-        'The verdict the server graded, a correct one naming the lesson it retained, or null, and the whole frame of a same sentence; or the comparison of a different sentence, which rates nothing and waits for its grade.',
+        'The verdict the server graded, a correct one naming the lesson it retained, or null, and a same sentence or a rated recall, right or wrong, carrying the whole frame its review showed, left out when none was shown or the content no longer holds it; a near-miss, which rates nothing and carries no frame; or the comparison of a different sentence, which rates nothing and waits for its grade.',
         ReviewAnswerSchema,
       ),
       400: malformedResponse('path or body'),

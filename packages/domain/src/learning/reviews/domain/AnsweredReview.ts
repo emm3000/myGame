@@ -10,7 +10,7 @@ import type { WordComparison } from './wordComparisonOf'
 export type ReviewRating = {
   readonly rating: MemoryRating
   readonly sentenceGrade: SentenceGrade | null
-  readonly matchedFrame: string | null
+  readonly wholeFrame: string | null
 }
 
 export type RatedReview = ReviewRating & {
@@ -27,7 +27,7 @@ export type AnsweredReview =
   | RatedReview
 
 export const ratedReviewOf = (
-  { rating, sentenceGrade, matchedFrame }: ReviewRating,
+  { rating, sentenceGrade, wholeFrame }: ReviewRating,
   card: MemoryCard,
   retainedLesson: RetainedLesson | undefined,
   after: ReadonlyArray<HeldCard>,
@@ -35,7 +35,7 @@ export const ratedReviewOf = (
   kind: 'rated',
   rating,
   sentenceGrade,
-  matchedFrame,
+  wholeFrame,
   card,
   retainedLesson,
   stableWordCount: stableWordCountOf(after),
