@@ -693,6 +693,10 @@ changed sentence is missed more often after slice 3 than before it, the
 objection of section 5 was right. If not, the log gives no reason to
 reopen this.
 
+Corrected 2026-12-27 (#3367), in the paragraph above: the log records not
+*whether a verdict carried its frame*, where it read *the frame a verdict
+carried*, since it keeps `shownFrame`.
+
 ## References
 
 - #2626, #2625, #2640, #2645; ADR 036, rules 2, 3, 5 and 7; ADR 042;
