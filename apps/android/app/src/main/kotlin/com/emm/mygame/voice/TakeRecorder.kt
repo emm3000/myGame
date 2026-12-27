@@ -13,6 +13,7 @@ import kotlinx.coroutines.launch
 
 internal class TakeRecorder(
     private val context: Context,
+    private val hold: MicrophoneHold,
     private val queue: CoroutineScope,
     private val newRecorder: () -> MediaRecorder,
     private val files: TakeFiles,
@@ -26,6 +27,7 @@ internal class TakeRecorder(
         get() = recording
 
     fun start(take: TakeName, longest: Duration, onEnded: () -> Unit): TakeStart {
+        if (!hold.claim(this)) return TakeStart.MicrophoneBusy
         files.prepare()
         val recorder: MediaRecorder = newRecorder()
         val tellEnded: (MediaRecorder) -> Unit = { ended: MediaRecorder -> if (isRecordingWith(ended)) onEnded() }
@@ -42,6 +44,7 @@ internal class TakeRecorder(
         recording = null
         val isTakeHeard: Boolean = stopped.recorder.hasHeardTake() && !stopped.wasSilenced
         stopped.release()
+        hold.release(this)
         val length: Duration? = if (isTakeHeard) lengthOf(files.unfinished) else null
         if (length != null && files.nameUnfinished(stopped.take)) return TakeEnd.Kept(length)
         files.unfinished.delete()
@@ -56,6 +59,7 @@ internal class TakeRecorder(
     fun dropRecording() {
         recording?.release()
         recording = null
+        hold.release(this)
     }
 
     private fun dropFailedTake(failed: MediaRecorder, onEnded: () -> Unit) {

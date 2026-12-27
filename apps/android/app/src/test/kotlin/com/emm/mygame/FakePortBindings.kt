@@ -15,6 +15,8 @@ import com.emm.mygame.core.model.reminder.StudyReminderChoice
 import com.emm.mygame.core.model.reminder.StudyReminderSettings
 import com.emm.mygame.core.model.theme.ThemePick
 import com.emm.mygame.core.model.theme.ThemeSettings
+import com.emm.mygame.core.model.voice.EarSupport
+import com.emm.mygame.core.model.voice.PhoneEar
 import com.emm.mygame.core.model.voice.PhoneRecorder
 import com.emm.mygame.core.model.voice.PhoneVoice
 import com.emm.mygame.core.model.voice.TalkTakes
@@ -24,6 +26,7 @@ import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakeLearnerWordsRepository
 import com.emm.mygame.core.testing.FakeLearningRepository
 import com.emm.mygame.core.testing.FakeLessonReadingRepository
+import com.emm.mygame.core.testing.FakePhoneEar
 import com.emm.mygame.core.testing.FakePhoneRecorder
 import com.emm.mygame.core.testing.FakePhoneVoice
 import com.emm.mygame.core.testing.FakePlacementRepository
@@ -55,6 +58,7 @@ fun fakePortBindings(
     reminderNotifications: ReminderNotifications = FakeReminderNotifications(areAllowed = true, canAsk = true),
     themes: ThemeSettings = FakeThemeSettings(ThemePick.System),
     voice: PhoneVoice = FakePhoneVoice(canSpeak = true),
+    ear: PhoneEar = FakePhoneEar(EarSupport.HearsEnglish),
     recorder: FakePhoneRecorder = FakePhoneRecorder(isAllowed = true),
     talks: FinishedTalks = FakeFinishedTalks(),
     talkTakes: TalkTakes = FakeTalkTakes(recorder),
@@ -74,6 +78,7 @@ fun fakePortBindings(
     single { reminderNotifications }
     single { themes }
     single { voice }
+    single { ear }
     single<PhoneRecorder> { recorder }
     single { talks }
     single { talkTakes }
