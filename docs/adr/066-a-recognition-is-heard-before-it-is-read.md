@@ -522,16 +522,21 @@ sentence. Nothing here is built.
   order.
 - **The web draws what it draws today** and ignores the key. Its slice is
   not decided, as its heard first is not.
-- **A web page left open over the deploy fails once at a wrong recall.**
-  It parses the reply with a strict schema (`sendApi.ts`), and its old
-  `wrong` refuses the new key. The page says that it could not reach the
-  server, though the answer was rated. Sent again before the word is
-  due, it is refused as not due and the page reads the reviews again.
-  This is accepted: a reload ends it, and the owner reviews on the
-  phone.
-- **The Java copy owes nothing to either slice.** Its tests replay the
+- **The web must accept the key before the api sends it.** It parses the
+  reply with a strict schema (`sendApi.ts`), and today's `wrong` refuses
+  a `frame`. `deploy.yml` ships the api before the web, so one deploy of
+  both would break even a page loaded between the two. Section 7
+  therefore deploys the schema first and fills the key in a later deploy.
+- **A page loaded before that first deploy still fails, at every wrong
+  recall until it is reloaded.** It says that it could not reach the
+  server, though the answer was rated. Sent again within 10 minutes, the
+  answer is refused as not due and the page reads the reviews again. Sent
+  later, the word is due again and the answer is graded as a new review:
+  the same wrong word is a second Again and a second row of the log. This
+  is accepted for a page that old, since the owner reviews on the phone.
+- **The Java copy owes nothing to any slice.** Its tests replay the
   record as last printed, so they stay green, and Java may lag (ADR 069,
-  amendment of 2026-12-20). The api's slice owes it one thing, that
+  amendment of 2026-12-20). The first two slices owe it one thing, that
   `backend:print` still compiles. When Java catches up, the record is
   printed again, its recall verdicts gain the key, and `RatedAnswer`,
   `CorrectVerdictResponse` and `WrongVerdictResponse` learn it.
@@ -553,7 +558,9 @@ is recognized twice that day.
 - ***deadline*, a slip.** Its recall shows *When is the \_\_\_\_ to send
   the report?* `dedline` is a near-miss: the gap stays, with no *Listen*.
   `deadline` is then right, and the verdict shows and says the sentence.
-  Hard: S 7.5174, due 2027-01-06 09:10.
+  Hard: S 7.5174, due 2027-01-06 09:10 as a sentence recall, on this same
+  sentence. That is the usual case, and *job* is the other one (section
+  5).
 - ***deadline*, missed.** `date` is wrong. The verdict gives the right
   answer, as today, and now the sentence too. Again: S 0.6077, due 09:20
   the same day, and that recall shows the same frame. The sentence gave
@@ -573,6 +580,31 @@ is recognized twice that day.
   tap on *Listen* adds about 5 seconds, by ADR 067's estimate. A lesson
   of 5 words brings 5 recalls two days later, so under half a minute if
   all are heard and nothing if none is.
+- **Against it: the next review often asks for the same sentence.** With
+  every later frame open and each review on time, `recallFrameOf` gives
+  406 of the 500 words the same frame at the first recall and at the
+  review after it. For 320 it cannot differ, since they have one later
+  frame or none. ADR 065 says that a learner *does not know a frame by
+  heart, and is not meant to*, and a Good there sets `retainedAt`. It
+  does not turn the decision:
+  - **The verdict adds no word.** At a right recall the page already
+    holds the gapped frame and the word typed into it, and at a wrong one
+    the gapped frame and the right answer. What is new is the sentence in
+    one piece, and its sound.
+  - **The next review gives the rest of the sentence itself.** Its *Read*
+    step shows the gapped frame before the learner types, so a frame
+    known by heart saves them only the word, which they had at the last
+    verdict in any case.
+  - **The days are the schedule's.** The sentence recall comes 11 days
+    after a right recall and 8 after one with help. After a miss the word
+    is back in 10 minutes, as a recall, and a Good so soon retains
+    nothing: `reviewMemoryCard` asks for 7 whole days.
+  - **The same repeat exists today.** A comparison shows and says its
+    whole frame, and the word's next sentence may be that one.
+  - **What is conceded**: a sentence heard whole may make its word easier
+    to find there than in another sentence, so `retainedAt` may claim a
+    little more than it proves. Nothing here measures how much. More
+    later frames would lower the 406; a silent verdict would not.
 - **Against it: the learner may skip it.** Then a line of the page is
   better than the one it replaces, and nothing else was spent.
 - **What is not claimed.** Hearing a sentence is not saying it, and this
@@ -597,23 +629,26 @@ is recognized twice that day.
 
 ### 7. The slices
 
-Neither is filed here. In this order, though either may deploy first:
+None is filed here. In this order:
 
-1. **The api, `POST /reviews/{wordId}/answer`.** `recallGradeOf` hands
-   over the shown frame for a right and a wrong recall, `wrong` gains the
-   optional `frame`, and `gatherReviewVerdict` and `presentReviewVerdict`
-   write it. The route's description and `openapi.json` follow. The test
-   named above becomes its opposite; new ones hold the wrong recall, the
-   near-miss with no frame and the answer no read showed. `matchedFrame`
-   no longer names what it holds, so the slice renames it. No migration.
-   It owes the Android row of `.claude/rules/verification.md`, since the
-   generated client changes.
-2. **Android, the recall's verdict**, as section 2 draws it. *A recall's
+1. **The wire of `POST /reviews/{wordId}/answer`.** `WrongVerdictSchema`
+   gains the optional `frame`, `openapi.json` follows, and the api does
+   not send it. It owes the Android row of
+   `.claude/rules/verification.md`, since the generated client changes.
+   **It is in production, the web included, before slice 2 merges.**
+2. **The api, the same route.** `recallGradeOf` hands over the shown
+   frame for a right and a wrong recall, and `gatherReviewVerdict` and
+   `presentReviewVerdict` write it. The route's description follows. The
+   test named above becomes its opposite; new ones hold the wrong recall,
+   the near-miss with no frame and the answer no read showed.
+   `matchedFrame` no longer names what it holds, so the slice renames it.
+   No migration.
+3. **Android, the recall's verdict**, as section 2 draws it. *A recall's
    verdict says nothing* (`SentenceListenViewModelTest.kt`) becomes its
    opposite, and a recall that waits or slips still says nothing. The
    pull request names the phone the voice was heard on.
 
-The second slice also edits `CONTEXT.md`, *Phone's voice*, and
+The third slice also edits `CONTEXT.md`, *Phone's voice*, and
 `docs/PRODUCT_REQUIREMENTS.md`, S24, which lose their marks, and
 `docs/qa/android.md`: REV-01 verifies the whole sentence and *Listen* at
 steps 6 and 8 and their absence at steps 4 and 7, and RND-02 walks a
@@ -630,10 +665,14 @@ recall's verdict. No row there is false before it.
 | ADR 060, *Known gap* | *the voice says the word alone there* | the voice says the frame |
 | ADR 067, 7 | *A recall's and a recognition's leave the key out*; *A recall's verdict says nothing* stays | a recognition's alone; the test becomes its opposite |
 | ADR 067, 8 | *A recall still says nothing* | before its rated verdict alone |
+| ADR 065, Context | *A recall changes its frame after every review* | it may: a word with one later frame or none cannot, and the hash can draw one twice (ADR 044) |
 
 **What would reopen it**: *Next* pushed out of reach on a small screen at
 font scale 2.0, or the owner finding that the sentence slows a sitting.
-Then *Listen* goes and the whole frame stays.
+Then *Listen* goes and the whole frame stays. And the review log, which
+keeps the frame each review showed: if words asked in a repeated sentence
+are kept, and then missed once the sentence changes, the objection of
+section 5 was right.
 
 ## References
 
