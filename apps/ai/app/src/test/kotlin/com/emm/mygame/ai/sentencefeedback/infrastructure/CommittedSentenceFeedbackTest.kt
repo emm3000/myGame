@@ -70,6 +70,8 @@ class CommittedSentenceFeedbackTest {
 
     private val jflegV3: FeedbackDataset by lazy { datasetIn("jfleg-v3.json") }
 
+    private val jflegV4: FeedbackDataset by lazy { datasetIn("jfleg-v4.json") }
+
     private val prompt: FeedbackPrompt = promptOf("sentence-feedback-1")
 
     private val limits: LimitTable = productionLimitTable
@@ -88,18 +90,17 @@ class CommittedSentenceFeedbackTest {
 
     @Test
     fun `jfleg-v3 holds 40 corrected examples of the dev split, then 20 natural ones of the test split`() {
-        val groups: List<Pair<String, FeedbackLabel>> = jflegV3.examples.map { example: FeedbackExample ->
-            example.id.value.substringBefore('-') to example.label
-        }
+        assertEquals(correctedOfDevThenNaturalOfTest(correctedCount = 40, naturalCount = 20), splitsAndLabelsOf(jflegV3))
+    }
 
-        val corrected: List<Pair<String, FeedbackLabel>> = List(40) { "dev" to FeedbackLabel.Corrected }
-        val natural: List<Pair<String, FeedbackLabel>> = List(20) { "test" to FeedbackLabel.Natural }
-        assertEquals(corrected + natural, groups)
+    @Test
+    fun `jfleg-v4 holds 40 corrected examples of the dev split, then 14 natural ones of the test split`() {
+        assertEquals(correctedOfDevThenNaturalOfTest(correctedCount = 40, naturalCount = 14), splitsAndLabelsOf(jflegV4))
     }
 
     @Test
     fun `each sentence is 200 characters or shorter and holds four references`() {
-        val datasets: List<FeedbackDataset> = listOf(jflegV1, jflegV2, jflegV3)
+        val datasets: List<FeedbackDataset> = listOf(jflegV1, jflegV2, jflegV3, jflegV4)
 
         val long: List<String> = datasets.idsWhere { example -> example.sentence.length > MOST_SENTENCE_CHARACTERS }
         val notFour: List<String> = datasets.idsWhere { example -> example.references.size != 4 }
@@ -110,7 +111,9 @@ class CommittedSentenceFeedbackTest {
 
     @Test
     fun `each example sits in its group under the reading, every reference changing it or none`() {
-        val outOfGroup: List<String> = listOf(jflegV1, jflegV2, jflegV3).idsWhere { example: FeedbackExample ->
+        val datasets: List<FeedbackDataset> = listOf(jflegV1, jflegV2, jflegV3, jflegV4)
+
+        val outOfGroup: List<String> = datasets.idsWhere { example: FeedbackExample ->
             val changes: List<Boolean> = example.references.map { reference: String ->
                 SentenceReading.of(reference) != SentenceReading.of(example.sentence)
             }
@@ -133,6 +136,12 @@ class CommittedSentenceFeedbackTest {
     fun `jfleg-v3 shares no id and no sentence with jfleg-v1 or jfleg-v2`() {
         assertEquals(emptyList<String>(), jflegV3.idsSharedWith(listOf(jflegV1, jflegV2)))
         assertEquals(emptyList<String>(), jflegV3.idsOfSentencesSharedWith(listOf(jflegV1, jflegV2)))
+    }
+
+    @Test
+    fun `jfleg-v4 shares no id and no sentence with jfleg-v1, jfleg-v2 or jfleg-v3`() {
+        assertEquals(emptyList<String>(), jflegV4.idsSharedWith(listOf(jflegV1, jflegV2, jflegV3)))
+        assertEquals(emptyList<String>(), jflegV4.idsOfSentencesSharedWith(listOf(jflegV1, jflegV2, jflegV3)))
     }
 
     @Test
@@ -192,6 +201,16 @@ class CommittedSentenceFeedbackTest {
         assertEquals(RequestsAndTokens(requests = 60, tokens = 54_957), firstLook.printedMost)
         assertEquals(RunEnd.Complete, firstLook.end)
         assertEquals(60, firstLook.sentAt.size)
+        assertTrue(firstLook.mostInAMinute <= 10, "a minute holds ${firstLook.mostInAMinute} requests")
+    }
+
+    @Test
+    fun `the first look of sentence-feedback-3 over jfleg-v4 is admitted and sends at most 10 requests a minute`() {
+        val firstLook: Look = lookOfTheThirdPromptOver(jflegV4)
+
+        assertEquals(RequestsAndTokens(requests = 54, tokens = 49_380), firstLook.printedMost)
+        assertEquals(RunEnd.Complete, firstLook.end)
+        assertEquals(54, firstLook.sentAt.size)
         assertTrue(firstLook.mostInAMinute <= 10, "a minute holds ${firstLook.mostInAMinute} requests")
     }
 
@@ -271,6 +290,12 @@ private fun datasetIn(fileName: String): FeedbackDataset =
 
 private fun labelCountsOf(dataset: FeedbackDataset): Map<FeedbackLabel, Int> =
     dataset.examples.groupingBy(FeedbackExample::label).eachCount()
+
+private fun splitsAndLabelsOf(dataset: FeedbackDataset): List<Pair<String, FeedbackLabel>> =
+    dataset.examples.map { example -> example.id.value.substringBefore('-') to example.label }
+
+private fun correctedOfDevThenNaturalOfTest(correctedCount: Int, naturalCount: Int): List<Pair<String, FeedbackLabel>> =
+    List(correctedCount) { "dev" to FeedbackLabel.Corrected } + List(naturalCount) { "test" to FeedbackLabel.Natural }
 
 private fun List<FeedbackDataset>.idsWhere(isFound: (FeedbackExample) -> Boolean): List<String> =
     flatMap { dataset: FeedbackDataset ->

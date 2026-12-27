@@ -10,4 +10,4 @@ JFLEG extends the GUG corpus, and its README also cites that corpus's paper: Mic
 
 ## What Townword changed
 
-JFLEG's tokens are joined into plain text by the rule of `apps/ai/datasets/README.md`, and 158 of its 754 dev sentences and 20 of its 747 test sentences are kept, each with an id naming its line and a label, by the selection that README states. Nothing else is changed. These changes are shared under the same licence: anyone may reuse them with attribution to JFLEG's authors and to Townword, for no commercial purpose.
+JFLEG's tokens are joined into plain text by the rule of `apps/ai/datasets/README.md`, and 198 of its 754 dev sentences and 34 of its 747 test sentences are kept, each with an id naming its line and a label, by the selection that README states. Nothing else is changed. These changes are shared under the same licence: anyone may reuse them with attribution to JFLEG's authors and to Townword, for no commercial purpose.
