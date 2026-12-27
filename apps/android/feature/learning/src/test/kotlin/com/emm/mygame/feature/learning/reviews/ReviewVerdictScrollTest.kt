@@ -95,6 +95,20 @@ class ReviewVerdictScrollTest {
     }
 
     @Test
+    fun `a right recall that shows its whole sentence is revealed together with its button`() {
+        rateFromTheCheck(typedRecall, ReviewUiState.ReviewStep.Correct(retainedLesson = null, frame = LONG_FRAME))
+
+        composeRule.assertWhollyInView("Siguiente")
+    }
+
+    @Test
+    fun `a wrong recall that shows its whole sentence is revealed together with its button`() {
+        rateFromTheCheck(typedRecall, ReviewUiState.ReviewStep.Wrong(correct = "home", frame = LONG_FRAME))
+
+        composeRule.assertWhollyInView("Siguiente")
+    }
+
+    @Test
     fun `a wrong answer to a card heard first is revealed together with its button`() {
         rateFromTheCheck(heardFirst, wrong)
 
@@ -157,5 +171,7 @@ class ReviewVerdictScrollTest {
 
     private companion object {
         const val MORE_WORDS_THAN_FIT: Int = 24
+
+        const val LONG_FRAME: String = "Let's put up the schedule in the office, where everybody can see it."
     }
 }

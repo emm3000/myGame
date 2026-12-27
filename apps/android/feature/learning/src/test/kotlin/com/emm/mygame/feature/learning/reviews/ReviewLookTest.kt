@@ -70,6 +70,7 @@ class ReviewLookTest {
         typed = "house",
         hint = null,
         openSpan = null,
+        listen = quietListen,
     )
 
     private val answering: ReviewUiState.Reviewing = ReviewUiState.Reviewing(

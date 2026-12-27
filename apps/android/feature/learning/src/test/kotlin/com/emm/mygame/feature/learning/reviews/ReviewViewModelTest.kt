@@ -141,6 +141,7 @@ class ReviewViewModelTest {
                         typed = "",
                         hint = null,
                         openSpan = null,
+                        listen = quietListen,
                     ),
                     step = ReviewUiState.ReviewStep.Answering,
                     isDealtFromStack = false,

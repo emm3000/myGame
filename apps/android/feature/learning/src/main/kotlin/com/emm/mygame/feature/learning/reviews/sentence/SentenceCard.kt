@@ -67,12 +67,12 @@ private fun ColumnScope.SentenceWriting(
     reviewing: ReviewUiState.Reviewing,
     onIntent: (ReviewIntent) -> Unit,
 ) {
-    val matchedFrame: String? = reviewing.matchedFrame
+    val verdictFrame: String? = reviewing.verdictFrame
     ReviewBlock(reviewing = reviewing) {
         Cue(cue = glossText(card.gloss))
-        if (matchedFrame != null) WholeFrame(frame = englishTextOf(matchedFrame))
+        if (verdictFrame != null) WholeFrame(frame = englishTextOf(verdictFrame))
     }
-    if (matchedFrame != null) SentenceListen(listen = card.listen, onIntent = onIntent)
+    if (verdictFrame != null) SentenceListen(listen = card.listen, onIntent = onIntent)
     Prompt(text = fixedCopyResource(R.string.review_sentence_write_prompt))
     SentenceField(
         typed = card.typed,

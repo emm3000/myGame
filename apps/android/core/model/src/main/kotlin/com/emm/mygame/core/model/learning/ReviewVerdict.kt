@@ -14,7 +14,12 @@ sealed interface ReviewVerdict {
         val frame: String? = null,
     ) : ReviewVerdict
 
-    data class Wrong(val word: String, val gloss: String, val dueAt: Instant) : ReviewVerdict
+    data class Wrong(
+        val word: String,
+        val gloss: String,
+        val dueAt: Instant,
+        val frame: String? = null,
+    ) : ReviewVerdict
 
     data class Comparison(val comparison: SentenceComparison) : ReviewVerdict
 

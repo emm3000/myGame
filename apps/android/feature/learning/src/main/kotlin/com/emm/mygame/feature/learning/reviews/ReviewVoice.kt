@@ -37,7 +37,7 @@ internal class ReviewVoice(private val voice: PhoneVoice) {
 
     fun drawnOn(card: ReviewUiState.ReviewCard): ReviewUiState.ReviewCard = when (card) {
         is ReviewUiState.ReviewCard.Recognition -> recognitionDrawnOn(card)
-        is ReviewUiState.ReviewCard.Recall -> card
+        is ReviewUiState.ReviewCard.Recall -> card.copy(listen = listen)
         is ReviewUiState.ReviewCard.Sentence -> card.copy(listen = listen)
     }
 
@@ -63,8 +63,8 @@ internal class ReviewVoice(private val voice: PhoneVoice) {
 }
 
 private fun ReviewUiState.Reviewing.spokenFrame(): SpokenFrame? {
-    val sameSentence: String = matchedFrame ?: return card.spokenFrame()
-    return SpokenFrame(wordBefore = null, text = sameSentence)
+    val wholeFrame: String = verdictFrame ?: return card.spokenFrame()
+    return SpokenFrame(wordBefore = null, text = wholeFrame)
 }
 
 private fun ReviewUiState.ReviewCard.spokenFrame(): SpokenFrame? = when (this) {

@@ -282,6 +282,7 @@ class ReviewHintKeyboardTest {
             typed = "ho",
             hint = null,
             openSpan = null,
+            listen = quietListen,
         ),
         step = ReviewUiState.ReviewStep.Answering,
         isDealtFromStack = false,
