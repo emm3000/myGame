@@ -1,5 +1,5 @@
 ---
-status: accepted, sections 4, 5 and 6 amended by ADR 071 for its first version, so Review holds the button of a talk under the reviews, the end of the reviews a last link to it when no word was missed and no review is due, and Settings the line of the finished talks; the web of section 14 moved to Next.js by ADR 070, its shell kept
+status: accepted, sections 4, 5 and 6 amended by ADR 071 for its first version, so Review holds the button of a talk under the reviews, the end of the reviews a last link to it when no word was missed and no review is due, and Settings the line of the finished talks; the web of section 14 moved to Next.js by ADR 070, its shell kept; sections 4 and 6 amended by ADR 072 for its first version, so Review holds the button of a call under a talk's and Settings the line of the finished calls, and *speech recognition, and a conversation with a model* of its *Not decided* taken for a call alone
 date: 2026-12-16
 ---
 # The learner walks a path

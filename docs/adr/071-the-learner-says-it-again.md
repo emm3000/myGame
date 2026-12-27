@@ -1,5 +1,5 @@
 ---
-status: accepted for the first version, sections 1 to 8; every step of section 9 is proposed and not decided
+status: accepted for the first version, sections 1 to 8; every step of section 9 is proposed and not decided; *speech recognition itself*, of section 9, taken by ADR 072 for a call, never for a talk
 date: 2026-12-24
 ---
 # The learner says it again
