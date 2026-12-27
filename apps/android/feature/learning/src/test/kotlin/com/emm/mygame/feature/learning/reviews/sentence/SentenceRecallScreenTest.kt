@@ -273,7 +273,6 @@ class SentenceRecallScreenTest {
         composeRule.onNodeWithTag(WRONG_ICON, useUnmergedTree = true).assertExists()
         shows("La correcta: home")
         shows("En la tuya falta: do")
-        composeRule.onNode(hasText("Tu respuesta:", substring = true)).assertDoesNotExist()
         composeRule.onNode(wayOn("Siguiente")).assertExists()
     }
 

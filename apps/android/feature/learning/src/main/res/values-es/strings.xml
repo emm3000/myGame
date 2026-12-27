@@ -109,7 +109,6 @@
     <string name="review_unreachable">No hemos podido hablar con el servidor. Vuelve a intentarlo en un momento.</string>
     <string name="review_waiting">Enviando…</string>
     <string name="review_wrong">No es correcto.</string>
-    <string name="review_yours">Tu respuesta: {answer}</string>
     <string name="talk_about">Habla de esto:</string>
     <string name="talk_another">Hablar de otra cosa</string>
     <string name="talk_bug_opening">Bueno, hay un bug en…</string>

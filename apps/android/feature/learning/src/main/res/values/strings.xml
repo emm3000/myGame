@@ -109,7 +109,6 @@
     <string name="review_unreachable">We could not reach the server. Try again in a moment.</string>
     <string name="review_waiting">Sending…</string>
     <string name="review_wrong">That is not correct.</string>
-    <string name="review_yours">Your answer: {answer}</string>
     <string name="talk_about">Talk about this:</string>
     <string name="talk_another">Talk about something else</string>
     <string name="talk_bug_opening">So, there\'s a bug in…</string>

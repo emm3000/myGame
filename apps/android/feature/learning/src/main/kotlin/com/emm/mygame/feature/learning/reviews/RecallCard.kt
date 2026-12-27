@@ -36,7 +36,7 @@ internal fun RecallCard(
             }
         }
         if (verdictFrame != null) SentenceListen(listen = card.listen, onIntent = onIntent)
-        Prompt(text = fixedCopyResource(R.string.review_recall_prompt))
+        if (!reviewing.isRated) Prompt(text = fixedCopyResource(R.string.review_recall_prompt))
         RecallField(
             typed = card.typed,
             isReadOnly = !reviewing.isWritable,

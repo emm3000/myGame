@@ -53,7 +53,9 @@ internal fun RecognitionCard(
             )
         }
         Column(verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step2)) {
-            if (!reviewing.isHeardFirst) Prompt(text = fixedCopyResource(R.string.review_recognition_prompt))
+            if (!reviewing.isHeardFirst && !reviewing.isRated) {
+                Prompt(text = fixedCopyResource(R.string.review_recognition_prompt))
+            }
             Choices(card = card, isLocked = reviewing.isBusy || reviewing.isRated, onIntent = onIntent)
         }
     }

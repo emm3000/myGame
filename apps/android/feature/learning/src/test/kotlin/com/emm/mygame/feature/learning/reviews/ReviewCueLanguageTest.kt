@@ -101,33 +101,27 @@ class ReviewCueLanguageTest {
     }
 
     @Test
-    fun `the line of a wrong choice carries the language of both glosses under none`() {
+    fun `the line of a wrong choice carries the language of the right gloss under none`() {
         show(noScaffold, wrongChoiceOf(chosen = "coins and bills", correct = "the place where children learn"))
 
         assertEquals(
-            listOf("coins and bills" to LocaleList("en"), "the place where children learn" to LocaleList("en")),
-            taggedIn("Your answer: coins and bills") + taggedIn("The right answer: the place where children learn"),
+            listOf("the place where children learn" to LocaleList("en")),
+            taggedIn("The right answer: the place where children learn"),
         )
     }
 
     @Test
-    fun `the line of a wrong choice carries the language of both glosses under es`() {
+    fun `the line of a wrong choice carries the language of the right gloss under es`() {
         show(spanishScaffold, wrongChoiceOf(chosen = "dinero", correct = "escuela"))
 
-        assertEquals(
-            listOf("dinero" to LocaleList("es"), "escuela" to LocaleList("es")),
-            taggedIn("Tu respuesta: dinero") + taggedIn("La correcta: escuela"),
-        )
+        assertEquals(listOf("escuela" to LocaleList("es")), taggedIn("La correcta: escuela"))
     }
 
     @Test
     fun `the line of a wrong choice carries no language while the scaffold is unknown`() {
         show(language = null, wrongChoiceOf(chosen = "dinero", correct = "escuela"))
 
-        assertEquals(
-            emptyList<Pair<String, LocaleList>>(),
-            taggedIn("Tu respuesta: dinero") + taggedIn("La correcta: escuela"),
-        )
+        assertEquals(emptyList<Pair<String, LocaleList>>(), taggedIn("La correcta: escuela"))
     }
 
     @Test
@@ -139,8 +133,7 @@ class ReviewCueLanguageTest {
         show(spanishScaffold, reviewing(homeRecall).copy(card = recall, step = wrong))
 
         val spanish: List<Pair<String, LocaleList>> =
-            (taggedIn("Tu respuesta: house") + taggedIn("La correcta: home"))
-                .filter { (_, locales: LocaleList) -> locales == LocaleList("es") }
+            taggedIn("La correcta: home").filter { (_, locales: LocaleList) -> locales == LocaleList("es") }
         assertEquals(emptyList<Pair<String, LocaleList>>(), spanish)
     }
 

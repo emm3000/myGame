@@ -73,7 +73,7 @@ private fun ColumnScope.SentenceWriting(
         if (verdictFrame != null) WholeFrame(frame = englishTextOf(verdictFrame))
     }
     if (verdictFrame != null) SentenceListen(listen = card.listen, onIntent = onIntent)
-    Prompt(text = fixedCopyResource(R.string.review_sentence_write_prompt))
+    if (!reviewing.isRated) Prompt(text = fixedCopyResource(R.string.review_sentence_write_prompt))
     SentenceField(
         typed = card.typed,
         isReadOnly = !reviewing.isWritable,
