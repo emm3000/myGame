@@ -1,5 +1,6 @@
 package com.emm.mygame.feature.lessons.words
 
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -8,6 +9,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -84,6 +86,9 @@ class LessonWordsOwnSentenceScreenTest {
     private fun answered(result: SentenceFeedbackResult, at: Instant = eveningOpening): OwnSentence =
         OwnSentence(HOME_SENTENCE, OwnSentence.Check.Answered(result, answeredAt = at))
 
+    private val politeLine: SemanticsMatcher =
+        SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite)
+
     private fun assertDrawn(text: String) {
         composeRule.onNodeWithText(text).performScrollTo().assertIsDisplayed()
     }
@@ -151,17 +156,23 @@ class LessonWordsOwnSentenceScreenTest {
     }
 
     @Test
-    fun `a corrected answer draws its fixed copy`() {
-        draw(answered(SentenceFeedbackResult.Corrected("I go home after my work.")))
+    fun `a corrected answer draws its kind alone`() {
+        draw(answered(SentenceFeedbackResult.Corrected))
 
-        assertDrawn("Alguien que habla inglés con fluidez diría:")
+        composeRule.onNode(politeLine and hasText("Alguien que habla inglés", substring = true))
+            .performScrollTo()
+            .assertIsDisplayed()
+            .assertTextEquals(
+                "Alguien que habla inglés con fluidez no lo diría así. " +
+                    "Cambia algo en tu frase y vuelve a revisarla.",
+            )
     }
 
     @Test
-    fun `a corrected answer draws the correction under the sentence`() {
-        draw(answered(SentenceFeedbackResult.Corrected("I go home after my work.")))
+    fun `a corrected answer keeps the sentence in the field`() {
+        draw(answered(SentenceFeedbackResult.Corrected))
 
-        assertDrawn("I go home after my work.")
+        composeRule.onNodeWithContentDescription(FIELD).performScrollTo().assertTextEquals(HOME_SENTENCE)
     }
 
     @Test

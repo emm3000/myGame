@@ -5,7 +5,7 @@ const NaturalFeedbackSchema = z
   .meta({ id: 'NaturalFeedback' })
 
 const CorrectedFeedbackSchema = z
-  .strictObject({ kind: z.literal('corrected'), correction: z.string().min(1) })
+  .strictObject({ kind: z.literal('corrected'), correction: z.string().min(1).optional() })
   .meta({ id: 'CorrectedFeedback' })
 
 const UnclearFeedbackSchema = z

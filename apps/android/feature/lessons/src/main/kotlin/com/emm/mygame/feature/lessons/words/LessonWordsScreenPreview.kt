@@ -109,7 +109,7 @@ private class LessonWordsUiStates : PreviewParameterProvider<LessonWordsUiState>
             ownSentence = OwnSentence(
                 text = "I goes home after work.",
                 check = OwnSentence.Check.Answered(
-                    result = SentenceFeedbackResult.Corrected("I go home after work."),
+                    result = SentenceFeedbackResult.Corrected,
                     answeredAt = Instant.parse("2026-12-09T14:00:00Z"),
                 ),
             ),

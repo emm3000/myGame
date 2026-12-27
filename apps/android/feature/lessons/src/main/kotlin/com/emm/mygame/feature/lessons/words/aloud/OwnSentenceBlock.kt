@@ -14,7 +14,6 @@ import com.emm.mygame.core.designsystem.control.MyGameOutlinedButton
 import com.emm.mygame.core.designsystem.text.MyGameLabel
 import com.emm.mygame.core.designsystem.text.MyGameText
 import com.emm.mygame.core.designsystem.field.MyGameTextArea
-import com.emm.mygame.core.designsystem.text.englishTextOf
 import com.emm.mygame.core.designsystem.theme.MyGameSpacing
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.designsystem.theme.MyGameTypography
@@ -71,17 +70,7 @@ private fun SentenceAnswer(answered: OwnSentence.Check.Answered, copy: PlayerCop
     val politely: Modifier = modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }
     when (val result: SentenceFeedbackResult = answered.result) {
         SentenceFeedbackResult.Natural -> KindLine(copy.fixedCopy(R.string.lessons_sentence_natural), politely)
-        is SentenceFeedbackResult.Corrected -> Column(
-            verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step1),
-            modifier = politely,
-        ) {
-            KindLine(copy.fixedCopy(R.string.lessons_sentence_corrected))
-            MyGameText(
-                text = englishTextOf(result.correction),
-                style = MyGameTypography.reading,
-                color = MyGameTheme.colors.ink,
-            )
-        }
+        SentenceFeedbackResult.Corrected -> KindLine(copy.fixedCopy(R.string.lessons_sentence_corrected), politely)
         SentenceFeedbackResult.Unclear -> KindLine(copy.fixedCopy(R.string.lessons_sentence_unclear), politely)
         SentenceFeedbackResult.Unavailable ->
             MyGameInlineAlert(message = copy.fixedCopy(R.string.lessons_sentence_unavailable), modifier = modifier)
