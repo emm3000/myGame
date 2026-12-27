@@ -889,6 +889,8 @@ what it is sent makes it a rule of every phase.
   line, and the check of A5 holds it.
 - **N5 is unamended.** Learning content is drafted offline and never
   generated at runtime.
+- **The api asks the service, and never a model**: for sentence feedback
+  (ADR 062) and for a caller's line (ADR 072).
 - **ADR 037's Generation clause is unamended.** The service drafts no
   content and writes no file under `apps/api/content/`. Its admission
   of Groq alone as an offline drafting script rules drafting, as
@@ -1575,7 +1577,7 @@ What stands and what ADR 062 replaces:
 | 8. Deployment | nothing deploys before the slice of ADR 062 that does | the host: Vercel's Container runtime, a third project |
 | 9. What the later ADR owes | nothing left owed | every line, answered by ADR 062 |
 | A6. What a vendor may do with a prompt | nothing of a player reaches Gemini's unpaid tier | a player's sentence reaches Groq's free plan, whose logs for a fault or suspected abuse, kept up to 30 days, the owner accepted on 2026-12-03 and the player is told of; the owner first tries Zero Data Retention, and with it on this line stands as written; a stored sentence enters no dataset and no run |
-| A7. PRD N5 and ADR 037 stand | the api, the web, the Android client and CI hold no model key; a run is never a test, never in a gate, never in CI | N5 and ADR 037's Generation are amended: the api calls no model itself and asks the service for sentence feedback alone |
+| A7. PRD N5 and ADR 037 stand | the api, the web, the Android client and CI hold no model key; a run is never a test, never in a gate, never in CI | N5 and ADR 037's Generation are amended: the api calls no model itself and asks the service for sentence feedback and, by ADR 072, for a caller's line, which is never learning content |
 | B5. The cap of a drafting run | each step's ceiling | from the release of sentence feedback, a day's runs on Groq stay at or under 55 000 tokens together, since the game's day takes 45 000 of the 100 000 |
 
 ## References

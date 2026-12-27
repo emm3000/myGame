@@ -7,21 +7,14 @@ import {
   type ServiceFailure,
 } from '@mygame/domain'
 import { z } from 'zod'
-
-const TokenCountSchema = z.number().int().nonnegative()
+import type { AiServiceClient } from './AiServiceClient'
+import { serviceUsageShape } from './serviceUsageShape'
 
 const ServiceAnswerSchema = z.object({
   kind: z.enum(['natural', 'corrected', 'unclear']),
   correction: z.string().min(1).nullable(),
-  modelId: z.string().min(1),
-  promptId: z.string().min(1),
-  servedModel: z.string().min(1),
-  promptTokens: TokenCountSchema,
-  cachedTokens: TokenCountSchema,
-  completionTokens: TokenCountSchema,
+  ...serviceUsageShape,
 })
-
-const ServiceFailureSchema = z.object({ failure: z.string().regex(/^[A-Za-z]{1,64}$/) })
 
 type ServiceAnswer = z.infer<typeof ServiceAnswerSchema>
 
@@ -50,52 +43,11 @@ const answerFrom = (body: unknown): Result<FeedbackAnswer, ServiceFailure> => {
   return ok({ feedback, ...usage })
 }
 
-const failureFrom = (body: unknown): Result<never, ServiceFailure> => {
-  const parsed = ServiceFailureSchema.safeParse(body)
-  return failed(parsed.success ? parsed.data.failure : 'Unavailable')
-}
-
-const failureOfStatus = (status: number): string => {
-  switch (status) {
-    case 401:
-      return 'Unauthorized'
-    case 422:
-      return 'SentenceRefused'
-    default:
-      return 'UnexpectedStatus'
-  }
-}
-
-const isTimeout = (error: unknown): boolean =>
-  error instanceof DOMException && error.name === 'TimeoutError'
-
 export class HttpSentenceFeedbackService implements SentenceFeedbackService {
-  constructor(
-    private readonly serviceUrl: string,
-    private readonly token: string,
-    private readonly waitMilliseconds: number,
-  ) {}
+  constructor(private readonly aiService: AiServiceClient) {}
 
   async ask(sentence: string): Promise<Result<FeedbackAnswer, ServiceFailure>> {
-    try {
-      const response = await fetch(new URL('/sentence-feedback', this.serviceUrl), {
-        method: 'POST',
-        headers: {
-          authorization: `Bearer ${this.token}`,
-          'content-type': 'application/json',
-        },
-        body: JSON.stringify({ sentence }),
-        signal: AbortSignal.timeout(this.waitMilliseconds),
-      })
-      if (response.status === 200) {
-        return answerFrom(await response.json())
-      }
-      if (response.status === 503) {
-        return failureFrom(await response.json())
-      }
-      return failed(failureOfStatus(response.status))
-    } catch (error) {
-      return failed(isTimeout(error) ? 'TimedOut' : 'Unreachable')
-    }
+    const answer = await this.aiService.post('/sentence-feedback', { sentence }, 'SentenceRefused')
+    return answer.ok ? answerFrom(answer.value) : answer
   }
 }

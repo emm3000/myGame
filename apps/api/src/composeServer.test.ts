@@ -4,6 +4,10 @@ import { join } from 'node:path'
 import { type AccountToken, err, Instant, MemoryCard, ok, type PlayerId } from '@mygame/domain'
 import { Client } from 'pg'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import {
+  startSentenceFeedbackStub,
+  stubToken,
+} from '#learning/infrastructure/ai/sentenceFeedbackStub.testSupport'
 import { apiPackagePath } from './apiPackagePath.testSupport'
 import { type ComposedServer, composeServer } from './composeServer'
 import { serviceEnvironment } from './composeServer.testSupport'
@@ -119,6 +123,29 @@ describe('composeServer', () => {
     expect(() => composeServer(environmentWithout('MAIL_FROM'), fixtureDirectory)).toThrow(
       'MAIL_FROM',
     )
+  })
+
+  it("asks for a caller's line at AI_SERVICE_URL with AI_SERVICE_TOKEN", async () => {
+    const stub = await startSentenceFeedbackStub()
+    const server = composeServer(
+      { ...composableEnvironment, AI_SERVICE_URL: stub.url, AI_SERVICE_TOKEN: stubToken },
+      fixtureDirectory,
+    )
+
+    await server.callerLines.ask({
+      storyId: 'the-demo-moved',
+      phrases: [],
+      unsaid: [],
+      exchanges: [],
+      reply: 'Give me an hour.',
+      isLast: false,
+    })
+    await server.close()
+    await stub.close()
+
+    expect(stub.calls.map(({ path, authorization }) => ({ path, authorization }))).toEqual([
+      { path: '/call-line', authorization: `Bearer ${stubToken}` },
+    ])
   })
 
   it('refuses to compose without AI_SERVICE_URL', () => {
