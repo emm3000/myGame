@@ -42,6 +42,7 @@ class MediaPhoneRecorderKeptTalkTest {
 
     private fun TestScope.phone(): MediaPhoneRecorder = MediaPhoneRecorder(
         context = application,
+        hold = MicrophoneHold(),
         newRecorder = { HearingRecorder(application) },
         newPlayer = { MediaPlayer().also(players::add) },
         dispatcher = StandardTestDispatcher(testScheduler),

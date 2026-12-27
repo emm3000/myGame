@@ -38,6 +38,7 @@ class MediaPhoneRecorderInterruptedTakeTest {
 
     private fun TestScope.phoneWith(recorder: MediaRecorder): MediaPhoneRecorder = MediaPhoneRecorder(
         context = application,
+        hold = MicrophoneHold(),
         newRecorder = { recorder },
         newPlayer = ::MediaPlayer,
         dispatcher = StandardTestDispatcher(testScheduler),

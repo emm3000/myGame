@@ -6,6 +6,7 @@ import android.media.MediaRecorder
 import android.os.Build
 import android.os.Handler
 import android.speech.tts.TextToSpeech
+import com.emm.mygame.core.model.voice.PhoneEar
 import com.emm.mygame.core.model.voice.PhoneRecorder
 import com.emm.mygame.core.model.voice.PhoneVoice
 import com.emm.mygame.core.model.voice.TalkTakes
@@ -24,9 +25,19 @@ val voiceBindings: Module
                 handler = Handler(androidContext().mainLooper),
             )
         } bind PhoneVoice::class
+        single { MicrophoneHold() }
+        single {
+            OnDevicePhoneEar(
+                context = androidContext(),
+                voice = get(),
+                hold = get(),
+                dispatcher = Dispatchers.Main.immediate,
+            )
+        } bind PhoneEar::class
         single {
             MediaPhoneRecorder(
                 context = androidContext(),
+                hold = get(),
                 newRecorder = { mediaRecorderOf(androidContext()) },
                 newPlayer = ::MediaPlayer,
                 dispatcher = Dispatchers.IO,

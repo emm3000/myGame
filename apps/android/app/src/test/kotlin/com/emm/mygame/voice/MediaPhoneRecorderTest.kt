@@ -64,6 +64,7 @@ class MediaPhoneRecorderTest {
         dispatcher: CoroutineDispatcher = StandardTestDispatcher(testScheduler),
     ): MediaPhoneRecorder = MediaPhoneRecorder(
         context = application,
+        hold = MicrophoneHold(),
         newRecorder = { newRecorder().also(recorders::add) },
         newPlayer = { MediaPlayer().also(players::add) },
         dispatcher = dispatcher,

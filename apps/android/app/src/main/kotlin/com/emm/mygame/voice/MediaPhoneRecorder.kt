@@ -26,6 +26,7 @@ import kotlinx.coroutines.launch
 
 internal class MediaPhoneRecorder(
     private val context: Context,
+    private val hold: MicrophoneHold,
     newRecorder: () -> MediaRecorder,
     newPlayer: () -> MediaPlayer,
     dispatcher: CoroutineDispatcher,
@@ -36,7 +37,7 @@ internal class MediaPhoneRecorder(
 
     private val files: TakeFiles by lazy { TakeFiles(context.noBackupFilesDir) }
 
-    private val microphone: TakeRecorder by lazy { TakeRecorder(context, queue, newRecorder, files, lengthOf) }
+    private val microphone: TakeRecorder by lazy { TakeRecorder(context, hold, queue, newRecorder, files, lengthOf) }
 
     private val mark = PlayingMark()
 

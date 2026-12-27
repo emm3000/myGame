@@ -31,6 +31,7 @@ class MediaPhoneRecorderEndedTakeTest {
 
     private fun TestScope.phoneRecorder(): MediaPhoneRecorder = MediaPhoneRecorder(
         context = application,
+        hold = MicrophoneHold(),
         newRecorder = { HearingRecorder(application).also(recorders::add) },
         newPlayer = ::MediaPlayer,
         dispatcher = StandardTestDispatcher(testScheduler),

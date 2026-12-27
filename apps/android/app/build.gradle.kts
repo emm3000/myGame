@@ -38,6 +38,7 @@ android {
         applicationId = "com.emm.mygame"
         versionCode = appVersionCode
         versionName = "0.1.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildFeatures {
@@ -59,6 +60,7 @@ android {
 
     buildTypes {
         debug {
+            applicationIdSuffix = providers.gradleProperty("mygame.debugIdSuffix").orNull
             buildConfigField("String", "API_BASE_URL", "\"$localApiBaseUrl\"")
         }
         release {
@@ -115,4 +117,6 @@ dependencies {
     testImplementation(libs.androidx.lifecycle.runtime.testing)
     testImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+
+    androidTestImplementation(libs.androidx.test.runner)
 }
