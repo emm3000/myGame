@@ -64,7 +64,7 @@ internal fun OutLoudPart(
 
 @Composable
 private fun ColumnScope.ToSay(outLoud: LessonWordsUiState.OutLoud) {
-    Cue(text = fixedCopyResource(R.string.lessons_aloud_say))
+    if (outLoud.index == 0) Cue(text = fixedCopyResource(R.string.lessons_aloud_say))
     outLoud.word.support?.let { meaning: WordSupport ->
         MyGameText(
             text = meaning.toMyGameSupport().spokenText(),
@@ -82,7 +82,6 @@ private fun ColumnScope.ToSay(outLoud: LessonWordsUiState.OutLoud) {
 
 @Composable
 private fun ColumnScope.ShownSentence(outLoud: LessonWordsUiState.OutLoud, onIntent: (LessonWordsIntent) -> Unit) {
-    if (!outLoud.isQuiet) Cue(text = fixedCopyResource(R.string.lessons_aloud_again))
     LessonFrame(open = outLoud, onIntent = onIntent)
     outLoud.word.support?.let { meaning: WordSupport ->
         MyGameText(

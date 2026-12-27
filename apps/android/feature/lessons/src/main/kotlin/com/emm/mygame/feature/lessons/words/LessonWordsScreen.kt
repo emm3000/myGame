@@ -72,7 +72,7 @@ internal fun LessonWordsScreen(
             MyGameSkeleton(
                 isLoading = state == LessonWordsUiState.Loading,
                 loadingLabel = chromeResource(R.string.lessons_loading).spoken,
-                blocks = lessonWordsBlocks,
+                blocks = if (visit.firstPart == LessonPart.OutLoud) outLoudBlocks else wordBlocks,
             ) {
                 LessonWordsState(state = state, onIntent = onIntent)
             }
@@ -119,15 +119,18 @@ private fun LessonWordsState(
         }
         is LessonWordsUiState.NothingToPractice -> NothingToPractice(keptCount = state.keptCount)
         is LessonWordsUiState.Reading -> {
-            LessonHeader(number = state.number, theme = state.theme)
-            WordPosition(reading = state)
+            if (state.keptCount > 0) KeptCountLine(keptCount = state.keptCount)
             ReadingWordBlock(reading = state, onIntent = onIntent)
         }
         is LessonWordsUiState.OutLoud -> OutLoudPart(outLoud = state, onIntent = onIntent)
     }
 }
 
-private val lessonWordsBlocks: MyGameSkeletonBlocks = MyGameSkeletonBlocks(
+private val wordBlocks: MyGameSkeletonBlocks = MyGameSkeletonBlocks(
+    listOf(MyGameSizes.placeCard, MyGameSizes.secondary, MyGameSizes.action),
+)
+
+private val outLoudBlocks: MyGameSkeletonBlocks = MyGameSkeletonBlocks(
     listOf(MyGameSizes.control, MyGameSizes.placeCard, MyGameSizes.action),
 )
 
@@ -141,6 +144,16 @@ private fun NoWordShown(line: MyGameLabel, modifier: Modifier = Modifier) {
             modifier = Modifier.padding(vertical = MyGameSpacing.step4),
         )
     }
+}
+
+@Composable
+private fun KeptCountLine(keptCount: Int, modifier: Modifier = Modifier) {
+    MyGameText(
+        label = rememberPlayerCopy().keptCountLineOf(keptCount),
+        style = MyGameTypography.caption,
+        color = MyGameTheme.colors.inkMuted,
+        modifier = modifier,
+    )
 }
 
 @Composable

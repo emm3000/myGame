@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="lessons_aloud_again">Listen, then say it again</string>
     <string name="lessons_aloud_quiet">I can\'\'t talk now</string>
     <string name="lessons_aloud_say">Say the whole sentence</string>
     <string name="lessons_aloud_show">I said it. Show it</string>
@@ -28,7 +27,6 @@
     <string name="lessons_lesson_study">Study lesson {number}</string>
     <string name="lessons_lesson_title">Lesson {number}</string>
     <string name="lessons_lesson_word_next">Next word</string>
-    <string name="lessons_lesson_word_position">Word {number} of {count}</string>
     <string name="lessons_lessons">Lessons</string>
     <string name="lessons_loading">Reading your lessons…</string>
     <string name="lessons_next_review">Next review:</string>
@@ -47,7 +45,7 @@
     <string name="lessons_sentence_corrected">A fluent speaker wouldn\'t say it that way. Change something in your sentence and check it again.</string>
     <string name="lessons_sentence_field">Your sentence with this word</string>
     <string name="lessons_sentence_natural">A fluent speaker would say it just as you wrote it.</string>
-    <string name="lessons_sentence_notice">A model checks your sentence and can make mistakes. Your sentence goes to Groq, a company in the United States, and Groq doesn\'t store it. Don\'t write anything private.</string>
+    <string name="lessons_sentence_notice">A model checks your sentence and can be wrong. Your sentence goes to Groq, a company in the United States that doesn\'t keep it. Don\'t write anything private.</string>
     <string name="lessons_sentence_open">Write your own sentence</string>
     <string name="lessons_sentence_refusal">{fault, select, blank {Write a sentence first.} tooLong {Write 200 characters or fewer.} noLetter {Write your sentence with words.} other {Write your sentence with English letters.}}</string>
     <string name="lessons_sentence_unavailable">The check is not available now. Your sentence was not checked. Try again later.</string>

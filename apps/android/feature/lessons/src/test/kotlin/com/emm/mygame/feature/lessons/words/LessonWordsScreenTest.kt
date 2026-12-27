@@ -7,9 +7,6 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.SemanticsNodeInteractionCollection
-import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
@@ -123,6 +120,38 @@ class LessonWordsScreenTest {
     }
 
     @Test
+    fun `the bar tells a screen reader the first part is full at its last word`() {
+        draw(finishedLastWord)
+
+        composeRule
+            .onNode(SemanticsMatcher.expectValue(SemanticsProperties.ProgressBarRangeInfo, firstPartFull))
+            .assertExists()
+    }
+
+    @Test
+    fun `a word leaves no space over it for a count of kept words it does not draw`() {
+        val state: MutableState<LessonWordsUiState> = mutableStateOf(finishedFirstWord.copy(keptCount = 2))
+        composeRule.setContent {
+            MyGameTheme {
+                LessonWordsScreen(
+                    state = state.value,
+                    visit = firstStudy,
+                    onIntent = {},
+                    onReviewsOpen = {},
+                    onHomeOpen = {},
+                    onClose = {},
+                )
+            }
+        }
+        val contentTop: Float = topOf(hasText("2 más están cerca de su repaso"))
+
+        state.value = finishedFirstWord
+        composeRule.waitForIdle()
+
+        assertEquals(contentTop, topOf(SemanticsMatcher.keyIsDefined(BLOCK_HUE)))
+    }
+
+    @Test
     fun `draws the place's silhouette where the word names one`() {
         draw(finishedFirstWord.copy(words = listOf(farmWord)))
 
@@ -187,7 +216,7 @@ class LessonWordsScreenTest {
     }
 
     @Test
-    @Config(qualifiers = "+w360dp-h480dp")
+    @Config(qualifiers = "+w360dp-h320dp")
     fun `the next word opens at the top`() {
         val state: MutableState<LessonWordsUiState> = mutableStateOf(finishedFirstWord)
         composeRule.setContent {
@@ -203,11 +232,12 @@ class LessonWordsScreenTest {
             }
         }
         composeRule.onNode(hasScrollAction()).performTouchInput { swipeUp() }
-        composeRule.onNodeWithText("Lección 1").assertIsNotDisplayed()
+        assertTrue("the first word is scrolled", scrolled() > 0f)
 
         state.value = finishedLastWord
 
-        composeRule.onNodeWithText("Lección 1").assertIsDisplayed()
+        composeRule.waitForIdle()
+        assertEquals(0f, scrolled())
     }
 
     @Test
@@ -310,27 +340,12 @@ class LessonWordsScreenTest {
     }
 
     @Test
-    @Config(qualifiers = "+w360dp-h640dp", fontScale = 2.0f)
-    fun `draws the position once at font scale 2 on a 360 by 640 window`() {
-        draw(finishedLastWord)
-
-        composeRule.onAllNodes(hasText("2 de 2", substring = true)).assertCountEquals(1)
-    }
-
-    @Test
     fun `opens the reviews from the way on of the last sentence`() {
         draw(lastSaid)
 
         wayOn("Empezar los repasos").performScrollTo().performClick()
 
         assertEquals(1, reviewsOpenCount)
-    }
-
-    @Test
-    fun `titles the reading with the lesson's number`() {
-        draw(finishedFirstWord)
-
-        composeRule.onNodeWithText("Lección 1").assertExists()
     }
 
     @Test
@@ -367,6 +382,9 @@ class LessonWordsScreenTest {
     private fun scrolled(): Float = composeRule.onNode(hasScrollAction())
         .fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].value()
 
+    private fun topOf(matcher: SemanticsMatcher): Float =
+        composeRule.onNode(matcher).fetchSemanticsNode().positionInRoot.y
+
     private fun inkPills(): SemanticsNodeInteractionCollection = composeRule.onAllNodesWithTag(INK_PILL)
 
     private fun headingFontSize(): TextUnit =
@@ -376,5 +394,6 @@ class LessonWordsScreenTest {
     private companion object {
         val answeredAt: Instant = Instant.parse("2026-11-05T10:00:00Z")
         val halfWay: ProgressBarRangeInfo = ProgressBarRangeInfo(0.5f / 3, 0f..1f)
+        val firstPartFull: ProgressBarRangeInfo = ProgressBarRangeInfo(1f / 3, 0f..1f)
     }
 }

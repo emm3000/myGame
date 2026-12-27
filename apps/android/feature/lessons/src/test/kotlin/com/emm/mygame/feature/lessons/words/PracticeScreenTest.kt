@@ -71,6 +71,20 @@ class PracticeScreenTest {
     }
 
     @Test
+    fun `the first sentence of a practice asks to say it whole`() {
+        draw(hidden.copy(index = 0))
+
+        composeRule.onAllNodesWithText("Di la frase entera").assertCountEquals(1)
+    }
+
+    @Test
+    fun `a later sentence of a practice does not ask to say it whole`() {
+        draw(hidden)
+
+        composeRule.onAllNodesWithText("Di la frase entera").assertCountEquals(0)
+    }
+
+    @Test
     fun `the practice offers no own sentence once a sentence is shown`() {
         draw(lastSaid)
 

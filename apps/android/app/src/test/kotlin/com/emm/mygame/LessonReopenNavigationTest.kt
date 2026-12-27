@@ -1,5 +1,6 @@
 package com.emm.mygame
 
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
@@ -65,16 +66,22 @@ class LessonReopenNavigationTest : SignedInScreenFixture() {
         waitFor(hasText(HOME_FRAME))
     }
 
-    private fun closedAndOpenedAgain(read: LearnerSnapshot): List<String> {
+    private fun closedAndOpenedAgain(read: LearnerSnapshot): OpenedAgain {
         repeat(READS_AVAILABLE) { learner.answerRead(LearnerReadResult.Read(read)) }
         composeRule.onNode(hasContentDescription("Cerrar")).performClick()
         composeRule.waitForIdle()
         assertEquals("the lesson is still open", listOf(Destination.Home), shownStack?.toList())
         tapWaysOn("Seguir")
-        waitFor(hasText(POSITION, substring = true))
-        return listOf(HOME_FRAME, WATER_FRAME, "Palabra 1 de 2", "Palabra 1 de 1").filter { line: String ->
-            composeRule.onAllNodes(hasText(line)).fetchSemanticsNodes().isNotEmpty()
-        }
+        waitFor(hasText(HOME_FRAME).or(hasText(WATER_FRAME)))
+        return OpenedAgain(
+            frames = listOf(HOME_FRAME, WATER_FRAME).filter { line: String ->
+                composeRule.onAllNodes(hasText(line)).fetchSemanticsNodes().isNotEmpty()
+            },
+            progress = composeRule.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo))
+                .fetchSemanticsNode()
+                .config[SemanticsProperties.ProgressBarRangeInfo]
+                .current,
+        )
     }
 
     @Test
@@ -82,9 +89,9 @@ class LessonReopenNavigationTest : SignedInScreenFixture() {
         showingTheWords()
         tapWaysOn("Siguiente palabra")
 
-        val drawn: List<String> = closedAndOpenedAgain(neverReviewed(homeWord, waterWord))
+        val opened: OpenedAgain = closedAndOpenedAgain(neverReviewed(homeWord, waterWord))
 
-        assertEquals(listOf(HOME_FRAME, "Palabra 1 de 2"), drawn)
+        assertEquals(OpenedAgain(listOf(HOME_FRAME), FIRST_OF_TWO_WORDS), opened)
     }
 
     @Test
@@ -92,9 +99,9 @@ class LessonReopenNavigationTest : SignedInScreenFixture() {
         showingTheWords()
         tapWaysOn("Siguiente palabra", "Ahora dilas en voz alta", "Ya la dije. Mostrarla")
 
-        val drawn: List<String> = closedAndOpenedAgain(neverReviewed(homeWord, waterWord))
+        val opened: OpenedAgain = closedAndOpenedAgain(neverReviewed(homeWord, waterWord))
 
-        assertEquals(listOf(HOME_FRAME, "Palabra 1 de 2"), drawn)
+        assertEquals(OpenedAgain(listOf(HOME_FRAME), FIRST_OF_TWO_WORDS), opened)
     }
 
     @Test
@@ -108,14 +115,17 @@ class LessonReopenNavigationTest : SignedInScreenFixture() {
         )
         waitFor(hasText("hogar"))
 
-        val drawn: List<String> = closedAndOpenedAgain(neverReviewed(waterWord))
+        val opened: OpenedAgain = closedAndOpenedAgain(neverReviewed(waterWord))
 
-        assertEquals(listOf(WATER_FRAME, "Palabra 1 de 1"), drawn)
+        assertEquals(OpenedAgain(listOf(WATER_FRAME), ONLY_WORD), opened)
     }
+
+    private data class OpenedAgain(val frames: List<String>, val progress: Float)
 
     private companion object {
         const val HOME_FRAME: String = "This is my home."
         const val WATER_FRAME: String = "I drink water."
-        const val POSITION: String = "Palabra 1"
+        const val FIRST_OF_TWO_WORDS: Float = 0.5f / 3
+        const val ONLY_WORD: Float = 1f / 3
     }
 }

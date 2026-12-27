@@ -92,16 +92,38 @@ class LessonWordsLanguageTest {
     fun `draws the lesson's words in Spanish in the Spanish phase`() {
         show(spanishPhase)
 
-        assertDrawn("Lección 1", "Palabra 1 de 2", "Siguiente palabra")
-        assertNotDrawn("Lesson 1", "Word 1 of 2", "Next word")
+        assertDrawn("Siguiente palabra")
+        assertNotDrawn("Next word")
+    }
+
+    @Test
+    fun `a word draws no title, theme or place in the list in Spanish`() {
+        show(spanishPhase)
+
+        assertDrawn("home hogar")
+        assertNotDrawn(*droppedLines)
+    }
+
+    @Test
+    fun `a word draws no title, theme or place in the list under none`() {
+        show(noScaffold)
+
+        assertDrawn("home hogar")
+        assertNotDrawn(*droppedLines)
+    }
+
+    @Test
+    fun `a word draws no title, theme or place in the list in both languages at once`() {
+        show(bothPhase)
+
+        assertDrawn("home hogar")
+        assertNotDrawn(*droppedLines)
     }
 
     @Test
     fun `draws English over Spanish in the both phase`() {
         show(bothPhase)
 
-        assertEnglishOverSpanish("Lesson 1", "Lección 1")
-        assertEnglishOverSpanish("Word 1 of 2", "Palabra 1 de 2")
         assertEnglishOverSpanish("Next word", "Siguiente palabra")
     }
 
@@ -109,8 +131,8 @@ class LessonWordsLanguageTest {
     fun `draws the lesson's words in English in the English phase`() {
         show(englishPhase)
 
-        assertDrawn("Lesson 1", "Word 1 of 2", "Next word", "home hogar")
-        assertNotDrawn("Lección 1", "Palabra 1 de 2", "Siguiente palabra")
+        assertDrawn("Next word", "home hogar")
+        assertNotDrawn("Siguiente palabra")
     }
 
     @Test
@@ -118,8 +140,8 @@ class LessonWordsLanguageTest {
     fun `draws the lesson's words in English under none`() {
         show(noScaffold, lastWord)
 
-        assertDrawn("Lesson 1", "Word 2 of 2", "Now say them out loud")
-        assertNotDrawn("Lección 1", "Palabra 2 de 2", "Ahora dilas en voz alta")
+        assertDrawn("Now say them out loud")
+        assertNotDrawn("Ahora dilas en voz alta")
     }
 
     @Test
@@ -157,5 +179,10 @@ class LessonWordsLanguageTest {
         show(englishPhase, firstWord.copy(keptCount = 1))
 
         assertDrawn("1 more is close to its review")
+    }
+
+    private companion object {
+        val droppedLines: Array<String> =
+            arrayOf("Lección 1", "Lesson 1", "A day at work", "Palabra 1 de 2", "Word 1 of 2")
     }
 }

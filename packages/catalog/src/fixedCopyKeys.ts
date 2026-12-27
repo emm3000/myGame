@@ -223,7 +223,6 @@ const fixedCopyKeyList = [
   'android.learning.talk_yourself_title',
   'android.learning.word_list_all_kept',
   'android.learning.word_list_empty',
-  'android.lessons.lessons_aloud_again',
   'android.lessons.lessons_aloud_quiet',
   'android.lessons.lessons_aloud_say',
   'android.lessons.lessons_aloud_show',
