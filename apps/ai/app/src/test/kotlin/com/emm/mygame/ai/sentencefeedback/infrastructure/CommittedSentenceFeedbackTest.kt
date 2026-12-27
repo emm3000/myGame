@@ -68,6 +68,8 @@ class CommittedSentenceFeedbackTest {
 
     private val jflegV2: FeedbackDataset by lazy { datasetIn("jfleg-v2.json") }
 
+    private val jflegV3: FeedbackDataset by lazy { datasetIn("jfleg-v3.json") }
+
     private val prompt: FeedbackPrompt = promptOf("sentence-feedback-1")
 
     private val limits: LimitTable = productionLimitTable
@@ -85,8 +87,19 @@ class CommittedSentenceFeedbackTest {
     }
 
     @Test
+    fun `jfleg-v3 holds 40 corrected examples of the dev split, then 20 natural ones of the test split`() {
+        val groups: List<Pair<String, FeedbackLabel>> = jflegV3.examples.map { example: FeedbackExample ->
+            example.id.value.substringBefore('-') to example.label
+        }
+
+        val corrected: List<Pair<String, FeedbackLabel>> = List(40) { "dev" to FeedbackLabel.Corrected }
+        val natural: List<Pair<String, FeedbackLabel>> = List(20) { "test" to FeedbackLabel.Natural }
+        assertEquals(corrected + natural, groups)
+    }
+
+    @Test
     fun `each sentence is 200 characters or shorter and holds four references`() {
-        val datasets: List<FeedbackDataset> = listOf(jflegV1, jflegV2)
+        val datasets: List<FeedbackDataset> = listOf(jflegV1, jflegV2, jflegV3)
 
         val long: List<String> = datasets.idsWhere { example -> example.sentence.length > MOST_SENTENCE_CHARACTERS }
         val notFour: List<String> = datasets.idsWhere { example -> example.references.size != 4 }
@@ -97,7 +110,7 @@ class CommittedSentenceFeedbackTest {
 
     @Test
     fun `each example sits in its group under the reading, every reference changing it or none`() {
-        val outOfGroup: List<String> = listOf(jflegV1, jflegV2).idsWhere { example: FeedbackExample ->
+        val outOfGroup: List<String> = listOf(jflegV1, jflegV2, jflegV3).idsWhere { example: FeedbackExample ->
             val changes: List<Boolean> = example.references.map { reference: String ->
                 SentenceReading.of(reference) != SentenceReading.of(example.sentence)
             }
@@ -112,14 +125,14 @@ class CommittedSentenceFeedbackTest {
 
     @Test
     fun `jfleg-v2 shares no id and no sentence with jfleg-v1`() {
-        val v1Ids: Set<String> = jflegV1.examples.map { example -> example.id.value }.toSet()
-        val v1Sentences: Set<String> = jflegV1.examples.map(FeedbackExample::sentence).toSet()
+        assertEquals(emptyList<String>(), jflegV2.idsSharedWith(listOf(jflegV1)))
+        assertEquals(emptyList<String>(), jflegV2.idsOfSentencesSharedWith(listOf(jflegV1)))
+    }
 
-        val sharedIds: List<String> = listOf(jflegV2).idsWhere { example -> example.id.value in v1Ids }
-        val sharedSentences: List<String> = listOf(jflegV2).idsWhere { example -> example.sentence in v1Sentences }
-
-        assertEquals(emptyList<String>(), sharedIds)
-        assertEquals(emptyList<String>(), sharedSentences)
+    @Test
+    fun `jfleg-v3 shares no id and no sentence with jfleg-v1 or jfleg-v2`() {
+        assertEquals(emptyList<String>(), jflegV3.idsSharedWith(listOf(jflegV1, jflegV2)))
+        assertEquals(emptyList<String>(), jflegV3.idsOfSentencesSharedWith(listOf(jflegV1, jflegV2)))
     }
 
     @Test
@@ -164,28 +177,22 @@ class CommittedSentenceFeedbackTest {
 
     @Test
     fun `the second look of sentence-feedback-3 over jfleg-v2 is admitted and sends at most 10 requests a minute`() {
-        val thirdCandidate: FeedbackCandidate = candidate.copy(prompt = promptOf("sentence-feedback-3"))
-        val clock = MovableClock(Instant.parse("2026-12-25T10:00:00Z"))
-        val model = NaturalAnswersNotingInstants(clock)
-        val secondLook = RunSentenceFeedback(limits, clock, AnswerSentence(model), ClockWait(clock), UnkeptRecord)
-        var printedMost: RequestsAndTokens? = null
+        val secondLook: Look = lookOfTheThirdPromptOver(jflegV2)
 
-        val outcome: Outcome<FeedbackRecord> = secondLook.execute(
-            SentenceFeedbackRun(
-                candidate = thirdCandidate,
-                dataset = jflegV2,
-                ledger = SpendLedger(RequestsAndTokens(requests = 60, tokens = 55_000)),
-                retries = RetryPolicy(count = 0, defaultWait = oneMinute, longestWait = oneMinute),
-            ),
-        ) { header: RunHeader -> printedMost = header.candidateMost }
+        assertEquals(RequestsAndTokens(requests = 58, tokens = 53_158), secondLook.printedMost)
+        assertEquals(RunEnd.Complete, secondLook.end)
+        assertEquals(58, secondLook.sentAt.size)
+        assertTrue(secondLook.mostInAMinute <= 10, "a minute holds ${secondLook.mostInAMinute} requests")
+    }
 
-        val mostInAMinute: Int = model.sentAt.maxOf { first: Instant ->
-            model.sentAt.count { sent: Instant -> sent >= first && sent < first.plus(oneMinute) }
-        }
-        assertEquals(RequestsAndTokens(requests = 58, tokens = 53_158), printedMost)
-        assertEquals(RunEnd.Complete, (outcome as Outcome.Success).value.end)
-        assertEquals(58, model.sentAt.size)
-        assertTrue(mostInAMinute <= 10, "a minute holds $mostInAMinute requests")
+    @Test
+    fun `the first look of sentence-feedback-3 over jfleg-v3 is admitted and sends at most 10 requests a minute`() {
+        val firstLook: Look = lookOfTheThirdPromptOver(jflegV3)
+
+        assertEquals(RequestsAndTokens(requests = 60, tokens = 54_957), firstLook.printedMost)
+        assertEquals(RunEnd.Complete, firstLook.end)
+        assertEquals(60, firstLook.sentAt.size)
+        assertTrue(firstLook.mostInAMinute <= 10, "a minute holds ${firstLook.mostInAMinute} requests")
     }
 
     @Test
@@ -203,6 +210,30 @@ class CommittedSentenceFeedbackTest {
 
         assertTrue(template.indexOf("\"kind\"") in 0 until template.indexOf("{{sentence}}"), "the schema comes first")
         assertEquals("{{sentence}}", template.trimEnd().takeLast("{{sentence}}".length))
+    }
+
+    private fun lookOfTheThirdPromptOver(dataset: FeedbackDataset): Look {
+        val clock = MovableClock(Instant.parse("2026-12-25T10:00:00Z"))
+        val model = NaturalAnswersNotingInstants(clock)
+        val run = RunSentenceFeedback(limits, clock, AnswerSentence(model), ClockWait(clock), UnkeptRecord)
+        var printedMost: RequestsAndTokens? = null
+
+        val outcome: Outcome<FeedbackRecord> = run.execute(
+            SentenceFeedbackRun(
+                candidate = candidate.copy(prompt = promptOf("sentence-feedback-3")),
+                dataset = dataset,
+                ledger = SpendLedger(RequestsAndTokens(requests = 60, tokens = 55_000)),
+                retries = RetryPolicy(count = 0, defaultWait = oneMinute, longestWait = oneMinute),
+            ),
+        ) { header: RunHeader -> printedMost = header.candidateMost }
+
+        return Look(printedMost, end = (outcome as Outcome.Success).value.end, sentAt = model.sentAt)
+    }
+}
+
+private class Look(val printedMost: RequestsAndTokens?, val end: RunEnd, val sentAt: List<Instant>) {
+    val mostInAMinute: Int = sentAt.maxOf { first: Instant ->
+        sentAt.count { sent: Instant -> sent >= first && sent < first.plus(oneMinute) }
     }
 }
 
@@ -246,3 +277,14 @@ private fun List<FeedbackDataset>.idsWhere(isFound: (FeedbackExample) -> Boolean
         val name: String = "${dataset.id.name}-v${dataset.id.version}"
         dataset.examples.filter(isFound).map { example -> "$name/${example.id.value}" }
     }
+
+private fun FeedbackDataset.idsSharedWith(earlier: List<FeedbackDataset>): List<String> {
+    val earlierIds: Set<String> = earlier.flatMap(FeedbackDataset::examples).map { example -> example.id.value }.toSet()
+    return listOf(this).idsWhere { example -> example.id.value in earlierIds }
+}
+
+private fun FeedbackDataset.idsOfSentencesSharedWith(earlier: List<FeedbackDataset>): List<String> {
+    val earlierExamples: List<FeedbackExample> = earlier.flatMap(FeedbackDataset::examples)
+    val earlierSentences: Set<String> = earlierExamples.map(FeedbackExample::sentence).toSet()
+    return listOf(this).idsWhere { example -> example.sentence in earlierSentences }
+}

@@ -1,0 +1,666 @@
+{
+  "name": "jfleg",
+  "version": 3,
+  "examples": [
+    {
+      "id": "dev-108",
+      "sentence": "we grip on many subject we get ample exopsure greatly and easily.",
+      "references": [
+        "We read on many subjects so we get ample exposure.",
+        "We grasp many subjects and get ample exposure greatly and easily.",
+        "We grip on many subjects so we get ample exposure greatly and easily.",
+        "We have a grip on many subjects, we get ample exposure greatly and easily."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-110",
+      "sentence": "They take responsible the future of their society and the results, it can the most helpful thing for society.",
+      "references": [
+        "If they take responsibility for the future of society and the results, it may be the most helpful thing for society.",
+        "They take responsibility for the future of their society and the results; it can be the most helpful thing for society.",
+        "They take responsibility for the future of their society and the results, which can be the most helpful thing for society.",
+        "They take responsibility of the future of their society and the results, it can the most helpful thing for society."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-112",
+      "sentence": "and you can change your views and ideas but you can not change ypu fact.",
+      "references": [
+        "You can change your views and ideas but you can not change facts.",
+        "And you can change your views and ideas but you cannot change the facts.",
+        "You can change your views and ideas but you cannot change your facts.",
+        "and you can change your views and ideas but you can not change facts."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-113",
+      "sentence": "An old person has to give way to a younger one no matter whether he likes it or not.",
+      "references": [
+        "An older person has to make way for a younger person, even if he does not like it.",
+        "An older person has to give way to a younger one no matter whether he likes it or not.",
+        "An old person has to make way for a younger one, whether he likes it or not.",
+        "An older person has to give way to a younger one whether he likes it or not."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-114",
+      "sentence": "Ever increasing competancy rates force them into frequent business model changes for a compatible trasisional flexibility.",
+      "references": [
+        "Ever increasing competency rates force them into frequent business model changes for a compatible transitional flexibility.",
+        "Ever increasing competency rates force them into frequent business model changes for compatible transitional flexibility.",
+        "Ever-increasing competency rates force them into frequent business model changes for a compatible, transitional flexibility.",
+        "Ever-increasing competency rates force them into frequent business model changes for a compatible transitional flexibility."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-115",
+      "sentence": "However, this reading passage casts douts on the speaker's mention.",
+      "references": [
+        "However, this reading passage casts doubts on the speaker's mention.",
+        "However, this book passage casts doubt on the speaker's words.",
+        "However, this reading passage casts doubts on the speaker's mention.",
+        "However, this reading passage casts doubts on the speaker's mention."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-117",
+      "sentence": "That is what it gives us a lot of opportunity to think.",
+      "references": [
+        "That gives us a lot of opportunity to think.",
+        "That is what it gives us; a lot of opportunity to think.",
+        "That is what it gives us: a lot of opportunity to think.",
+        "That is why it gives us a lot of opportunity to think."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-118",
+      "sentence": "The placebo effect is not illusion but the real, so the drug was effected the placebo effect.",
+      "references": [
+        "The placebo effect is not an illusion but real, so the drug was effected by the placebo effect.",
+        "The placebo effect is not an illusion but real, so the drug was affected by the placebo effect.",
+        "The placebo effect is not an illusion but real, so the drug was effected by the placebo effect.",
+        "The placebo effect is not an illusion, it's real, so the drug was affected by the placebo effect."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-119",
+      "sentence": "When I go to travel to see something I want, we do not know about when it is open or close even though I study before, it might be suddenly close.",
+      "references": [
+        "When I travel to see something, I do not know when it will be open or closed, and even though I check beforehand, it might suddenly close.",
+        "When I go to travel to see something I want to see, we do not know when it is opened or closed even though I'll study beforehand, and so it might suddenly be closed.",
+        "When I travel to see something I want, we do not know when it is open or closed, even though I study before, it might be suddenly closed.",
+        "When I go traveling to see something I want, I do not know about when it is open or closed even though I study before, it might be suddenly closed."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-120",
+      "sentence": "Its cost is half than other but lifecycle is the same.",
+      "references": [
+        "Its cost is half than the other but its life cycle is the same.",
+        "It costs half of the other but its lifecycle is the same.",
+        "Its' cost is half than the other but the lifecycle is the same.",
+        "Its cost is half of the other, but the lifecycle is the same."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-121",
+      "sentence": "What we do now, we will able to do later.",
+      "references": [
+        "What we do now, we can do later.",
+        "What we do now, we will be able to do later.",
+        "What we do now, we will be able to do later.",
+        "What we do now, we will be able to do later."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-122",
+      "sentence": "According to me, there are two kind of studies: the ones highly technical and the others.",
+      "references": [
+        "According to me, there are two kind of studies: the highly technical ones and the others.",
+        "According to me, there are two kind of studies: the highly technical ones and the others.",
+        "As far as I'm concerned, there are two kind of studies: the highly technical ones and the others.",
+        "According to me, there are two kinds of studies: the highly technical ones and the others."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-123",
+      "sentence": "Thus, we begin to share a information and ask own's weaker subject.",
+      "references": [
+        "Thus, we begin to share information and ask our own questions about a weaker subject.",
+        "Thus, we begin to share information and ask about our own weaker subject.",
+        "Thus, we begin to share information and ask about our own weaker subject.",
+        "Thus, we begin to share information and question our own weaker subject."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-124",
+      "sentence": "For example, in 2 0 0 6 world cup form Germany, as many conch wanna term work.",
+      "references": [
+        "For example, in the 2 0 0 6 World Cup form Germany, many coaches on a team work.",
+        "For example, in the 2 0 0 6 World Cup in Germany, many coaches wanted teamwork.",
+        "For example, in the 2 0 0 6 world cup form Germany, as many conch wanna term work.",
+        "For example, in the 2 0 0 6 World Cup in Germany, many coaches wanted team work."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-125",
+      "sentence": "Many Scientists obtained clear results of investigations after the facts were on the table before they could even began to theorise about them.",
+      "references": [
+        "Many Scientists obtained clear results of investigations after the facts were on the table, but before they could even begin to theorize about them.",
+        "Many scientists obtained clear results from the investigations after the facts were on the table but before they even began to theorize about them.",
+        "Many scientists obtained clear results of investigations after the facts were on the table, and before they could even begin to theorize about them.",
+        "Many Scientists obtained clear results of investigations after the facts were on the table, before they could even begin to theorize about them."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-127",
+      "sentence": "They want to make people understend thet dhe product is the best and really you can trust on it.",
+      "references": [
+        "They want to make people understand that their product is the best and you can really trust it.",
+        "They want people to understand that the product is the best and you can really trust it.",
+        "They want to make people understand that the product is the best, and you really can trust it.",
+        "They want to make people understand that the product is the best and you really can trust it."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-128",
+      "sentence": "There can be any other theories about migrating reason and about the methods of migrating.",
+      "references": [
+        "There can be many other theories about the reasons for and methods of migration.",
+        "There are many theories about the reasons for migrating and the methods of migrating.",
+        "There can be other theories about the reason for migrating and about the methods of migrating.",
+        "There can be many other theories about reasons for migrating and the methods of migrating."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-131",
+      "sentence": "Video is convenient, but, if teachers concern about students, so using texetbooks gives good ability for students.",
+      "references": [
+        "Video is convenient, but if teachers are concerned about students, using textbooks is a good ability for students.",
+        "Video is convenient, but for teachers concerned about their students, the use of textbooks provides students with good abilities.",
+        "Video is convenient, but if teachers care about students, using textbooks works better for students.",
+        "Video is convenient, but if teachers are concerned about students, using textbooks can give students good abilities."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-132",
+      "sentence": "They tend to restrict traffic in certain days, hours, increasing parking fees, etc.",
+      "references": [
+        "They tend to restrict traffic on certain days and hours, and increase parking fees, etc.",
+        "They tend to restrict traffic on certain days and between certain hours and increase parking fees, etc.",
+        "They tend to restrict traffic during certain days and hours by increasing parking fees, etc.",
+        "They tend to restrict traffic on certain days, hours, and increase parking fees, etc."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-134",
+      "sentence": "So depending on the study it would be better oin way or the other one the thing is to choose the right one.",
+      "references": [
+        "So depending on the study it would be better one way or the other since the thing is to choose the right one.",
+        "So depending on the study, one way might be better than the other; the important thing is to choose the right one.",
+        "So depending on the study, it would be better one way or the other, to choose the right one.",
+        "So depending on the study, it would be better one way or the other, the thing is to choose the right way."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-135",
+      "sentence": "I am really sorry to continue like this but right now i am taking the test in a room with 5 more person other than me and we all are taking the test with the computer.",
+      "references": [
+        "I am really sorry to continue this way, but right now I am taking the test in a room with five other people and we are all taking the test with computers.",
+        "I am really sorry to continue like this, but right now I am taking the test in a room with five other people and we are all taking the test on a computer.",
+        "I am really sorry to continue like this, but right now I am taking the test in a room with 5 more people other than me and we are all taking the test with the computer.",
+        "I am really sorry to continue like this, but right now I am taking the test in a room with 5 other persons, and we are all taking the test on the computer."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-136",
+      "sentence": "In my opinion it is dependend on particular person.",
+      "references": [
+        "In my opinion, it is dependent on a particular person.",
+        "In my opinion, it is dependent on a particular person.",
+        "In my opinion, it is dependent upon the particular person.",
+        "In my opinion, it is dependent on a particular person."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-137",
+      "sentence": "Many people killed by car.",
+      "references": [
+        "Many people are killed by cars.",
+        "Many people are killed by cars.",
+        "Many people are killed by cars.",
+        "Many people were killed by a car."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-138",
+      "sentence": "Global warming and green house effects had started recently.",
+      "references": [
+        "Global warming and greenhouse effects have started recently.",
+        "Global warming and the greenhouse effect have started recently.",
+        "Global warming and greenhouse effects have started recently.",
+        "Global warming and green house effects have started recently."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-139",
+      "sentence": "Examples: If the good skill people do some thing wrong ways and they got good respond like thife, robber, stolen, criminal and make problems to another people.",
+      "references": [
+        "Examples: If people who were good did something wrong, they could develop into thieves, robbers, or criminals and make problems for other people.",
+        "For example, if the good, skilled people do something wrong, they do not respond like a thief, robber, or criminal and make problems for other people.",
+        "Examples: If the skilled people do some things the wrong way, and they get a good response like a thief, robber, or criminal, it creates problems for people.",
+        "Examples: If skilled people do some things the wrong way and they get called things like thief, robber, stealer, or criminal, it will make problems for other people."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-140",
+      "sentence": "for example when we talk about speed they must anderstand why it is dengures is beteer than if they have axcedant after that they learn.",
+      "references": [
+        "For example when we talk about speed they must understand why it is dangerous it is better than if they have an accident and learn after that.",
+        "For example, when we talk about speed, they must understand why it is dangerous; it is better than learning after they have an accident.",
+        "For example, when we talk about speed, it is better if they understand it is dangerous instead of learning from an accident.",
+        "For example, when we talk about speed they must understand why it is dangerous; it is better than if they have an accident and after that they learn."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-141",
+      "sentence": "Therefore peaple will be able to live with the automobile sosiety and the nature for the future.",
+      "references": [
+        "Therefore people will be able to live with the automobile society and nature for the future.",
+        "Therefore, people will be able to live with the automobile society and the nature for the future.",
+        "Therefore, people will be able to live with the automobile society and nature in the future.",
+        "Therefore people will be able to live with the automobile society and the nature in the future."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-142",
+      "sentence": "Then, how about if the talkkative explains the project errounuosly?",
+      "references": [
+        "Then, what if the speaker explains the project wrong?",
+        "Then what if the speaker explains the project erroneously?",
+        "Then, how about if the teacher explains the project erroneously?",
+        "Then, how about if the speaker explains the project erroneously?"
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-143",
+      "sentence": "One car should be used by three persons, so it is hoped will lessen the number of car during the busy hour.",
+      "references": [
+        "One car should be used by three people, so it will lessen the number of cars during the busy hours.",
+        "Each car should be occupied by three people, and it is hoped that this will lessen the number of cars driven during rush hour.",
+        "One car should be used by three people, hopefully reducing the number of cars during rush hour.",
+        "One car should be used by three people, which will hopefully lessen the number of cars during the busy hour."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-144",
+      "sentence": "And they can make a products and sell it cheaper than most countries.",
+      "references": [
+        "And they can make a product and sell it cheaper than most countries.",
+        "And they can make products and sell them cheaper than most countries.",
+        "And they can make a product, and sell it cheaper than most countries.",
+        "And they can make products and sell them cheaper than most countries."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-145",
+      "sentence": "Marco Polo used Persian langage, not Chinese or Mongolian.",
+      "references": [
+        "Marco Polo used the Persian langage, not Chinese or Mongolian.",
+        "Marco Polo spoke the Persian language, not Chinese or Mongolian.",
+        "Marco Polo used the Persian language, not Chinese or Mongolian.",
+        "Marco Polo used Persian language, not Chinese or Mongolian."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-147",
+      "sentence": "The industry of the fish affect this animals because, this companies used the fish in the elaboration of diferents foods lke oil.",
+      "references": [
+        "The industry of the fishing affects the animals because, these companies used the fish in the making of different foods like oil.",
+        "The fish industry affects these animals because these companies used the fish to create different foods, like oil.",
+        "The fish industry affects the animals because these companies use the fish in the elaboration of different foods like oil.",
+        "The industry of fish affects these animals because these companies use fish in the production of different foods like oil."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-148",
+      "sentence": "therefore I brougth a car imidiatly.",
+      "references": [
+        "Therefore, I brought a car immediately.",
+        "Therefore, I bought a car immediately.",
+        "therefore I brought a car immediately.",
+        "Therefore, I bought a car immediately."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-149",
+      "sentence": "Although the weatherrealted factors could be considered, such as the land shape of the area.",
+      "references": [
+        "Although weather related factors should be considered, such as the land shape of the area.",
+        "Although weather-related factors could be considered, such as the landscape of the area.",
+        "Although the weather related factors could be considered, such as the land shape of the area.",
+        "Although the weather related factors, such as the land shape of the area, could be considered."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-150",
+      "sentence": "The one of the reason that the fish is important is the fish can be a important bay for livestock and poultry.",
+      "references": [
+        "One of the reasons that the fish are important is the fish can be an important food for livestock and poultry.",
+        "One of the reasons that fish is important is that it can be an important buoy for livestock and poultry.",
+        "One of the reasons that the fish is important is that it can be an important food for livestock and poultry.",
+        "One of the reasons that fish are important is that they can be an important bay for livestock and poultry."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-151",
+      "sentence": "Once the policy mention in the reading passage.",
+      "references": [
+        "The policy is mentioned in the passage.",
+        "One the policy mentioned in the reading passage.",
+        "Once the policy was mentioned in the reading passage.",
+        "One the policy mentions in the reading passage."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-152",
+      "sentence": "Such unwritten law is very furious, but our world is the furious.",
+      "references": [
+        "Such unwritten law is very serious, but our world is serious.",
+        "Such unwritten law is furious, but our world is furious.",
+        "Such unwritten law is very frivolous, but our world is frivolous.",
+        "Such unwritten law is very furious, but our world is furious."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-154",
+      "sentence": "Think about creates a fire break.",
+      "references": [
+        "Think about and create a fire escape plan.",
+        "Think about creating a fire break.",
+        "Think about what creates a firebreak.",
+        "Thinking about creates a fire break."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-155",
+      "sentence": "finally the third cause that birds use a type of internal compass, birds have crystals of the mineral magetite embedded in their break.",
+      "references": [
+        "Finally, the third piece of evidence that birds use a type of internal compass is that birds have crystals of the mineral magnetite embedded in their break.",
+        "Finally, the third reason is that that birds use a type of internal compass; birds have crystals of the mineral magnetite embedded in their beaks.",
+        "Finally, the third cause is that birds use a type of internal compass, so birds have crystals of the mineral magnetite embedded in their break.",
+        "Finally the third cause that birds use as a type of internal compass are crystals of the mineral magetite embedded in their beak."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "dev-156",
+      "sentence": "If the teacher teach them that they will go to study about that.",
+      "references": [
+        "If the teacher teaches them that, they will go on to study about that.",
+        "If the teacher taught them, they will know to study it.",
+        "If the teacher teaches them that, they will go to study about that.",
+        "If the teacher's teach them that, they will go study about that."
+      ],
+      "label": "corrected"
+    },
+    {
+      "id": "test-23",
+      "sentence": "You will learn to socialize with people.",
+      "references": [
+        "You will learn to socialize with people.",
+        "You will learn to socialize with people.",
+        "You will learn to socialize with people.",
+        "You will learn to socialize with people."
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "test-55",
+      "sentence": "The development of biomechanics has made this possible.",
+      "references": [
+        "The development of biomechanics has made this possible.",
+        "The development of biomechanics has made this possible.",
+        "The development of biomechanics has made this possible.",
+        "The development of biomechanics has made this possible."
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "test-66",
+      "sentence": "For example, when I am studying for tests or doing my homework, my grandparents can go out and do what they enjoy.",
+      "references": [
+        "For example, when I am studying for tests or doing my homework, my grandparents can go out and do what they enjoy.",
+        "For example, when I am studying for tests or doing my homework, my grandparents can go out and do what they enjoy.",
+        "For example, when I am studying for tests or doing my homework, my grandparents can go out and do what they enjoy.",
+        "For example, when I am studying for tests or doing my homework, my grandparents can go out and do what they enjoy."
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "test-70",
+      "sentence": "And what are those risks?",
+      "references": [
+        "And what are those risks?",
+        "And what are those risks?",
+        "And what are those risks?",
+        "And what are those risks?"
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "test-120",
+      "sentence": "I have specific reasons for this.",
+      "references": [
+        "I have specific reasons for this.",
+        "I have specific reasons for this.",
+        "I have specific reasons for this.",
+        "I have specific reasons for this."
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "test-126",
+      "sentence": "To judge a person's contribution in terms of time would be specious.",
+      "references": [
+        "To judge a person's contribution in terms of time would be specious.",
+        "To judge a person's contribution in terms of time would be specious.",
+        "To judge a person's contribution in terms of time would be specious.",
+        "To judge a person's contribution in terms of time would be specious."
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "test-165",
+      "sentence": "We can use it.",
+      "references": [
+        "We can use it.",
+        "We can use it.",
+        "We can use it.",
+        "We can use it."
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "test-196",
+      "sentence": "I think it will be lost.",
+      "references": [
+        "I think it will be lost.",
+        "I think it will be lost.",
+        "I think it will be lost.",
+        "I think it will be lost."
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "test-257",
+      "sentence": "So what shall I do?",
+      "references": [
+        "So what shall I do?",
+        "So what shall I do?",
+        "So what shall I do?",
+        "So what shall I do?"
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "test-260",
+      "sentence": "This degree would enable me to branch out and look into other fields that involve some basic engineering.",
+      "references": [
+        "This degree would enable me to branch out and look into other fields that involve some basic engineering.",
+        "This degree would enable me to branch out and look into other fields that involve some basic engineering.",
+        "This degree would enable me to branch out and look into other fields that involve some basic engineering.",
+        "This degree would enable me to branch out and look into other fields that involve some basic engineering."
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "test-279",
+      "sentence": "People will buy more cars and take advantage of this mode of transportation in the days ahead.",
+      "references": [
+        "People will buy more cars and take advantage of this mode of transportation in the days ahead.",
+        "People will buy more cars and take advantage of this mode of transportation in the days ahead.",
+        "People will buy more cars and take advantage of this mode of transportation in the days ahead.",
+        "People will buy more cars and take advantage of this mode of transportation in the days ahead."
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "test-284",
+      "sentence": "It can certainly be the case.",
+      "references": [
+        "It can certainly be the case.",
+        "It can certainly be the case.",
+        "It can certainly be the case.",
+        "It can certainly be the case."
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "test-327",
+      "sentence": "Among the many skills required is the knowledge of more than two languages.",
+      "references": [
+        "Among the many skills required is the knowledge of more than two languages.",
+        "Among the many skills required is the knowledge of more than two languages.",
+        "Among the many skills required is the knowledge of more than two languages.",
+        "Among the many skills required is the knowledge of more than two languages."
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "test-330",
+      "sentence": "Finally, zebra mussels are likely to cause a decline in the overall fish population in habitats where they become dominant.",
+      "references": [
+        "Finally, zebra mussels are likely to cause a decline in the overall fish population in habitats where they become dominant.",
+        "Finally, zebra mussels are likely to cause a decline in the overall fish population in habitats where they become dominant.",
+        "Finally, zebra mussels are likely to cause a decline in the overall fish population in habitats where they become dominant.",
+        "Finally, zebra mussels are likely to cause a decline in the overall fish population in habitats where they become dominant."
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "test-351",
+      "sentence": "Why do we like this?",
+      "references": [
+        "Why do we like this?",
+        "Why do we like this?",
+        "Why do we like this?",
+        "Why do we like this?"
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "test-352",
+      "sentence": "However, she was wrong.",
+      "references": [
+        "However, she was wrong.",
+        "However, she was wrong.",
+        "However, she was wrong.",
+        "However, she was wrong."
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "test-353",
+      "sentence": "To work hard means to run the company.",
+      "references": [
+        "To work hard means to run the company.",
+        "To work hard means to run the company.",
+        "To work hard means to run the company.",
+        "To work hard means to run the company."
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "test-354",
+      "sentence": "if your answer is yes, that is good.",
+      "references": [
+        "If your answer is yes, that is good.",
+        "If your answer is yes, that is good.",
+        "If your answer is yes, that is good.",
+        "If your answer is yes, that is good."
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "test-368",
+      "sentence": "That is not what merit-based payment is really about.",
+      "references": [
+        "That is not what merit-based payment is really about.",
+        "That is not what merit-based payment is really about.",
+        "That is not what merit-based payment is really about.",
+        "That is not what merit-based payment is really about."
+      ],
+      "label": "natural"
+    },
+    {
+      "id": "test-392",
+      "sentence": "Sure, both arguments will probably decrease the number of cars, but the strongest argument speaks for itself: China.",
+      "references": [
+        "Sure, both arguments will probably decrease the number of cars, but the strongest argument speaks for itself: China.",
+        "Sure, both arguments will probably decrease the number of cars, but the strongest argument speaks for itself: China.",
+        "Sure, both arguments will probably decrease the number of cars, but the strongest argument speaks for itself: China.",
+        "Sure, both arguments will probably decrease the number of cars, but the strongest argument speaks for itself: China."
+      ],
+      "label": "natural"
+    }
+  ]
+}
