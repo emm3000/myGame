@@ -37,7 +37,7 @@ const recalled = (wordId: string): HeldCard => {
 const isCallOpenAfter = (lastLessonId: LessonId): boolean => {
   const studied = lessons.slice(0, lessons.findIndex(({ id }) => id === lastLessonId) + 1)
   const cards = studied.flatMap(({ words }) => words.map(({ id }) => recalled(id)))
-  return callPhrasesOf(story, { lessons, cards }, reviewedAt, {
+  return callPhrasesOf(story, { lessons, cards, repliedCalls: [] }, reviewedAt, {
     memory: defaultMemoryTerms,
     keptSecondsBeforeDue: library.keptSecondsBeforeDue(),
   }).ok

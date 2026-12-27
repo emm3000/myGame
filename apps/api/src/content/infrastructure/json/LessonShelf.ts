@@ -1,6 +1,7 @@
 import type {
   Band,
   BandWord,
+  CallBudget,
   FeedbackBudget,
   KeepGoingTerms,
   LessonId,
@@ -24,4 +25,5 @@ export type LessonShelf = {
   readonly keptSecondsBeforeDue: number
   readonly wordsToWorkOn: WordsToWorkOnTerms
   readonly feedbackBudget: FeedbackBudget
+  readonly callBudget: CallBudget
 }

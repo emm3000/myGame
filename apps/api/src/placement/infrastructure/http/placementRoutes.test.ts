@@ -59,6 +59,7 @@ const draftedBandOneOf = (lessons: LessonLibrary): LessonLibrary => ({
   keptSecondsBeforeDue: () => lessons.keptSecondsBeforeDue(),
   wordsToWorkOnTerms: () => lessons.wordsToWorkOnTerms(),
   feedbackBudget: () => lessons.feedbackBudget(),
+  callBudget: () => lessons.callBudget(),
 })
 
 type AskingPlacement = Extract<Placement, { readonly kind: 'asking' }>

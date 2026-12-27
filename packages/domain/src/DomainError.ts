@@ -34,6 +34,7 @@ export type DomainError =
   | { readonly kind: 'FeedbackBudgetSpent'; readonly nextAt: Instant }
   | { readonly kind: 'SentenceFeedbackUnavailable' }
   | { readonly kind: 'NotEnoughCallPhrases' }
+  | { readonly kind: 'CallBudgetSpent'; readonly nextAt: Instant }
   | { readonly kind: 'UnknownBand'; readonly band: number }
   | { readonly kind: 'PlacementNotOffered' }
   | { readonly kind: 'PlacementAlreadyTaken' }

@@ -25,6 +25,10 @@ export const CurriculumContentSchema = z.strictObject({
     requestsPerPlayer: WholeCountSchema.positive(),
     requestsPerGame: WholeCountSchema.positive(),
   }),
+  callBudget: z.strictObject({
+    callsPerPlayer: WholeCountSchema.positive(),
+    callsPerGame: WholeCountSchema.positive(),
+  }),
 })
 
 export type CurriculumContent = z.infer<typeof CurriculumContentSchema>

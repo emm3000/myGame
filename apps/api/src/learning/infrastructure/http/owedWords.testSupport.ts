@@ -49,6 +49,7 @@ export const bandLessonFixtures = (world: LearningWorld): BandLessonFixtures => 
       keptSecondsBeforeDue: () => lessons.keptSecondsBeforeDue(),
       wordsToWorkOnTerms: () => lessons.wordsToWorkOnTerms(),
       feedbackBudget: () => lessons.feedbackBudget(),
+      callBudget: () => lessons.callBudget(),
     }
   }
 

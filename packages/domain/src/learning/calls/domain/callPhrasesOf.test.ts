@@ -5,6 +5,7 @@ import { Instant } from '#time/Instant'
 import type { HeldCard } from '../../domain/HeldCard'
 import type { Lesson, WordId } from '../../domain/Lesson'
 import type { KeptWordTerms } from '../../reviews/domain/wordsKeptForReviewOf'
+import type { RepliedCall } from './Call'
 import { callPhrasesOf } from './callPhrasesOf'
 import type { Story } from './Story'
 
@@ -81,10 +82,29 @@ const lessons = [
   lessonOf('lesson-2', 'work out', 'run out'),
 ]
 
-const phrasesFor = (...cards: ReadonlyArray<HeldCard>): ReadonlyArray<WordId> | string => {
-  const phrases = callPhrasesOf(story, { lessons, cards }, readAt, terms)
+const repliedCallOf = (iso: string, ...phraseWordIds: ReadonlyArray<WordId>): RepliedCall => ({
+  playerId: 'player-1',
+  phraseWordIds,
+  firstReplyAt: instantOf(iso),
+})
+
+const everyUnitRecalled = [
+  recalled('find out'),
+  recalled('come up'),
+  recalled('work out'),
+  recalled('run out'),
+]
+
+const phrasesAfter = (
+  repliedCalls: ReadonlyArray<RepliedCall>,
+  cards: ReadonlyArray<HeldCard>,
+): ReadonlyArray<WordId> | string => {
+  const phrases = callPhrasesOf(story, { lessons, cards, repliedCalls }, readAt, terms)
   return phrases.ok ? phrases.value.map(({ wordId }) => wordId) : phrases.error.kind
 }
+
+const phrasesFor = (...cards: ReadonlyArray<HeldCard>): ReadonlyArray<WordId> | string =>
+  phrasesAfter([], cards)
 
 describe('callPhrasesOf', () => {
   it('asks for units at recall, hold or retained', () => {
@@ -130,5 +150,33 @@ describe('callPhrasesOf', () => {
         recalled('find out'),
       ),
     ).toEqual(['find out', 'come up', 'work out'])
+  })
+  it('asks first for the phrases no call asked for', () => {
+    const earlier = repliedCallOf('2026-12-18T09:00:00Z', 'find out', 'come up')
+
+    expect(phrasesAfter([earlier], everyUnitRecalled)).toEqual(['work out', 'run out', 'find out'])
+  })
+
+  it('asks next for the phrases asked for longest ago', () => {
+    const latest = repliedCallOf('2026-12-19T09:00:00Z', 'find out', 'come up')
+    const oldest = repliedCallOf('2026-12-17T09:00:00Z', 'work out', 'run out')
+
+    expect(phrasesAfter([latest, oldest], everyUnitRecalled)).toEqual([
+      'work out',
+      'run out',
+      'find out',
+    ])
+  })
+
+  it('counts a phrase of two calls as asked for at the later one', () => {
+    const latest = repliedCallOf('2026-12-19T09:00:00Z', 'find out')
+    const middle = repliedCallOf('2026-12-18T09:00:00Z', 'come up', 'work out', 'run out')
+    const oldest = repliedCallOf('2026-12-17T09:00:00Z', 'find out')
+
+    expect(phrasesAfter([latest, middle, oldest], everyUnitRecalled)).toEqual([
+      'come up',
+      'work out',
+      'run out',
+    ])
   })
 })

@@ -95,5 +95,6 @@ export const lessonShelfOf = (files: LessonContentFiles): LessonShelf => {
     keptSecondsBeforeDue: files.curriculum.keptSecondsBeforeDue,
     wordsToWorkOn: files.curriculum.wordsToWorkOn,
     feedbackBudget: files.curriculum.feedbackBudget,
+    callBudget: files.curriculum.callBudget,
   }
 }

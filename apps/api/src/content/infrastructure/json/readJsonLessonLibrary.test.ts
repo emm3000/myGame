@@ -69,6 +69,7 @@ const contentOfLessons = (lessonIds: ReadonlyArray<string>): string => {
     keptSecondsBeforeDue: 28_800,
     wordsToWorkOn: { misses: 2, lastReviews: 6, wordsPerRead: 10 },
     feedbackBudget: { requestsPerPlayer: 20, requestsPerGame: 30 },
+    callBudget: { callsPerPlayer: 4, callsPerGame: 6 },
   })
   return directory
 }
@@ -139,6 +140,12 @@ describe('readJsonLessonLibrary', () => {
     const catalog = readJsonLessonLibrary(shippedContent)
 
     expect(catalog.feedbackBudget()).toEqual({ requestsPerPlayer: 20, requestsPerGame: 30 })
+  })
+
+  it('budgets 4 calls a player and 6 in all from the curriculum', () => {
+    const catalog = readJsonLessonLibrary(shippedContent)
+
+    expect(catalog.callBudget()).toEqual({ callsPerPlayer: 4, callsPerGame: 6 })
   })
 
   it('keeps a word for its review from 8 hours before it is due', () => {

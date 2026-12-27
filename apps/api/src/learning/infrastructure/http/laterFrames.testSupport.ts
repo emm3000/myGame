@@ -60,6 +60,7 @@ export const laterFrameFixtures = (world: LearningWorld): LaterFrameFixtures => 
       keptSecondsBeforeDue: () => lessons.keptSecondsBeforeDue(),
       wordsToWorkOnTerms: () => lessons.wordsToWorkOnTerms(),
       feedbackBudget: () => lessons.feedbackBudget(),
+      callBudget: () => lessons.callBudget(),
     }
   }
 

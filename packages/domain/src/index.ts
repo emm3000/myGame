@@ -36,6 +36,10 @@ export type { SignedIn } from '#account/domain/SignedIn'
 export type { StoredScaffold } from '#account/domain/StoredScaffold'
 export { sessionExpiryFrom, sessionLifetimeSeconds } from '#account/domain/sessionExpiryFrom'
 export type { LessonLibrary, LessonTopic, ShelvedLesson } from '#content/domain/LessonLibrary'
+export type { Call, CallId, CallUsage, RepliedCall } from '#learning/calls/domain/Call'
+export type { CallBudget } from '#learning/calls/domain/CallBudget'
+export type { CallStores } from '#learning/calls/domain/CallStores'
+export type { Calls } from '#learning/calls/domain/Calls'
 export {
   type CallLearner,
   type CallPhrases,
