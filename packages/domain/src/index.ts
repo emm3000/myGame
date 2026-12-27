@@ -36,8 +36,18 @@ export type { SignedIn } from '#account/domain/SignedIn'
 export type { StoredScaffold } from '#account/domain/StoredScaffold'
 export { sessionExpiryFrom, sessionLifetimeSeconds } from '#account/domain/sessionExpiryFrom'
 export type { LessonLibrary, LessonTopic, ShelvedLesson } from '#content/domain/LessonLibrary'
+export {
+  AnswerCall,
+  type AnswerCallDependencies,
+} from '#learning/calls/application/AnswerCall'
+export {
+  ReadCallOffer,
+  type ReadCallOfferDependencies,
+} from '#learning/calls/application/ReadCallOffer'
+export type { AnsweredCall } from '#learning/calls/domain/AnsweredCall'
 export type { Call, CallId, CallUsage, RepliedCall } from '#learning/calls/domain/Call'
 export type { CallBudget } from '#learning/calls/domain/CallBudget'
+export type { CallOffer, CallPhrase } from '#learning/calls/domain/CallPhrase'
 export type { CallStores } from '#learning/calls/domain/CallStores'
 export type { Calls } from '#learning/calls/domain/Calls'
 export {

@@ -4,6 +4,10 @@ import {
   type AccountRouteDependencies,
   accountRoutes,
 } from '#account/infrastructure/http/accountRoutes'
+import {
+  type CallRouteDependencies,
+  callRoutes,
+} from '#learning/calls/infrastructure/http/callRoutes'
 import { type FrameRouteDependencies, frameRoutes } from '#learning/infrastructure/http/frameRoutes'
 import {
   type LearnerRouteDependencies,
@@ -40,6 +44,7 @@ type RouteDependencies = AccountRouteDependencies &
   LessonRouteDependencies &
   LearningRouteDependencies &
   SentenceFeedbackRouteDependencies &
+  CallRouteDependencies &
   TextRouteDependencies &
   FrameRouteDependencies &
   WordRouteDependencies &
@@ -64,6 +69,7 @@ export const createApp = (adapters: AppDependencies): OpenAPIHono => {
     .route('/', accountRoutes(dependencies))
     .route('/reviews', learningRoutes(dependencies))
     .route('/', sentenceFeedbackRoutes(dependencies))
+    .route('/calls', callRoutes(dependencies))
     .route('/placement', placementRoutes(dependencies))
     .route('/learner', learnerRoutes(dependencies))
     .route('/lessons', lessonRoutes(dependencies))

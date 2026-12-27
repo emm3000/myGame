@@ -26,6 +26,7 @@ const temporaryDirectory = (): string => mkdtempSync(join(tmpdir(), 'mygame-cont
 const minimalContentDirectory = (): string => {
   const directory = temporaryDirectory()
   cpSync(join(contentDirectory, 'lessons'), join(directory, 'lessons'), { recursive: true })
+  cpSync(join(contentDirectory, 'calls'), join(directory, 'calls'), { recursive: true })
   return directory
 }
 

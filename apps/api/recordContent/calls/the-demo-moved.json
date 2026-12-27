@@ -1,0 +1,86 @@
+{
+  "id": "the-demo-moved",
+  "firstLine": "Finally! The client moved the demo to three o'clock today, and you're not at your desk. What happened?",
+  "units": [
+    {
+      "wordId": "word-128",
+      "forms": ["find out", "finds out", "found out", "finding out"],
+      "allowsWordsBetween": true
+    },
+    {
+      "wordId": "word-151",
+      "forms": ["come up", "comes up", "came up", "coming up"],
+      "allowsWordsBetween": false
+    },
+    {
+      "wordId": "word-227",
+      "forms": ["turn out", "turns out", "turned out", "turning out"],
+      "allowsWordsBetween": false
+    },
+    {
+      "wordId": "word-251",
+      "forms": ["end up", "ends up", "ended up", "ending up"],
+      "allowsWordsBetween": false
+    },
+    {
+      "wordId": "word-252",
+      "forms": ["get back", "gets back", "got back", "gotten back", "getting back"],
+      "allowsWordsBetween": false
+    },
+    {
+      "wordId": "word-302",
+      "forms": ["work out", "works out", "worked out", "working out"],
+      "allowsWordsBetween": true
+    },
+    {
+      "wordId": "word-303",
+      "forms": ["show up", "shows up", "showed up", "shown up", "showing up"],
+      "allowsWordsBetween": false
+    },
+    {
+      "wordId": "word-326",
+      "forms": ["pick up", "picks up", "picked up", "picking up"],
+      "allowsWordsBetween": true
+    },
+    {
+      "wordId": "word-341",
+      "forms": ["take over", "takes over", "took over", "taken over", "taking over"],
+      "allowsWordsBetween": true
+    },
+    {
+      "wordId": "word-344",
+      "forms": ["bring up", "brings up", "brought up", "bringing up"],
+      "allowsWordsBetween": true
+    },
+    {
+      "wordId": "word-375",
+      "forms": ["break down", "breaks down", "broke down", "broken down", "breaking down"],
+      "allowsWordsBetween": false
+    },
+    {
+      "wordId": "word-435",
+      "forms": ["run out", "runs out", "ran out", "running out"],
+      "allowsWordsBetween": false
+    },
+    {
+      "wordId": "word-461",
+      "forms": ["figure out", "figures out", "figured out", "figuring out"],
+      "allowsWordsBetween": true
+    },
+    {
+      "wordId": "word-465",
+      "forms": ["follow up", "follows up", "followed up", "following up"],
+      "allowsWordsBetween": false
+    },
+    {
+      "wordId": "word-479",
+      "forms": ["put off", "puts off", "putting off"],
+      "allowsWordsBetween": true
+    },
+    {
+      "wordId": "word-491",
+      "forms": ["go ahead", "goes ahead", "went ahead", "gone ahead", "going ahead"],
+      "allowsWordsBetween": false
+    }
+  ]
+}

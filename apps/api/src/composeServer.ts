@@ -1,5 +1,6 @@
 import type { OpenAPIHono } from '@hono/zod-openapi'
 import type {
+  Calls,
   CardReader,
   FeedbackRequests,
   LearnerReader,
@@ -23,6 +24,7 @@ import {
   type SentenceFeedbackService,
   type Sessions,
   type SessionTokens,
+  type Story,
   type UnitOfWork,
 } from '@mygame/domain'
 import { waitUntil } from '@vercel/functions'
@@ -34,7 +36,9 @@ import { SmtpMailer } from '#account/infrastructure/smtp/SmtpMailer'
 import { Argon2PasswordHasher } from '#account/infrastructure/system/Argon2PasswordHasher'
 import { CryptoSessionTokens } from '#account/infrastructure/system/CryptoSessionTokens'
 import { readJsonLessonLibrary } from '#content/infrastructure/json/readJsonLessonLibrary'
+import { readStoryFile } from '#content/infrastructure/json/readStoryFile'
 import { HttpSentenceFeedbackService } from '#learning/infrastructure/ai/HttpSentenceFeedbackService'
+import { DrizzleCalls } from '#learning/infrastructure/persistence/DrizzleCalls'
 import { DrizzleCardRepository } from '#learning/infrastructure/persistence/DrizzleCardRepository'
 import { DrizzleFeedbackRequests } from '#learning/infrastructure/persistence/DrizzleFeedbackRequests'
 import { DrizzleLearnerReader } from '#learning/infrastructure/persistence/DrizzleLearnerReader'
@@ -114,6 +118,7 @@ const sentenceFeedbackFrom = (environment: NodeJS.ProcessEnv): SentenceFeedbackS
 export type ComposedServer = MailSettings & {
   readonly fetch: OpenAPIHono['fetch']
   readonly lessons: LessonLibrary
+  readonly story: Story
   readonly memoryTerms: MemoryTerms
   readonly clock: Clock
   readonly ids: IdGenerator
@@ -125,6 +130,7 @@ export type ComposedServer = MailSettings & {
   readonly sessions: Sessions
   readonly chromeProgress: ChromeProgressReader
   readonly feedbackRequests: FeedbackRequests
+  readonly calls: Calls
   readonly sentenceFeedback: SentenceFeedbackService
   readonly passwords: PasswordHasher
   readonly sessionTokens: SessionTokens
@@ -150,6 +156,7 @@ export function composeServer(
   const lessons = readJsonLessonLibrary(contentDirectory)
   const dependencies = {
     lessons,
+    story: readStoryFile(contentDirectory),
     memoryTerms: defaultMemoryTerms,
     clock: new SystemClock(),
     ids: new CryptoIdGenerator(),
@@ -158,6 +165,7 @@ export function composeServer(
     sessions: new DrizzleSessions(database),
     chromeProgress: new DrizzleChromeProgressReader(database),
     feedbackRequests: new DrizzleFeedbackRequests(database),
+    calls: new DrizzleCalls(database),
     sentenceFeedback,
     passwords: new Argon2PasswordHasher(),
     sessionTokens: new CryptoSessionTokens(),

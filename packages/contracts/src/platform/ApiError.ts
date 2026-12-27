@@ -4,7 +4,11 @@ import { InstantSchema } from './Wire'
 
 const BareApiErrorSchema = z
   .strictObject({
-    kind: ApiErrorKindSchema.exclude(['FeedbackBudgetSpent', 'OwnSentenceRefused']),
+    kind: ApiErrorKindSchema.exclude([
+      'FeedbackBudgetSpent',
+      'OwnSentenceRefused',
+      'CallBudgetSpent',
+    ]),
   })
   .meta({ id: 'BareApiError' })
 
@@ -22,11 +26,19 @@ const OwnSentenceRefusedErrorSchema = z
   })
   .meta({ id: 'OwnSentenceRefusedError' })
 
+const CallBudgetSpentErrorSchema = z
+  .strictObject({
+    kind: z.literal('CallBudgetSpent'),
+    params: z.strictObject({ nextAt: InstantSchema }),
+  })
+  .meta({ id: 'CallBudgetSpentError' })
+
 export const ApiErrorSchema = z
   .discriminatedUnion('kind', [
     BareApiErrorSchema,
     FeedbackBudgetSpentErrorSchema,
     OwnSentenceRefusedErrorSchema,
+    CallBudgetSpentErrorSchema,
   ])
   .meta({ id: 'ApiError' })
 

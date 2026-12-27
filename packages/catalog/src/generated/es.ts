@@ -80,6 +80,7 @@ export const placementSkip = (): string => `Saltar la prueba`
 export const placementStart = (): string => `Empezar la prueba`
 export const placementTitle = (): string => `Prueba de nivel`
 export const placementWaitForOther = (): string => `Espera a que se envíe tu otra elección.`
+export const refusalCallBudgetSpent = ({ time }: { readonly time: string | number }): string => `No hay más llamadas por ahora. La próxima se abre ${String(time)}.`
 export const refusalEmailTaken = (): string => `Ya hay una cuenta con ese correo. Entra con ella o usa otro correo.`
 export const refusalFeedbackBudgetSpent = (): string => `Ya usaste las revisiones de frases de hoy. Inténtalo más tarde.`
 export const refusalFrameNotShown = (): string => `Esta frase aún no se podía comparar. Vuelve al repaso para verla de nuevo.`
@@ -89,6 +90,7 @@ export const refusalLessonAlreadyStudied = (): string => `Ya estudiaste esa lecc
 export const refusalMailNotSent = (): string => `No hemos podido enviarlo.`
 export const refusalMalformedEmail = (): string => `Escribe un correo válido, como nombre@ejemplo.com.`
 export const refusalNoSentenceToGrade = (): string => `En esta tarjeta no hay ninguna frase que comparar. Vuelve al repaso para verla de nuevo.`
+export const refusalNotEnoughCallPhrases = (): string => `Dana necesita tres frases que ya hayas estudiado. Sigue con tus lecciones.`
 export const refusalOwnSentenceRefused = ({ fault }: { readonly fault: 'blank' | 'tooLong' | 'noLetter' | 'notLatin' }): string => `${fault === 'blank' ? `Escribe una frase primero.` : fault === 'tooLong' ? `Escribe 200 caracteres o menos.` : fault === 'noLetter' ? `Escribe tu frase con palabras.` : fault === 'notLatin' ? `Escribe tu frase con letras del inglés.` : `Escribe tu frase con letras del inglés.`}`
 export const refusalReviewNotDue = (): string => `Esa palabra aún no toca repasarla. Vuelve al repaso para ver las que sí.`
 export const refusalSentenceAwaitingGrade = (): string => `Ya escribiste esta frase. Vuelve al repaso para decir si tenías la palabra.`

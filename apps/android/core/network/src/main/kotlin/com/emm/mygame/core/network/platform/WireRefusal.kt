@@ -3,6 +3,7 @@ package com.emm.mygame.core.network.platform
 import com.emm.mygame.core.network.generated.infrastructure.Serializer
 import com.emm.mygame.core.network.generated.models.ApiError
 import com.emm.mygame.core.network.generated.models.BareApiError
+import com.emm.mygame.core.network.generated.models.CallBudgetSpentError
 import com.emm.mygame.core.network.generated.models.FeedbackBudgetSpentError
 import com.emm.mygame.core.network.generated.models.OwnSentenceRefusedError
 import kotlinx.serialization.SerializationException
@@ -35,6 +36,7 @@ internal fun Response<*>.wireRefusal(): WireRefusal? {
 private val json: Json = Serializer.kotlinxSerializationJson
 
 internal val kindsWithParams: Set<String> = setOf(
+    CallBudgetSpentError.Kind.CallBudgetSpent.value,
     FeedbackBudgetSpentError.Kind.FeedbackBudgetSpent.value,
     OwnSentenceRefusedError.Kind.OwnSentenceRefused.value,
 )

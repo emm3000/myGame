@@ -2,13 +2,13 @@ import type { DomainError } from '#DomainError'
 import { err, ok, type Result } from '#Result'
 import type { Instant } from '#time/Instant'
 import type { HeldCard } from '../../domain/HeldCard'
-import type { Lesson } from '../../domain/Lesson'
+import type { Lesson, LessonWord } from '../../domain/Lesson'
 import { type WordStanding, wordStandingOf } from '../../retention/domain/wordStandingOf'
 import { type KeptWordTerms, wordsKeptForReviewOf } from '../../reviews/domain/wordsKeptForReviewOf'
 import type { RepliedCall } from './Call'
-import type { Story, StoryUnit } from './Story'
+import type { Story } from './Story'
 
-export type CallPhrases = readonly [StoryUnit, StoryUnit, StoryUnit]
+export type CallPhrases = readonly [LessonWord, LessonWord, LessonWord]
 
 export type CallLearner = {
   readonly lessons: ReadonlyArray<Lesson>
@@ -18,43 +18,43 @@ export type CallLearner = {
 
 const askableStandings: ReadonlySet<WordStanding> = new Set(['recall', 'hold', 'retained'])
 
-const inCurriculumOrder = (
-  units: ReadonlyArray<StoryUnit>,
+const storyWordsOf = (
+  { units }: Story,
   lessons: ReadonlyArray<Lesson>,
-): ReadonlyArray<StoryUnit> =>
-  lessons.flatMap(({ words }) =>
-    words.flatMap(({ id }) => units.find(({ wordId }) => wordId === id) ?? []),
-  )
+): ReadonlyArray<LessonWord> => {
+  const unitIds = new Set(units.map(({ wordId }) => wordId))
+  return lessons.flatMap(({ words }) => words.filter(({ id }) => unitIds.has(id)))
+}
 
 const lastAskedAtOf = (
-  { wordId }: StoryUnit,
+  { id }: LessonWord,
   repliedCalls: ReadonlyArray<RepliedCall>,
 ): number | undefined => {
   const askedAt = repliedCalls
-    .filter(({ phraseWordIds }) => phraseWordIds.includes(wordId))
+    .filter(({ phraseWordIds }) => phraseWordIds.includes(id))
     .map(({ firstReplyAt }) => firstReplyAt.epochMilliseconds)
   return askedAt.length === 0 ? undefined : Math.max(...askedAt)
 }
 
 const longestUnaskedFirst = (
-  units: ReadonlyArray<StoryUnit>,
+  words: ReadonlyArray<LessonWord>,
   repliedCalls: ReadonlyArray<RepliedCall>,
-): ReadonlyArray<StoryUnit> => {
-  const asked = units.flatMap((unit) => {
-    const lastAskedAt = lastAskedAtOf(unit, repliedCalls)
-    return lastAskedAt === undefined ? [] : [{ unit, lastAskedAt }]
+): ReadonlyArray<LessonWord> => {
+  const asked = words.flatMap((word) => {
+    const lastAskedAt = lastAskedAtOf(word, repliedCalls)
+    return lastAskedAt === undefined ? [] : [{ word, lastAskedAt }]
   })
-  const neverAsked = units.filter((unit) => lastAskedAtOf(unit, repliedCalls) === undefined)
+  const neverAsked = words.filter((word) => lastAskedAtOf(word, repliedCalls) === undefined)
   return [
     ...neverAsked,
     ...asked
       .toSorted((earlier, later) => earlier.lastAskedAt - later.lastAskedAt)
-      .map(({ unit }) => unit),
+      .map(({ word }) => word),
   ]
 }
 
 export const callPhrasesOf = (
-  { units }: Story,
+  story: Story,
   { lessons, cards, repliedCalls }: CallLearner,
   readAt: Instant,
   terms: KeptWordTerms,
@@ -69,7 +69,7 @@ export const callPhrasesOf = (
       .map(({ wordId }) => wordId),
   )
   const [first, second, third] = longestUnaskedFirst(
-    inCurriculumOrder(units, lessons).filter(({ wordId }) => askable.has(wordId)),
+    storyWordsOf(story, lessons).filter(({ id }) => askable.has(id)),
     repliedCalls,
   )
   if (first === undefined || second === undefined || third === undefined) {
