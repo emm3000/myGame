@@ -130,6 +130,13 @@ class ReviewVerdictScrollTest {
     }
 
     @Test
+    fun `a right recall that shows its whole sentence over a retained lesson is revealed together with its button`() {
+        rateFromTheCheck(typedRecall, retaining("put up", "schedule", "office").copy(frame = LONG_FRAME))
+
+        composeRule.assertWhollyInView("Siguiente")
+    }
+
+    @Test
     fun `a verdict taller than the page leaves its button in view`() {
         rateFromTheCheck(typedRecall, retaining(*Array(MORE_WORDS_THAN_FIT) { "appointment" }))
 
@@ -147,7 +154,7 @@ class ReviewVerdictScrollTest {
         rate(shown, reviewing, verdict)
     }
 
-    private fun retaining(vararg words: String): ReviewUiState.ReviewStep = ReviewUiState.ReviewStep.Correct(
+    private fun retaining(vararg words: String): ReviewUiState.ReviewStep.Correct = ReviewUiState.ReviewStep.Correct(
         retainedLesson = ReviewUiState.RetainedLesson(number = 73, words = words.toList()),
     )
 
