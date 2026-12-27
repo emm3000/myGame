@@ -3,6 +3,7 @@ import type { AddressInfo } from 'node:net'
 
 export type StubReply =
   | { readonly kind: 'answer'; readonly status: number; readonly body: unknown }
+  | { readonly kind: 'text'; readonly status: number; readonly text: string }
   | { readonly kind: 'hold' }
 
 export type StubCall = {
@@ -50,7 +51,7 @@ const answer = (response: ServerResponse, reply: StubReply): void => {
     return
   }
   response.writeHead(reply.status, { 'content-type': 'application/json' })
-  response.end(JSON.stringify(reply.body))
+  response.end(reply.kind === 'text' ? reply.text : JSON.stringify(reply.body))
 }
 
 export const startSentenceFeedbackStub = async (): Promise<SentenceFeedbackStub> => {

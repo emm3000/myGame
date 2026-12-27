@@ -1,5 +1,6 @@
 import type { OpenAPIHono } from '@hono/zod-openapi'
 import type {
+  CallerLineService,
   Calls,
   CardReader,
   FeedbackRequests,
@@ -37,6 +38,8 @@ import { Argon2PasswordHasher } from '#account/infrastructure/system/Argon2Passw
 import { CryptoSessionTokens } from '#account/infrastructure/system/CryptoSessionTokens'
 import { readJsonLessonLibrary } from '#content/infrastructure/json/readJsonLessonLibrary'
 import { readStoryFile } from '#content/infrastructure/json/readStoryFile'
+import { AiServiceClient } from '#learning/infrastructure/ai/AiServiceClient'
+import { HttpCallerLineService } from '#learning/infrastructure/ai/HttpCallerLineService'
 import { HttpSentenceFeedbackService } from '#learning/infrastructure/ai/HttpSentenceFeedbackService'
 import { DrizzleCalls } from '#learning/infrastructure/persistence/DrizzleCalls'
 import { DrizzleCardRepository } from '#learning/infrastructure/persistence/DrizzleCardRepository'
@@ -103,7 +106,7 @@ const mailSettingsFrom = (environment: NodeJS.ProcessEnv): MailSettings => {
 
 const AI_SERVICE_WAIT_MILLISECONDS = 20_000
 
-const sentenceFeedbackFrom = (environment: NodeJS.ProcessEnv): SentenceFeedbackService => {
+const aiServiceFrom = (environment: NodeJS.ProcessEnv): AiServiceClient => {
   const serviceUrl = urlWithProtocol('AI_SERVICE_URL', environment.AI_SERVICE_URL, [
     'http:',
     'https:',
@@ -112,7 +115,7 @@ const sentenceFeedbackFrom = (environment: NodeJS.ProcessEnv): SentenceFeedbackS
   if (!token) {
     throw new Error('AI_SERVICE_TOKEN is not set')
   }
-  return new HttpSentenceFeedbackService(serviceUrl, token, AI_SERVICE_WAIT_MILLISECONDS)
+  return new AiServiceClient(serviceUrl, token, AI_SERVICE_WAIT_MILLISECONDS)
 }
 
 export type ComposedServer = MailSettings & {
@@ -132,6 +135,7 @@ export type ComposedServer = MailSettings & {
   readonly feedbackRequests: FeedbackRequests
   readonly calls: Calls
   readonly sentenceFeedback: SentenceFeedbackService
+  readonly callerLines: CallerLineService
   readonly passwords: PasswordHasher
   readonly sessionTokens: SessionTokens
   readonly unitOfWork: UnitOfWork<ComposedStores>
@@ -151,7 +155,7 @@ export function composeServer(
   }
   const isSessionCookieSecure = isSessionCookieSecureFrom(environment.SESSION_COOKIE_SECURE)
   const mail = mailSettingsFrom(environment)
-  const sentenceFeedback = sentenceFeedbackFrom(environment)
+  const aiService = aiServiceFrom(environment)
   const { database, close } = connectPostgres(databaseUrl)
   const lessons = readJsonLessonLibrary(contentDirectory)
   const dependencies = {
@@ -166,7 +170,8 @@ export function composeServer(
     chromeProgress: new DrizzleChromeProgressReader(database),
     feedbackRequests: new DrizzleFeedbackRequests(database),
     calls: new DrizzleCalls(database),
-    sentenceFeedback,
+    sentenceFeedback: new HttpSentenceFeedbackService(aiService),
+    callerLines: new HttpCallerLineService(aiService),
     passwords: new Argon2PasswordHasher(),
     sessionTokens: new CryptoSessionTokens(),
     unitOfWork: new DrizzleUnitOfWork(database, composeStores),

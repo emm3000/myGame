@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { AiServiceClient } from './AiServiceClient'
 import { HttpSentenceFeedbackService } from './HttpSentenceFeedbackService'
 import {
   naturalReply,
@@ -23,7 +24,9 @@ describe('HttpSentenceFeedbackService', () => {
 
   beforeEach(() => {
     stub.replyWith(naturalReply)
-    service = new HttpSentenceFeedbackService(stub.url, stubToken, shortWaitMilliseconds)
+    service = new HttpSentenceFeedbackService(
+      new AiServiceClient(stub.url, stubToken, shortWaitMilliseconds),
+    )
   })
 
   it('posts the sentence alone to the service, with the token as a bearer', async () => {
@@ -145,7 +148,9 @@ describe('HttpSentenceFeedbackService', () => {
   })
 
   it('fails a service no one answers at as unreachable', async () => {
-    const nobody = new HttpSentenceFeedbackService('http://127.0.0.1:1', stubToken, 1_000)
+    const nobody = new HttpSentenceFeedbackService(
+      new AiServiceClient('http://127.0.0.1:1', stubToken, 1_000),
+    )
 
     expect(await nobody.ask('I go home.')).toEqual({ ok: false, error: { failure: 'Unreachable' } })
   })

@@ -9,6 +9,7 @@ import { type ComposedServer, composeServer } from '#composeServer'
 import { serviceEnvironment } from '#composeServer.testSupport'
 import { type SettableClock, settableClock } from '#settableClock.testSupport'
 import { truncatePlayerTables } from '#truncatePlayerTables.testSupport'
+import { AiServiceClient } from '../ai/AiServiceClient'
 import { HttpSentenceFeedbackService } from '../ai/HttpSentenceFeedbackService'
 import {
   naturalReply,
@@ -231,7 +232,7 @@ describe('the sentence feedback route', () => {
 
   it('refuses with 503 when the service holds the request past the wait', async () => {
     stub.replyWith({ kind: 'hold' })
-    appAsking(new HttpSentenceFeedbackService(stub.url, stubToken, 300))
+    appAsking(new HttpSentenceFeedbackService(new AiServiceClient(stub.url, stubToken, 300)))
     const player = await signUp()
 
     const refusal = await refusalOf(await ask(player, 'I go to school.'))
@@ -243,7 +244,9 @@ describe('the sentence feedback route', () => {
   })
 
   it('refuses with 503 when the service is unreachable', async () => {
-    appAsking(new HttpSentenceFeedbackService('http://127.0.0.1:1', stubToken, 2_000))
+    appAsking(
+      new HttpSentenceFeedbackService(new AiServiceClient('http://127.0.0.1:1', stubToken, 2_000)),
+    )
     const player = await signUp()
 
     const refusal = await refusalOf(await ask(player, 'I go to school.'))
