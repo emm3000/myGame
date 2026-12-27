@@ -124,6 +124,17 @@ class ReviewAnswerInDoubtViewModelTest {
     }
 
     @Test
+    fun `deals nothing again for a check on the field cleared after a cut answer`() = runTest {
+        val viewModel: ReviewViewModel = openOn(homeRecall)
+        answer(viewModel, "home", cutAnswer)
+        viewModel.onIntent(ReviewIntent.AnswerChanged(""))
+
+        check(viewModel)
+
+        assertSentAndNeverReread("home")
+    }
+
+    @Test
     fun `sends the word typed on the review read again after a cut answer`() = runTest {
         val viewModel: ReviewViewModel = openOn(homeRecall)
         answer(viewModel, "home", cutAnswer)

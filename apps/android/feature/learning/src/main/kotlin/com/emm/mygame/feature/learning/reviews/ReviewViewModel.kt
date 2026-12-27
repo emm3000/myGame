@@ -177,9 +177,9 @@ class ReviewViewModel(
 
     private fun check() {
         val reviewing: ReviewUiState.Reviewing = answerable() ?: return
-        if (server.isRereadDueBefore(reviewing)) return open()
         val card: ReviewUiState.ReviewCard = reviewing.card
         val answer: String = card.sentAnswer() ?: return
+        if (server.isRereadDueBefore(reviewing)) return open()
         send(card) { learning.answer(card.wordId, answer) }
     }
 
