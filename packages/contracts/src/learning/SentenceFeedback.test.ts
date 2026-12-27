@@ -12,8 +12,8 @@ describe('SentenceFeedbackSchema', () => {
     expect(SentenceFeedbackSchema.parse(answer)).toEqual(answer)
   })
 
-  it('rejects a corrected answer with no correction', () => {
-    expect(SentenceFeedbackSchema.safeParse({ kind: 'corrected' }).success).toBe(false)
+  it('parses a corrected answer with no correction', () => {
+    expect(SentenceFeedbackSchema.parse({ kind: 'corrected' })).toEqual({ kind: 'corrected' })
   })
 
   it('rejects an unclear answer that carries a correction', () => {

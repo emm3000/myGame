@@ -10,7 +10,7 @@ import com.emm.mygame.core.network.platform.toKotlinInstant
 
 internal fun SentenceFeedback.toSentenceFeedbackResult(): SentenceFeedbackResult = when (this) {
     is SentenceFeedback.NaturalWrapper -> SentenceFeedbackResult.Natural
-    is SentenceFeedback.CorrectedWrapper -> SentenceFeedbackResult.Corrected(value.correction)
+    is SentenceFeedback.CorrectedWrapper -> SentenceFeedbackResult.Corrected
     is SentenceFeedback.UnclearWrapper -> SentenceFeedbackResult.Unclear
 }
 

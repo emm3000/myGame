@@ -834,7 +834,7 @@
             "minLength": 1
           }
         },
-        "required": ["kind", "correction"],
+        "required": ["kind"],
         "additionalProperties": false
       },
       "UnclearFeedback": {

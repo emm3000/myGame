@@ -6,7 +6,7 @@ sealed interface SentenceFeedbackResult {
 
     data object Natural : SentenceFeedbackResult
 
-    data class Corrected(val correction: String) : SentenceFeedbackResult
+    data object Corrected : SentenceFeedbackResult
 
     data object Unclear : SentenceFeedbackResult
 

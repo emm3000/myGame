@@ -316,7 +316,7 @@
   "android.lessons.lessons_sentence_budget_spent": "Today's sentence checks are used up. The next one opens {day, select, tomorrow {tomorrow {hour, select, other {at {time}}}} other {{hour, select, other {at {time}}}}}.",
   "android.lessons.lessons_sentence_check": "Check my sentence",
   "android.lessons.lessons_sentence_checking": "Checking…",
-  "android.lessons.lessons_sentence_corrected": "A fluent speaker would say:",
+  "android.lessons.lessons_sentence_corrected": "A fluent speaker wouldn't say it that way. Change something in your sentence and check it again.",
   "android.lessons.lessons_sentence_field": "Your sentence with this word",
   "android.lessons.lessons_sentence_natural": "A fluent speaker would say it just as you wrote it.",
   "android.lessons.lessons_sentence_notice": "A model checks your sentence and can make mistakes. Your sentence goes to Groq, a company in the United States, and Groq doesn't store it. Don't write anything private.",

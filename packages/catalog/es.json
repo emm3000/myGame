@@ -316,7 +316,7 @@
   "android.lessons.lessons_sentence_budget_spent": "Las revisiones de frases de hoy se agotaron. La próxima estará disponible {day, select, tomorrow {mañana {hour, select, one {a la {time}} other {a las {time}}}} other {{hour, select, one {a la {time}} other {a las {time}}}}}.",
   "android.lessons.lessons_sentence_check": "Revisar mi frase",
   "android.lessons.lessons_sentence_checking": "Revisando…",
-  "android.lessons.lessons_sentence_corrected": "Alguien que habla inglés con fluidez diría:",
+  "android.lessons.lessons_sentence_corrected": "Alguien que habla inglés con fluidez no lo diría así. Cambia algo en tu frase y vuelve a revisarla.",
   "android.lessons.lessons_sentence_field": "Tu frase con esta palabra",
   "android.lessons.lessons_sentence_natural": "Alguien que habla inglés con fluidez lo diría tal como lo escribiste.",
   "android.lessons.lessons_sentence_notice": "Un modelo revisa tu frase y puede equivocarse. Tu frase va a Groq, una empresa de Estados Unidos, y Groq no la guarda. No escribas nada privado.",

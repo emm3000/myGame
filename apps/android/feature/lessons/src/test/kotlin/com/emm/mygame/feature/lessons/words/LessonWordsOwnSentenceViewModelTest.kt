@@ -125,8 +125,8 @@ class LessonWordsOwnSentenceViewModelTest {
     }
 
     @Test
-    fun `a corrected answer holds the correction under the sentence`() = runTest {
-        val corrected: SentenceFeedbackResult = SentenceFeedbackResult.Corrected("I go home after my work.")
+    fun `a corrected answer keeps the sentence ready to edit`() = runTest {
+        val corrected: SentenceFeedbackResult = SentenceFeedbackResult.Corrected
 
         val sentence: OwnSentence? = answered(reading(), corrected)
 
@@ -224,7 +224,7 @@ class LessonWordsOwnSentenceViewModelTest {
         checked(viewModel, homeSentence)
         tap(viewModel, LessonWordsIntent.NextWordTapped, LessonWordsIntent.OwnSentenceOpened)
 
-        feedback.answer(SentenceFeedbackResult.Corrected("I go home after my work."))
+        feedback.answer(SentenceFeedbackResult.Corrected)
         runCurrent()
 
         assertEquals(OwnSentence.empty, outLoudOf(viewModel).ownSentence)
