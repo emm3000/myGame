@@ -40,8 +40,10 @@ microphone or its voice. Its flow is taken here, never its code.
 README says all four are in `words.json`. The lemmas are, and two senses
 are not. Its *something came up* means that a problem appeared;
 `word-151`, *come up*, is taught as *to think of something new*, with
-*with*. Its *set up the demo* means to prepare it; `word-226`, *set up*,
-is taught as *to start something new, such as a company*. Section 4 answers this.
+*with* (`apps/api/content/lessons/words.json:3660-3683`). Its *set up the
+demo* means to prepare it; `word-226`, *set up*, is taught as *to start
+something new, such as a company* (`words.json:5567-5590`). Section 4
+answers this.
 
 ### What trunk holds, checked at `fa532da60`
 
@@ -60,14 +62,15 @@ is taught as *to start something new, such as a company*. Section 4 answers this
   role `user`.
 - **The limit table has one Groq row**, `openai/gpt-oss-120b`: 10
   requests and 8 000 tokens a minute, 100 and 200 000 a day
-  (`ProductionLimitTable.kt`).
+  (`ai/run/infrastructure/ProductionLimitTable.kt:13-18`).
 - **The api calls the service outside any transaction**: it admits and
   stores the request, asks, then stores the end
   (`AskSentenceFeedback.ts:46-75`). It waits 20 seconds
   (`composeServer.ts:100`), and the phone 30 (`ApiRepositories.kt:140`).
-- **A word close to its review is kept back** by
-  `wordsKeptForReviewOf.ts`, and a word's standing is
-  `wordStandingOf.ts`'s.
+- **A word close to its review is kept back**
+  (`packages/domain/src/learning/reviews/domain/wordsKeptForReviewOf.ts:16`),
+  and a word's standing is derived from its card
+  (`packages/domain/src/learning/retention/domain/wordStandingOf.ts:7`).
 - **The content holds 100 units and no inflected form of any**:
   `checkLexicon.ts:55` admits `inflectedForms` on an off-list word
   alone.
@@ -140,7 +143,7 @@ caught, as in a talk.
 
 **On Android, the learner opens a call from Dana, their boss, about one
 problem at work. The phone says Dana's lines and turns what the learner
-says into text by itself; the voice never leaves it. The text goes
+says into text by itself; the app sends the voice nowhere. The text goes
 through the api and `apps/ai` to `openai/gpt-oss-20b`, which writes
 Dana's next line. After three to six replies Dana says goodbye, and the
 page shows which of three studied phrases were said, and nothing else.
@@ -207,7 +210,8 @@ A call is a task screen: no navigation bar, and a close button.
 
 1. **Before.** *Dana is calling*, the situation, the three phrases each
    with its meaning, the notice of section 8, *Answer* and *Not now*.
-   Opening this page starts nothing at the model and spends nothing.
+   Opening this page is a read: it stores nothing, asks no model and
+   spends nothing. *Answer* stores the call (section 4).
 2. **Dana speaks.** Her line is on the page while the phone says it.
    *Stop* cuts the voice and goes on to step 3. On a phone with no
    en-US voice, the line is read.
@@ -270,15 +274,29 @@ A call is a task screen: no navigation bar, and a close button.
   that are not kept for their review. The page shows the phrase, so ADR
   068, section 7, binds it as it binds every other page.
 - **The ones no call asked for go first**, then those asked for longest
-  ago, then the curriculum's order. It is read from the stored calls.
+  ago, then the curriculum's order. It is read from the stored calls,
+  and **a call asked for its phrases once it has a reply**:
+
+  | The learner | What is stored | Its phrases count as asked for | It counts in the budget |
+  |---|---|---|---|
+  | opens the page before, and leaves or taps *Not now* | nothing: the page is a read | no | no |
+  | taps *Answer* and hangs up before a reply | the call, with its three phrases | no | no |
+  | sends a reply the code refuses, a blank one | nothing more | no | no |
+  | sends a first reply that is admitted, even if Dana's line then fails | the reply's count and its instant | yes, at that instant | yes, from that instant |
+
+  *Answer* deletes the player's earlier call with no reply, so there is
+  one at the most. What it returns is what the call asks for, should a
+  phrase have come near its review since the page was read.
 - **With fewer than three, the call is refused** with that reason. In
   the curriculum's order, the third arrives with lesson 47.
 - **Code tells that one was said, on the server, and no model does.** The
   story's file lists each unit's forms (*work out*, *works out*,
   *worked out*, *working out*) and whether words may stand between them.
-  The reply is read as `sentenceReadingOf` reads a sentence. A phrase was
-  said when a form's words appear in order, side by side, or, where the
-  file allows it, with one to three words and no punctuation between.
+  The reply is read as `sentenceReadingOf` reads a sentence
+  (`packages/domain/src/learning/feedback/domain/sentenceReadingOf.ts:11`).
+  A phrase was said when a form's words appear in order, side by side,
+  or, where the file allows it, with one to three words and no
+  punctuation between.
 - **It hears the form and not the sense.** *We need to bring everything
   up to date* marks *bring up*. So the page says *You said*, never that
   it was right.
@@ -327,14 +345,47 @@ At a common four bytes a token and 200 tokens an answer, a call is about
 
 - **The call budget is 4 calls a player and 6 for all players in any 24
   hours**, content beside `feedbackBudget`. The api counts it on read
-  from the stored calls. A call counts from its first reply, so opening
-  the page and leaving costs nothing. It is checked as the page opens
-  and again at the first reply, under the player's lock.
-- **One call never meets the 10 requests a minute**: Dana's line and a
-  reply take longer than six seconds. Two learners calling at once can
-  meet the minute's tokens, and section 7 is what they see.
-- **If Groq's day is in truth one for all models**, sentence feedback and
-  calls take 78 of the 100. A run then needs a day with no calls.
+  from the stored calls. A call counts from its first reply (section 4).
+  It is checked as the page opens, at *Answer* and at the first reply,
+  there under the player's lock.
+- **One call never meets the 10 requests a minute**: it sends at most 8.
+- **One call can meet the minute's 8 000 tokens alone**, at the row's
+  first figure. Its longest requests, sent inside one minute:
+
+  | Inside one minute | One token a byte | Two bytes a token |
+  |---|---|---|
+  | The fifth and the sixth | 9 100 | 4 950 |
+  | The fourth to the sixth | 12 870 | 7 035 |
+  | The sixth and its two resends | 14 430 | 7 815 |
+  | The third to the sixth | 16 120 | 8 860 |
+
+  **So the candidate is not served unless its run measured at least two
+  bytes a token**, the figure `gpt-oss-120b`'s row holds. Then any three
+  requests of a call fit a minute. Under two, the lengths of a reply and
+  of a line come down until three fit, and the sums here are done again,
+  before `serve` states the candidate.
+- **Four long requests in one minute are accepted, not prevented.** They
+  need a learner who cuts Dana's voice and sends about 300 characters
+  every 20 seconds, and two learners calling at once can do the same.
+  Groq then answers 429 and section 7 is what they see: the reply is
+  kept, and *Send it again* works once the minute has passed. Nothing
+  paces a call, as nothing paces a sentence (ADR 062).
+- **If Groq's day is in truth one for all models**, sentence feedback
+  and six calls take 78 of the 100 requests, which fits, and 45 000 and
+  184 080 tokens, 229 080, which does not. The calls for all players
+  then come down from 6 to 4: 62 requests and 167 720 tokens. The run
+  tells. It is started within the hour after a request to
+  `gpt-oss-120b`, on a day the prototype did not run, and nothing else
+  uses `gpt-oss-20b`. Its first answer must then state 99 requests left.
+  A lower count means a shared day, and the budget is 4 from the start.
+- **A run and a full day of calls do not fit one day**: 90 480 and
+  184 080 are 274 560 tokens. The rule for a run on `gpt-oss-20b` once
+  calls are live: **at most three calls in any 24 hours that hold the
+  run**, 182 520 tokens. The owner reads the stored calls before it and
+  makes no more than that after it. If the day is shared, none: the run
+  and sentence feedback alone are 135 480. Another player's call can
+  still break the rule. Then a 429 stops the run, which clears nothing,
+  or breaks up a line, and no state is harmed.
 - **`serve` states a second candidate**: its prompt, model, parameters
   and a cap of 48 requests and 185 000 tokens. It answers a second
   route, behind the same bearer:
@@ -415,7 +466,8 @@ a quiet spell also waits for the container to wake.
 
 | What | Where it goes | Until |
 |---|---|---|
-| The learner's voice | the phone's own recognizer. The app writes no file and sends none | it is heard |
+| The learner's voice, through *Talk* | the phone's own recognizer. The app writes no file and sends none | it is heard |
+| The learner's voice, dictated to a keyboard | wherever that keyboard sends it. The app receives text alone | the keyboard's maker says |
 | The text of the call | the phone's memory. Each reply sends it whole to the api, `mygame-ai` and Groq, and **none of them stores or logs it** | the end is left, or the process dies |
 | The call: player, story, its phrases and which were said, its instants, its count of requests, the model, the prompt, the tokens, the last failure's name | a table of its own, `calls`, in Postgres | the account is deleted |
 | The count of finished calls and the day the 30 days started | the phone, in a file outside any backup, as a talk's | the app is uninstalled |
@@ -428,6 +480,9 @@ a quiet spell also waits for the container to wake.
   that must outlive the process, or a second look at what was said.
 - **The api decides the rest**: the phrases, which were said, which line
   is the last, and whether the call is finished.
+- **A reply carries the number of its turn.** The next number is a new
+  reply. The last one again is a resend, also after a line that was
+  written and never reached the phone. Any other is refused.
 - **Only the conversation and the phrases reach Groq.** No player id, no
   email, no name.
 - **It goes to Groq alone**, with Zero Data Retention on. Were it turned
@@ -436,9 +491,9 @@ a quiet spell also waits for the container to wake.
 
 **The notice stands above *Answer* every time**, in the scaffold
 language, as an own sentence's does. It says that Dana is a model and
-can be wrong; that the voice stays on the phone and the text goes to
-Groq, in the United States, which does not keep it; and to say nothing
-private.
+can be wrong; that the app sends the voice nowhere, and a keyboard's
+dictation may; that the text goes to Groq, in the United States, which
+does not keep it; and to say nothing private.
 
 **What a line of Dana's may never do:**
 
@@ -484,6 +539,15 @@ taps.
 | Android 12, English not installed | by typing: only the attempt tells |
 | Android 12 or later with no such recognizer, or Android 8 to 11 | by typing |
 
+- **The typing field takes whatever the keyboard gives, dictation
+  included.** A keyboard may have a microphone of its own, which the app
+  neither opens nor hears, and which may send the voice to the
+  keyboard's maker. Android has no option that turns it off: a field can
+  only pass `privateImeOptions`, *private to a particular IME
+  implementation*, which another keyboard ignores. So the app does not
+  claim to block it. The field never suggests dictating, *Talk* stands
+  beside it where the ear works, and the notice, read before every call,
+  says what a keyboard's dictation does.
 - **What the app cannot check**: whether a maker keeps Android's rule. It
   asks for the recognizer that must not use the network and takes the
   system at its word.
@@ -497,7 +561,7 @@ taps.
 - **What counts one**: a finished call, aloud or typed. One hung up
   counts none.
 - **When the 30 days start**: the first time Review draws the button on
-  a build whose reply can be aloud (slice 8). The period is that day and
+  a build whose reply can be aloud (slice 18). The period is that day and
   the 29 after it, by the phone's calendar, as a talk's is.
 - **The owner reads it in Settings**, one line under the talks':
   *Calls finished from Jan 12 to Feb 10: 5. The last one: Feb 3.* It is
@@ -517,16 +581,24 @@ taps.
 
 ### 11. What the owner's calls may change
 
-Each is a detail. A change is a line in this ADR, not a new decision.
+**Details.** Each is a line in this ADR, and in PRD S29 where it names
+the count, not a new decision.
 
 | If the owner says | It becomes |
 |---|---|
-| the tap on *Send* breaks the feeling | three seconds of silence send it, and *Send* stays for the hurried. The price: half sentences, each one a request |
-| the phone's voice kills it | the first step of section 12, before anything else |
 | Dana is too hard, or too soft | the prompt, and so a new run |
-| three phrases are too many, or the call too long | the counts of section 3 and 4, down and never up without the sums of section 5 |
-| I want to hear her before I read her | her line is hidden until the voice ends, as a recognition's word is (ADR 066) |
+| three phrases are too many, or the call too long | the counts of sections 3 and 4, down and never up |
 | I would not call again | none of the slices is filed, or the ones filed close, and this ADR's status says so |
+
+**New decisions.** Each goes against a rule written here or in another
+ADR, so it needs the owner's yes and an amendment, as every step of
+section 12 does. What they say only puts it first.
+
+| If the owner says | What it goes against |
+|---|---|
+| the tap on *Send* breaks the feeling | *nothing is ever sent without a tap*, section 7 and PRD S29 |
+| the phone's voice kills it | ADR 060's phone voice: a better one is a vendor's |
+| I want to hear her before I read her | ADR 060: the phone speaks only where the text is already on the page |
 
 ### The copy
 
@@ -542,7 +614,7 @@ English. The denied microphone and its link are ADR 060's.
 | Before, the title | Dana is calling | Dana te está llamando |
 | Before, the situation | The client moved the demo to 3 PM today. It isn't ready, and you're not at the office. | El cliente adelantó la demo para hoy a las 3. No está lista y tú no estás en la oficina. |
 | Before, over the phrases | Try to use these: | Intenta usar estas: |
-| Before, the notice | Dana is a model, not a person, and can be wrong. Your voice stays on this phone. What you say goes as text to Groq, a company in the United States that doesn't keep it. Don't say anything private. | Dana es un modelo, no una persona, y puede equivocarse. Tu voz se queda en este teléfono. Lo que dices va como texto a Groq, una empresa de Estados Unidos que no lo guarda. No digas nada privado. |
+| Before, the notice | Dana is a model, not a person, and can be wrong. This app doesn't send your voice anywhere. If you dictate with your keyboard, the keyboard may. What you say or type goes as text to Groq, a company in the United States that doesn't keep it. Don't share anything private. | Dana es un modelo, no una persona, y puede equivocarse. Esta app no envía tu voz a ningún lado. Si dictas con tu teclado, el teclado sí puede enviarla. Lo que dices o escribes va como texto a Groq, una empresa de Estados Unidos que no lo guarda. No cuentes nada privado. |
 | Before, the buttons | Answer · Not now | Contestar · Ahora no |
 | Dana speaks | Stop | Parar |
 | The ear is open | Listening | Te escucho |
@@ -568,6 +640,8 @@ before a new yes and an ADR or an amendment.**
 | The step | What stands in its way |
 |---|---|
 | A better voice for Dana | It is a vendor's. Groq's `canopylabs/orpheus-v1-english` asks the owner to accept its terms, and its row holds 1 200 tokens a minute and 3 600 a day |
+| Silence that sends the reply, with *Send* for the hurried | Section 7 and PRD S29: nothing is sent without a tap. Three seconds would still send half sentences, each one a request |
+| Dana's line hidden until her voice ends, as a recognition's word is (ADR 066) | ADR 060, and a phone with no voice |
 | More stories, and other callers | Each needs its phrases, its first line and a run |
 | A call that rings by itself | PRD W10 refuses an appointment, and ADR 046 admits one reminder a day |
 | Corrections after a call | ADR 062: a measure of whether a correction is right, which nothing here has |
@@ -597,7 +671,7 @@ does not get the routes with Hono (ADR 069, amendment of 2026-12-20).
 ## Considered options
 
 - **Wait for the owner's verdict.** Rejected by the owner, who said to
-  build it. The slices put the cheap parts first, and section 11 says
+  build it. The slices put the button last, and section 11 says
   what a *no* does.
 - **Build it for the web, where the prototype runs.** Rejected: Chrome
   may send the audio to a server, and the learner's day is on the phone.
@@ -611,8 +685,7 @@ does not get the routes with Hono (ADR 069, amendment of 2026-12-20).
   *may have no effect*, and then nobody would know where the voice went.
 - **Send after a silence**, as the prototype does. It feels more like a
   call. Not taken: a learner stops to look for words, and each half
-  sentence spends one of the day's requests. Section 11 holds the way
-  back.
+  sentence spends one of the day's requests. Section 12 holds it.
 - **`openai/gpt-oss-120b`.** Already served and measured, and the better
   writer by size. Rejected: calls and sentence feedback would share one
   day of 100 requests with the runs and Hello.
@@ -658,52 +731,73 @@ does not get the routes with Hono (ADR 069, amendment of 2026-12-20).
      what section 9's table says of each phone, and an instrumented test
      that prints whether the recognizer and `en-US` are there. The owner
      runs that test on their phone. Blocked by nothing.
-  2. **The story and its phrases**: the content file, its check in the
-     gate, the three phrases a call asks for, the forms that tell one was
-     said, and which line is the last. `packages/domain` and content,
-     with no route. Blocked by nothing.
-  3. **Dana, measured offline**: in `apps/ai`, the feature `call`, the
+  2. **The story's file** and its check in the content gate. Blocked by
+     nothing.
+  3. **The phrases of a call**: the three it asks for, the forms that
+     tell one was said, and which line is the last. `packages/domain`
+     alone. Blocked by 2.
+  4. **Dana, measured offline**: in `apps/ai`, the feature `call`, the
      prompt `call-dana-1`, the limit row of `gpt-oss-20b`, the dataset
      `call/moved-demo-1`, the four counts by code and the command that
      runs them. No model is called. Blocked by nothing.
-  4. **The owner's run**, once, with the reading of its 24 lines. A
-     comment says *cleared* or *not cleared*, and the write-up is filed
-     in `docs/ai/`. Blocked by 3.
-  5. **`serve` answers `POST /call-line`** with the candidate that
-     cleared, and is deployed. Blocked by 4.
-  6. **The api's calls**: the table and its migration, `POST /calls` and
-     `POST /calls/{callId}/replies`, the budget, the refusals
-     (`NotEnoughCallPhrases`, `CallBudgetSpent` with `nextAt`,
-     `UnknownCall`, `CallOver`, `ReplyRefused` with its fault,
-     `CallUnavailable`), the adapter over HTTP against a stub, the
-     contracts and `openapi.json`. Blocked by 2.
-  7. **The call on the phone, by typing**: the button on Review, the
-     page before, Dana's voice, the replies, the end, section 7, the
-     copy and the file that keeps each finished call. It is what puts a
-     call on the owner's phone, so it merges only once 5 and 6 are in
-     production.
-  8. **The reply aloud**: the ear in the call, *Listening*, the
-     microphone's ask, the download link, the wait under TalkBack and the
-     start of the 30 days. Blocked by 1 and 7.
-  9. **The line in Settings.** Blocked by 7.
-  10. **The owner's count**, after 30 days: both periods, the number and
-      the decision. Blocked by 8 and 9.
+  5. **The owner's run**, once, with the reading of its 24 lines, the
+     bytes a token it measured and whether the day is shared. A comment
+     says *cleared* or *not cleared*, and the write-up is filed in
+     `docs/ai/`. Blocked by 4.
+  6. **`serve` answers `POST /call-line`** with the candidate that
+     cleared, and is deployed. Blocked by 5.
+  7. **The stored call**: the table and its migration, the entity, its
+     port and its adapter, the budget counted on read, and the order of
+     the phrases. No route. Blocked by 3.
+  8. **`GET /calls/offer`**, the page before: the phrases with their
+     meanings, or `NotEnoughCallPhrases`, or `CallBudgetSpent` with
+     `nextAt`; its contract and `openapi.json`. Blocked by 7.
+  9. **`POST /calls`**, *Answer*: it stores the call and returns the
+     phrases and the first line; its contract. Blocked by 8.
+  10. **The api asks for a line**: the domain port and its adapter over
+      HTTP, against a stub, with the waits of section 7. Blocked by
+      nothing.
+  11. **`POST /calls/{callId}/replies`**: the turn's number, the resends,
+      the phrases said, the end, and `UnknownCall`, `CallOver`,
+      `ReplyRefused` with its fault, `CallBudgetSpent` and
+      `CallUnavailable`; its contract. Blocked by 9 and 10.
+  12. **The phone's calls to the api**: the port and its adapter over the
+      generated client, sent once, with 30 seconds to wait. No screen.
+      Blocked by 11.
+  13. **The page before**, with the notice and the two refusals. Nothing
+      leads to it until 17. Blocked by 12.
+  14. **The call's page, by typing**: Dana's voice, *Stop*, the field,
+      *Send*, the phrases marked and *Hang up*. Blocked by 13.
+  15. **What breaks a call**: section 7's table on that page, but for the
+      microphone's and the ear's rows. Blocked by 14.
+  16. **The end's page**, and the file that keeps each finished call.
+      Blocked by 15.
+  17. **The button on Review.** It is what puts a call on the owner's
+      phone, so it merges only once 6 and 11 are in production. Blocked
+      by 6 and 16.
+  18. **The reply aloud**: the ear in the call with its row of section 7,
+      the microphone's ask, the download link, the wait under TalkBack
+      and the start of the 30 days. Blocked by 1 and 17.
+  19. **The line in Settings.** Blocked by 17.
+  20. **The owner's count**, after 30 days: both periods, the number and
+      the decision. Blocked by 18 and 19.
 
-  1, 2 and 3 can run at once. If slice 1's test says the owner's phone
-  has no such recognizer, 1 to 7 stand and the call is typed. Whether the
-  voice may then leave the phone is the owner's decision, and nobody
-  else's.
+  Each screen's slice brings its own copy. 1, 2, 4 and 10 can run at
+  once. If slice 1's test says the owner's phone has no such recognizer,
+  the slices up to 17 stand, the call is typed and the 30 days start with
+  17. Whether the voice may then leave the phone is the owner's decision,
+  and nobody else's.
 
   **What the slices edit** in the rules and the setting; this ADR edits
   none of them:
 
   | Where | It becomes | Slice |
   |---|---|---|
-  | `.claude/rules/ai-architecture.md`, `apps/ai/CLAUDE.md`, `apps/ai/ARCHITECTURE.md` | the feature `call`, its route, a cap for each served candidate | 3, 5 |
-  | `.claude/rules/verification.md`, the `apps/ai` row | a change to either served candidate owes the run that cleared it | 5 |
+  | `.claude/rules/ai-architecture.md`, `apps/ai/CLAUDE.md`, `apps/ai/ARCHITECTURE.md` | the feature `call`, its route, a cap for each served candidate | 4, 6 |
+  | `.claude/rules/verification.md`, the `apps/ai` row | a change to either served candidate owes the run that cleared it | 6 |
   | `docs/setting/workplace.md`, `docs/setting/README.md` | Dana, the one person with a name, in a call alone | 2 |
-  | `apps/android/ARCHITECTURE.md` | the ear in `voice`, the package `call` | 1, 7 |
-  | `docs/PRODUCT_REQUIREMENTS.md`, S29 and the rows that name the call; `CONTEXT.md` | the *not yet shipped* marks go | 9 |
+  | `apps/android/ARCHITECTURE.md` | the ear in `voice`, the package `call` | 1, 13 |
+  | `docs/PRODUCT_REQUIREMENTS.md`, S29 and the rows that name the call; `CONTEXT.md` | the *not yet shipped* marks go | 19 |
 
 ## References
 
@@ -723,6 +817,7 @@ does not get the routes with Hono (ADR 069, amendment of 2026-12-20).
   - https://developer.android.com/reference/android/speech/SpeechRecognizer
   - https://developer.android.com/reference/android/speech/RecognizerIntent
   - https://developer.android.com/reference/android/speech/RecognitionSupport
+  - https://developer.android.com/reference/android/view/inputmethod/EditorInfo
   - https://source.android.com/docs/compatibility/12/android-12-cdd,
     section 9.8.6
   - https://source.android.com/docs/compatibility/16/android-16-cdd,
