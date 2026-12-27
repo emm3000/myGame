@@ -33,7 +33,7 @@ private const val FIRST_LINE: String = "Dana: Finally! The client moved the demo
 private const val MOST_PROMPT_BYTES: Int = 1_500
 private const val MOST_REPLY_CHARACTERS: Int = 300
 private const val MOST_LINE_CHARACTERS: Int = 200
-private const val RUN_TOKENS: Long = 52_573
+private const val RUN_TOKENS: Long = 54_227
 
 private val file: Path =
     Path.of(System.getProperty("mygame.ai.datasets")).resolve("call").resolve("moved-demo-v1.json")

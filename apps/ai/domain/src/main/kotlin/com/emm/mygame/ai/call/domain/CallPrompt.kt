@@ -11,6 +11,7 @@ private val placeholdersInOrder: List<String> =
     listOf(CONVERSATION_PLACEHOLDER, UNSAID_PLACEHOLDER, GOODBYE_PLACEHOLDER)
 
 private val placeholder: Regex = Regex("""\{\{[^}]*}}""")
+private val lineBreaks: Regex = Regex("""\R+""")
 
 class CallPrompt private constructor(val id: PromptId, val template: String) {
     fun render(turn: CallTurn): String = template
@@ -30,7 +31,9 @@ class CallPrompt private constructor(val id: PromptId, val template: String) {
 
 private fun conversationOf(turn: CallTurn): String {
     val past: List<String> = turn.exchanges.flatMap { exchange: Exchange ->
-        listOf("Them: ${exchange.reply}", "Dana: ${exchange.line}")
+        listOf("Them: ${onOneLine(exchange.reply)}", "Dana: ${onOneLine(exchange.line)}")
     }
-    return (past + "Them: ${turn.reply}").joinToString("\n")
+    return (past + "Them: ${onOneLine(turn.reply)}").joinToString("\n")
 }
+
+private fun onOneLine(text: String): String = text.trim().replace(lineBreaks, " ")
