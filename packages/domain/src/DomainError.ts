@@ -33,6 +33,7 @@ export type DomainError =
   | { readonly kind: 'OwnSentenceRefused'; readonly fault: OwnSentenceFault }
   | { readonly kind: 'FeedbackBudgetSpent'; readonly nextAt: Instant }
   | { readonly kind: 'SentenceFeedbackUnavailable' }
+  | { readonly kind: 'NotEnoughCallPhrases' }
   | { readonly kind: 'UnknownBand'; readonly band: number }
   | { readonly kind: 'PlacementNotOffered' }
   | { readonly kind: 'PlacementAlreadyTaken' }

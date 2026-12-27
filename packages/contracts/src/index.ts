@@ -23,6 +23,7 @@ export {
   LexiconContentSchema,
   MAXIMUM_FRAMES,
 } from './content/LexiconContent'
+export { type StoryContent, StoryContentSchema } from './content/StoryContent'
 export { type TextsContent, TextsContentSchema } from './content/TextsContent'
 export { type DueReview, DueReviewSchema } from './learning/DueReview'
 export { type FrameSpan, FrameSpanSchema } from './learning/FrameSpan'

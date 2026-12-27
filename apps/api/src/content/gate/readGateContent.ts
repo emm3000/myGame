@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { headwordOf } from '@mygame/domain'
 import { z } from 'zod'
 import { readLessonContentFiles } from '../infrastructure/json/readLessonContentFiles'
+import { readStoryFile } from '../infrastructure/json/readStoryFile'
 import type { GateContent } from './GateContent'
 
 const englishCatalog = fileURLToPath(
@@ -55,6 +56,7 @@ const spokenRanksOfFile = (directory: string): ReadonlyMap<string, number> => {
 
 export const readGateContent = (directory: string): GateContent => ({
   ...readLessonContentFiles(directory),
+  story: readStoryFile(directory),
   spokenRanks: spokenRanksOfFile(directory),
   englishMessages: z
     .record(z.string(), z.string())
