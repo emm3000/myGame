@@ -27,6 +27,16 @@ describe('ReadCallOffer', () => {
     ])
   })
 
+  it('offers first the phrase no replied call asked for', async () => {
+    const world = callWorld()
+    await world.recordCall('earlier', -25)
+
+    const offer = await new ReadCallOffer(world).execute(learner)
+
+    assert(offer.ok)
+    expect(offer.value.map(({ phrase }) => phrase)).toEqual(['run out', 'find out', 'come up'])
+  })
+
   it('refuses a learner with fewer than three phrases', async () => {
     expect(await offerIn({ heldCount: 2 })).toEqual({
       ok: false,
