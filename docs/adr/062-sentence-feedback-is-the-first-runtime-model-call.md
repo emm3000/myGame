@@ -1097,12 +1097,12 @@ Everything else stands.
 
 `sentence-feedback-3` did not clear the bar over `jfleg-v3` (#3361: 1 missed, 25 good corrections, 17 left alone). It is the third candidate to fall short on the second count alone: 17, 24 and 25 where 28 are asked. The runs are written up in `docs/ai/5-sentence-feedback-3.md`. The owner delegated what follows (#3368).
 
-**The decision is a new measure, and it comes with a smaller promise. The learner is told whether a fluent speaker would say their sentence. The corrected sentence is not shown. The bar then holds the two counts that guard what is shown, and one run over unread sentences reads them. If that run falls short, the feature is parked.**
+**The decision is a new measure, and it comes with a smaller promise. The learner is told whether a fluent speaker would say their sentence. The corrected sentence is not shown. The bar then holds three counts of the kind, which is what is shown, and one run over unread sentences reads them. If that run falls short, the feature is parked.**
 
 ### Why the correction goes
 
-- **The second count does not guard what it was written to guard.** Section 4 says it guards the player *from a wrong correction*. *Closer* is a distance to a human's sentence, and a correction can move closer and still be wrong. In the run that met all three counts (#2616), `dev-60` was answered *he took it upon himself to narrowed his research*: the learner had written *to narrow*, all four annotators keep it, and the correction counts as good. Four of that run's 28 good corrections hold something all four annotators write otherwise.
-- **The kind has held on every first look.** Three candidates answered `natural` to 1 of 120 sentences that all four annotators change, and left 52 of 58 right sentences alone. Each met the first count and the third.
+- **The second count does not guard what it was written to guard.** Section 4 says it guards the player *from a wrong correction*. *Closer* is a distance to a human's sentence, and a correction can move closer and still be wrong. In the run that met all three counts (#2616), `dev-60` was answered *he took it upon himself to narrowed his research*: the learner had written *to narrow*, all four annotators keep it, and the correction counts as good. At least six of that run's 28 good corrections leave or add a fault that no annotator let stand.
+- **The kind has held on every first look.** Of 120 sentences that all four annotators change, three candidates answered `corrected` to 96, `unclear` to 20 (10, 4 and 6) and `natural` to 1, and Groq refused 3. They left 52 of 58 right sentences alone. Each met the first count and the third.
 - **A claim nothing measured is not made** (section 1, on the word's use). The kind is measured against people's labels. That a correction is right is measured by nothing here, so it is not shown.
 
 What the learner loses is real: they asked for the sentence corrected, and they get *not like this* and try again. What they keep is the answer they can act on without judging English: this sentence can be said.
@@ -1117,19 +1117,22 @@ The bar over `jfleg-v4`, stated before its run (ADR 059, A1):
 | Count | The bar |
 |---|---|
 | **Missed**: labelled `corrected`, answered `natural` or not answered | at most 4 of the 40 |
+| **Caught**: labelled `corrected`, answered `corrected` | at least 28 of the 40 |
 | **Left alone**: labelled `natural`, answered `natural` | at least 11 of the 14 |
 | **Good corrections** | reported, no bar |
 
 - **The first number is section 4's.** A candidate that misses one error in five clears it about 8 % of the time.
-- **The second is section 4's 14 of 20 over fewer sentences, rounded against the candidate**: 7 in 10 of 14 is 9.8, so 10 would do, and 11 is asked. One that leaves half of the right sentences alone clears it about 3 % of the time, and one that leaves nine in ten alone about 96 %.
-- **`corrected` or `unclear` to everything fails the second count, and `natural` to everything fails the first.**
+- **Caught keeps the guard against `unclear`.** Good corrections held it too: an `unclear` answer to a wrong sentence counted against the 28. Without it a candidate that answered `unclear` to all 40 wrong sentences and `natural` to the right ones would clear, and tell the learner nothing about a wrong sentence.
+- **Its 28 is section 4's second number, kept and not chosen anew.** It was written with the three earlier answers known, 30, 33 and 33 `corrected` of 40, and all three pass it. It is still looser than the count it replaces, since any correction counts, the ones that change what was not wrong among them. A candidate that catches six in ten clears it about 13 % of the time, and one that catches eight in ten about 96 %.
+- **The third is section 4's 14 of 20 over fewer sentences, rounded against the candidate**: 7 in 10 of 14 is 9.8, so 10 would do, and 11 is asked. One that leaves half of the right sentences alone clears it about 3 % of the time, and one that leaves nine in ten alone about 96 %.
+- **One kind for everything fails**: `natural` the first count, `unclear` the second, `corrected` the third.
 
-**This measure was chosen after three misses, and it drops the count that was missed.** That is the objection to it. The answer is that the count goes together with the thing it guarded: a bar that kept the correction on screen and lowered 28 would be the bar moved toward the candidate. No finished run is regraded, and none clears by this note.
+**This measure was chosen after three misses, and it stops asking for what was missed**, that 28 corrections be closer. That is the objection to it. The answer is that the correction leaves the screen with that demand, and what stays on the screen, the kind, keeps every number it had: a bar that kept the correction and lowered 28 would be the bar moved toward the candidate. No finished run is regraded, and none clears by this note.
 
 ### The sentences and the run
 
 - **`jfleg-v4` is built as section 4 builds `jfleg-v1`**, each sentence 200 characters or shorter, in the file's order: the next 40 sentences of the dev split after `dev-156` that all four references change, labelled `corrected`, and the last 14 sentences of the test split, after `test-392`, that none changes, labelled `natural`. The labels are the annotators'. The dev split holds 390 such unread sentences. The test split's sentences that every annotator changes stay unread.
-- **The candidate is `sentence-feedback-3`, unchanged**, with every parameter of #3361's run. It still writes a correction: a prompt that did not ask for one would be a new candidate, and a correction that reads as its sentence leaves as `natural`, which is part of the answer the run grades. Its second look (#2616) met both counts, and no answer to a `jfleg-v4` sentence exists, so this is a first look.
+- **The candidate is `sentence-feedback-3`, unchanged**, with every parameter of #3361's run. It still writes a correction: a prompt that did not ask for one would be a new candidate, and a correction that reads as its sentence leaves as `natural`, which is part of the answer the run grades. Its second look (#2616) met the three counts, with 35 caught, and no answer to a `jfleg-v4` sentence exists, so this is a first look.
 - **Its most is 54 requests and at most 52 812 tokens**: 743 bytes of template less the 12 of `{{sentence}}`, with 200 one-byte characters, is 931 bytes, 466 tokens at 2 bytes a token, and 512 more for the answer, 978 a request. The dataset's ticket pins the exact figure. The cap stays 60 requests and 55 000 tokens. With the game's 30 requests, 84 of Groq's 100 a day are spoken for, and Hello has 16.
 - **One finished run.** A start that stops at a failure is no measurement and may be started again. A finished run is not. After it JFLEG has no unread `natural` sentence, so this corpus gives no first look after it.
 
@@ -1138,7 +1141,7 @@ The bar over `jfleg-v4`, stated before its run (ADR 059, A1):
 None is filed by this note.
 
 1. **The dataset** `jfleg-v4`, its README lines, and the test that pins the run's most.
-2. **The report**: `FeedbackReport` clears on Missed and Left alone, 4 and 11, and prints good corrections with no bar. `.claude/rules/ai-architecture.md` follows.
+2. **The report**: `FeedbackReport` clears on Missed, Caught and Left alone, 4, 28 and 11, and prints two counts with no bar: good corrections, and `unclear` answers to `corrected` examples. `.claude/rules/ai-architecture.md` follows.
 3. **The owner's run**, once, after 1 and 2. Its comment says *cleared* or *not cleared*.
 
 Cleared:
@@ -1169,7 +1172,7 @@ And two measures that were weighed:
 
 - **Section 1**: a `corrected` answer is drawn as its kind alone. *The one text of the model the player reads* is then none.
 - **Section 4's bar**, for the run over `jfleg-v4`: the table above. The bars of `jfleg-v1` to `jfleg-v3` stand as the bars their runs were read against.
-- **The note of 2026-12-11**: its *After `jfleg-v3` it holds 14 unread `natural` sentences* is where `jfleg-v4` takes them. Its rule on second looks stands, read with this note's two counts.
+- **The note of 2026-12-11**: its *After `jfleg-v3` it holds 14 unread `natural` sentences* is where `jfleg-v4` takes them. Its rule on second looks stands, read with this note's three counts.
 - **PRD S26 and `CONTEXT.md`** (*Sentence feedback*), in this pull request.
 
 Until slice 4 lands, the code and the rule files go on saying what trunk holds. Everything else stands.

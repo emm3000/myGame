@@ -2,7 +2,7 @@
 
 `sentence-feedback-3` ran twice through `openai/gpt-oss-120b`. Over `jfleg-v2`, a second look, it met the three counts of the bar: 1 missed, 28 good corrections, 15 of 18 right sentences left alone. Over `jfleg-v3`, its first look, it gave 1 missed, 25 good corrections where the bar asks for 28, and 17 of 20 left alone. **The bar is not cleared.** The runs are #2616's and #3361's; what follows them is ADR 062's note of 2026-12-27.
 
-Two things stand out. In three first looks of three candidates, the kind was right far more often than the correction: one wrong sentence of 120 was answered `natural`. And a good correction is not always a right one: in the run that met the bar, `dev-60` was handed a verb the learner had written right and the model broke, and it counts as good.
+Two things stand out. In three first looks of three candidates, the kind was right far more often than the correction: of 120 wrong sentences, 96 were answered `corrected`, 20 `unclear` and one `natural`. And a good correction is not always a right one: in the run that met the bar, `dev-60` was handed a verb the learner had written right and the model broke, and it counts as good.
 
 ## What this measures
 
@@ -100,28 +100,38 @@ Nine grades differ from #2586's run over the same sentences: `dev-63`, `dev-70`,
 
 ## A good correction is not always a right one
 
-*Closer* is a distance to a human's sentence. It says the correction moved toward one, not that it arrived. Of the 53 good corrections of the two runs, 29 read exactly as a reference and 24 do not. Five of those 24 leave, or add, something no annotator accepted:
+*Closer* is a distance to a human's sentence. It says the correction moved toward one, not that it arrived. Of the 53 good corrections of the two runs, 29 read exactly as a reference and 24 do not. At least eleven of those 24 leave, or add, a fault that no annotator let stand:
 
 | Example | Run | The correction | What all four references do |
 |---|---|---|---|
+| `dev-55` | second | *ideas are useless, not **being** based on experience* | drop *being* |
 | `dev-60` | second | *he took it upon himself **to narrowed** his research* | write *to narrow*, as the learner had |
 | `dev-70` | second | *participate **in kind of activities*** | write *this kind of*, *these kinds of* or *all kinds of* |
 | `dev-91` | second | *by very high **temperature*** | write *temperatures* |
 | `dev-98` | second | *both winning and losing**, that is** the most important lesson* | write *and that is* or *which is* |
+| `dev-104` | second | *a man **whose** hobby is playing football, **he** must want* | drop *he*, or write *if a man's hobby is* |
+| `dev-123` | first | ***ask our own weaker subjects*** | write *ask about*, *ask our own questions about* or *question* |
+| `dev-127` | first | *and **really you can** trust it* | write *you can really* or *you really can* |
+| `dev-131` | first | *using textbooks **gives good ability for** students* | write it another way, two of them with *good abilities* |
+| `dev-142` | first | *if **the talkative** explains the project* | write *the speaker* or *the teacher* |
 | `dev-155` | first | *the third cause that birds use a type of internal compass, birds have crystals* | rebuild the clause |
 
-Four of the five are in the run that met the bar. The phone would have drawn each under *A fluent speaker would say:*. So 28 would not have kept the player from a wrong correction, which is what the count is there for.
+All 24 were read beside their four references. That a difference is a fault is this write-up's reading, so it is no label, and the count is a floor: a difference in a comma alone, `dev-125` and `dev-136`, is left out, and so is `dev-132`, where all four join the list with a word the correction lacks.
+
+Six of the eleven are in the run that met the bar. The phone would have drawn each under *A fluent speaker would say:*. So 28 would not have kept the player from a wrong correction, which is what the count is there for.
 
 The error runs both ways. `dev-117` and `dev-135` read as sound English to this write-up and count as not good. A rule that lets those in and leaves `dev-60` in corrects one half of the fault, the half that favors the candidate.
 
 ## What three first looks say of the kind
 
-| First look | `corrected` examples answered `natural` | Refused, counted as missed | `natural` examples left alone |
-|---|---|---|---|
-| `sentence-feedback-1`, `jfleg-v1` | 0 of 40 | 0 | 19 of 20 |
-| `sentence-feedback-2`, `jfleg-v2` | 1 of 40 | 2 | 16 of 18 |
-| `sentence-feedback-3`, `jfleg-v3` | 0 of 40 | 1 | 17 of 20 |
-| Together | 1 of 120 | 3 | 52 of 58 |
+The first four columns split the 40 `corrected` examples of each run.
+
+| First look | Answered `corrected` | Answered `unclear` | Answered `natural` | Refused, counted as missed | `natural` examples left alone |
+|---|---|---|---|---|---|
+| `sentence-feedback-1`, `jfleg-v1` | 30 | 10 | 0 | 0 | 19 of 20 |
+| `sentence-feedback-2`, `jfleg-v2` | 33 | 4 | 1 | 2 | 16 of 18 |
+| `sentence-feedback-3`, `jfleg-v3` | 33 | 6 | 0 | 1 | 17 of 20 |
+| Together | 96 of 120 | 20 of 120 | 1 of 120 | 3 of 120 | 52 of 58 |
 
 They are three candidates, so the last row is no one candidate's rate. Each met the first count and the third on sentences it had not seen, and each missed the second.
 
