@@ -1,5 +1,5 @@
 ---
-status: proposed, section 3 amended by ADR 067, section 8: after a same sentence the phone says its frame
+status: proposed, section 3 amended by ADR 067, section 8: after a same sentence the phone says its frame, and sections 3 and 8 by the amendment of 2026-12-27: a recall's rated verdict carries its whole frame, which the phone says at a tap, not built yet
 date: 2026-12-11
 ---
 # A recognition is heard before it is read
@@ -431,10 +431,209 @@ Each needs its own ADR or amendment before a ticket:
   ADR 063's *Audio-first review*;
 - a sound that starts by itself;
 - the rated verdict that carries its frame, for a recall and for a
-  same sentence;
+  same sentence: decided, by the amendment of 2026-12-27 for a recall
+  and by ADR 067 for a same sentence;
 - the web's heard first;
 - a record of how a recognition was answered, if a calibration asks
   for it.
+
+## Amendment (2026-12-27): a recall ends with its whole sentence
+
+**When a typed recall is rated, right or wrong, its verdict carries the
+whole sentence: the phone shows it in place of the one with the gap and
+says it at a tap. A near-miss still shows and says nothing, because the
+learner has one more try.**
+
+The owner delegated open product decisions, and this one was taken for
+them (#3371). It decides the row *the rated verdict that carries its
+frame* of *Not decided*, for a recall; ADR 067 decided it for a same
+sentence. Nothing here is built.
+
+### What trunk holds, checked at `5dfa38360`
+
+- **The wire has the key for a right answer alone.** `correct` holds an
+  optional `frame`. `wrong`, `close` and `nearMiss` hold none
+  (`ReviewVerdict.ts`), and `presentReviewVerdict` writes it for
+  `correct` when the view has one.
+- **A recall never fills it.** `recallGradeOf` in `answerGradeOf.ts`
+  answers `matchedFrame: null` on every path, and a test pins it, *hands
+  over no frame at a right recall, though its review showed one*.
+- **The server knows which frame the recall showed.** `showDueReviews`
+  stores the gapped text on the pending review, `recallFrameOf` having
+  drawn it, and `comparedFrameOf` finds the whole frame from that text.
+  The rating deletes the pending review (`rateReview`).
+- **Android keeps the gap on the page.** `RecallCard` draws
+  `gappedFrame` before and after the verdict, and `ReviewVoice` has
+  nothing to say for a `Recall`.
+- **The web does the same and has no *Listen* in a review.** Its
+  `RecallCard` keeps `gappedFrame`, and its `ReviewVerdict` draws the
+  line, the right answer of a wrong one and *Next*.
+
+### 1. What each verdict carries
+
+| The verdict of a recall | When | Its frame |
+|---|---|---|
+| `correct` | the word typed right, also after a hint or a near-miss | the whole frame |
+| `wrong` | another word, or a second near-miss | the whole frame |
+| `nearMiss` | a first slip | none: it rates nothing, and the frame holds the word still asked for |
+| `close` | never: only a sentence grade gives it (`gatherReviewVerdict`) | none |
+
+- **It is the frame the learner read**, found from the pending review's
+  `shownFrame`. It is never drawn again: the stage may have moved since,
+  and the verdict would show another sentence.
+- **With no shown frame the key is left out**: an answer to a review no
+  read showed, or a frame the content no longer holds. The client then
+  draws the verdict of today.
+- **It is one string, as `correct` already sends it**, exactly as the
+  content writes it.
+- **A recognition and a sentence grade leave the key out.** Both have the
+  whole frame on the page already.
+- **Nothing else moves**: `gradeTypedAnswer`, `ratingOf`, the schedule
+  and the review log stay as they are.
+
+### 2. What the phone draws, in order
+
+1. The block: the gloss, then the whole frame under *The sentence*
+   (`review_comparison_frame`), in place of the gapped one.
+2. *Listen*, under the block.
+3. The prompt and the typed word, read-only, as today.
+4. The verdict's line, with the right answer of a wrong one, then *Next*.
+
+- **It is the verdict of a same sentence** (`SentenceCard.kt`), so a
+  typed review ends one way.
+- **The sound starts at the learner's tap alone.** The reason in
+  *Considered options* stands: a phone left loud would speak in a room.
+  It stops when the next card is dealt.
+- ***Listen* says the frame and not the word first.** The frame holds it.
+- **With no voice**, *Listen* is unavailable with ADR 060's reason, and
+  the frame is still shown.
+- **Nothing waits for it, asks for it or counts it.** *Next* answers at
+  once, and no line asks the learner to repeat the sentence.
+- **The supports leave with the gapped frame.** A string carries none, so
+  another word of the sentence no longer opens its gloss at the verdict.
+
+### 3. Older clients, the web and the Java copy
+
+- **An installed phone build draws the verdict of today.** The generated
+  client ignores a key it does not know (`ignoreUnknownKeys`), which
+  covers `wrong`. It already reads the frame of `correct`, and its
+  `RecallCard` draws neither that nor *Listen*. A new build over an older
+  api finds no frame and does the same, so the two may land in either
+  order.
+- **The web draws what it draws today** and ignores the key. Its slice is
+  not decided, as its heard first is not.
+- **A web page left open over the deploy fails once at a wrong recall.**
+  It parses the reply with a strict schema (`sendApi.ts`), and its old
+  `wrong` refuses the new key. The page says that it could not reach the
+  server, though the answer was rated. Sent again before the word is
+  due, it is refused as not due and the page reads the reviews again.
+  This is accepted: a reload ends it, and the owner reviews on the
+  phone.
+- **The Java copy owes nothing to either slice.** Its tests replay the
+  record as last printed, so they stay green, and Java may lag (ADR 069,
+  amendment of 2026-12-20). The api's slice owes it one thing, that
+  `backend:print` still compiles. When Java catches up, the record is
+  printed again, its recall verdicts gain the key, and `RatedAnswer`,
+  `CorrectVerdictResponse` and `WrongVerdictResponse` learn it.
+
+### 4. Worked examples
+
+All instants UTC, every review at its due instant, `defaultMemoryTerms`,
+for a learner whose stage reaches every later frame. The figures are
+`reviewMemoryCard`'s and `dueInstantOf`'s, the formats
+`reviewFormatOf`'s and the frames `recallFrameOf`'s, run over
+`words.json` at `5dfa38360`. Each card enters on 2026-12-27 at 09:00 and
+is recognized twice that day.
+
+- ***job*, right.** Its recall of 2026-12-29 09:10 shows *You did a good
+  \_\_\_\_.* The learner types `job`. The verdict shows *You did a good
+  job.*, and *Listen* says it. Good: S 10.9710, due 2027-01-09 09:10 as a
+  sentence recall, on *She's looking for a job.* Until a review misses
+  it, a word gets this one recall and no other.
+- ***deadline*, a slip.** Its recall shows *When is the \_\_\_\_ to send
+  the report?* `dedline` is a near-miss: the gap stays, with no *Listen*.
+  `deadline` is then right, and the verdict shows and says the sentence.
+  Hard: S 7.5174, due 2027-01-06 09:10.
+- ***deadline*, missed.** `date` is wrong. The verdict gives the right
+  answer, as today, and now the sentence too. Again: S 0.6077, due 09:20
+  the same day, and that recall shows the same frame. The sentence gave
+  nothing away that *The right answer: deadline* had not.
+- **After that miss, four more recalls.** 09:20, 2026-12-30, 2027-01-01
+  and 2027-01-07, all Good, before the card can reach 7 days. A missed
+  word is the one whose sentence is offered most.
+
+### 5. What it costs, and why it is taken
+
+- **For it: the learner wants to speak**, and at a recall they have just
+  found the word, or just missed it. Today the sentence they were
+  completing stays broken on the page and is never heard. A right word
+  waits 11 days for its sentence recall, the next time the phone can say
+  one of its sentences in a review.
+- **Against it: time.** The frame takes the place of one already read. A
+  tap on *Listen* adds about 5 seconds, by ADR 067's estimate. A lesson
+  of 5 words brings 5 recalls two days later, so under half a minute if
+  all are heard and nothing if none is.
+- **Against it: the learner may skip it.** Then a line of the page is
+  better than the one it replaces, and nothing else was spent.
+- **What is not claimed.** Hearing a sentence is not saying it, and this
+  amendment cites no study of a sentence heard after a recall.
+
+### 6. Options refused
+
+- **Leave it silent.** The sentence is on the server and costs one key.
+- **`correct` alone**, which needs no change to the wire. Refused: a
+  missed word needs its sentence more than a known one.
+- **The frame at a near-miss.** Refused: it would answer the try it asks
+  for.
+- **The phone fills the gap with the word.** Refused: it says English
+  exactly as sent (section 3), and the result is wrong for 66 of the
+  1,165 frames, such as *Come to my home.*, whose capital the lemma lacks.
+- **The frame as spans, with its supports.** Refused: `correct` already
+  sends a string, and a second shape for one sentence is not worth a
+  gloss the learner could open a moment before.
+- **A sound that starts by itself**, and **a line that asks the learner
+  to repeat.** Not taken: the first stays under *Not decided*, and the
+  second is imitation, which ADR 067 refused as its option D.
+
+### 7. The slices
+
+Neither is filed here. In this order, though either may deploy first:
+
+1. **The api, `POST /reviews/{wordId}/answer`.** `recallGradeOf` hands
+   over the shown frame for a right and a wrong recall, `wrong` gains the
+   optional `frame`, and `gatherReviewVerdict` and `presentReviewVerdict`
+   write it. The route's description and `openapi.json` follow. The test
+   named above becomes its opposite; new ones hold the wrong recall, the
+   near-miss with no frame and the answer no read showed. `matchedFrame`
+   no longer names what it holds, so the slice renames it. No migration.
+   It owes the Android row of `.claude/rules/verification.md`, since the
+   generated client changes.
+2. **Android, the recall's verdict**, as section 2 draws it. *A recall's
+   verdict says nothing* (`SentenceListenViewModelTest.kt`) becomes its
+   opposite, and a recall that waits or slips still says nothing. The
+   pull request names the phone the voice was heard on.
+
+The second slice also edits `CONTEXT.md`, *Phone's voice*, and
+`docs/PRODUCT_REQUIREMENTS.md`, S24, which lose their marks, and
+`docs/qa/android.md`: REV-01 verifies the whole sentence and *Listen* at
+steps 6 and 8 and their absence at steps 4 and 7, and RND-02 walks a
+recall's verdict. No row there is false before it.
+
+### 8. What this overrides
+
+| Where | The sentence | Read now |
+|---|---|---|
+| Decision | *A recall and a sentence recall stay silent until their whole frame is on the screen* | stands, and a recall's rated verdict puts it there |
+| 3 | *After a recall's rated verdict, and after a same sentence's, the phone holds the word and the gapped frame* | it holds the whole frame after both |
+| 8 | *After a recall's rated verdict the phone says nothing* | it says the frame, at a tap |
+| Consequences | *A recall and a same sentence stay silent after their verdict* | neither does |
+| ADR 060, *Known gap* | *the voice says the word alone there* | the voice says the frame |
+| ADR 067, 7 | *A recall's and a recognition's leave the key out*; *A recall's verdict says nothing* stays | a recognition's alone; the test becomes its opposite |
+| ADR 067, 8 | *A recall still says nothing* | before its rated verdict alone |
+
+**What would reopen it**: *Next* pushed out of reach on a small screen at
+font scale 2.0, or the owner finding that the sentence slows a sitting.
+Then *Listen* goes and the whole frame stays.
 
 ## References
 

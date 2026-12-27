@@ -1,5 +1,5 @@
 ---
-status: accepted, option G and *an answer to a question, said as practice* of its *Not decided* taken by ADR 071, on Android, with no judge, and section 6 amended by ADR 071: none of its five questions may be a talk's task 5 or 6
+status: accepted, option G and *an answer to a question, said as practice* of its *Not decided* taken by ADR 071, on Android, with no judge, and section 6 amended by ADR 071: none of its five questions may be a talk's task 5 or 6, and sections 7 and 8 amended by ADR 066, amendment of 2026-12-27: a recall's rated verdict carries its frame too
 date: 2026-12-16
 ---
 # A sentence is said before it is typed
@@ -332,7 +332,8 @@ Each needs its own ADR or amendment before a ticket:
   writing what it heard;
 - an outside measure of learning, which ADR 063 left open;
 - an own sentence, or an answer to a question, said as practice;
-- a recall's verdict that carries its frame;
+- a recall's verdict that carries its frame: decided by ADR 066,
+  amendment of 2026-12-27;
 - listening and dictation outside a review.
 
 ## References
