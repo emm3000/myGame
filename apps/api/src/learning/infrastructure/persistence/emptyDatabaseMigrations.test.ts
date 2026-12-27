@@ -81,6 +81,7 @@ describe('the migrations', () => {
     expect(tables.rows.map((row) => row.name)).toEqual([
       'account_tokens',
       'band_starts',
+      'calls',
       'cards',
       'pending_reviews',
       'placement_scores',

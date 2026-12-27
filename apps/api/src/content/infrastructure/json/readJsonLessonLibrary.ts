@@ -19,5 +19,6 @@ export const readJsonLessonLibrary = (directory: string): LessonLibrary => {
     keptSecondsBeforeDue: () => shelf.keptSecondsBeforeDue,
     wordsToWorkOnTerms: () => shelf.wordsToWorkOn,
     feedbackBudget: () => shelf.feedbackBudget,
+    callBudget: () => shelf.callBudget,
   }
 }

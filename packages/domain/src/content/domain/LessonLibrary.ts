@@ -1,3 +1,4 @@
+import type { CallBudgetCatalog } from '#learning/calls/domain/CallBudgetCatalog'
 import type { BandCatalog } from '#learning/curriculum/domain/BandCatalog'
 import type { LessonCatalog } from '#learning/curriculum/domain/LessonCatalog'
 import type { Lesson } from '#learning/domain/Lesson'
@@ -20,7 +21,8 @@ export type LessonLibrary = LessonCatalog &
   PlacementWordCatalog &
   FrameCatalog &
   TextCatalog &
-  FeedbackBudgetCatalog & {
+  FeedbackBudgetCatalog &
+  CallBudgetCatalog & {
     lessons(): ReadonlyArray<ShelvedLesson>
     chromeLessons(): ReadonlyArray<ShelvedLesson>
     keepGoingTerms(): KeepGoingTerms

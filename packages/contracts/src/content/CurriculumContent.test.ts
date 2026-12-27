@@ -8,6 +8,7 @@ const curriculum = {
   keptSecondsBeforeDue: 28_800,
   wordsToWorkOn: { misses: 2, lastReviews: 6, wordsPerRead: 10 },
   feedbackBudget: { requestsPerPlayer: 20, requestsPerGame: 30 },
+  callBudget: { callsPerPlayer: 4, callsPerGame: 6 },
 }
 
 describe('CurriculumContentSchema', () => {
@@ -64,6 +65,18 @@ describe('CurriculumContentSchema', () => {
     const wordsToWorkOn = { ...curriculum.wordsToWorkOn, misses: 6, lastReviews: 6 }
 
     expect(CurriculumContentSchema.safeParse({ ...curriculum, wordsToWorkOn }).success).toBe(true)
+  })
+
+  it.each(['callsPerPlayer', 'callsPerGame'])('rejects a call budget of no %s', (term) => {
+    const callBudget = { ...curriculum.callBudget, [term]: 0 }
+
+    expect(CurriculumContentSchema.safeParse({ ...curriculum, callBudget }).success).toBe(false)
+  })
+
+  it('rejects a curriculum that does not say how many calls a day admits', () => {
+    const { callBudget: _, ...withoutCallBudget } = curriculum
+
+    expect(CurriculumContentSchema.safeParse(withoutCallBudget).success).toBe(false)
   })
 
   it('rejects a key the curriculum does not know', () => {

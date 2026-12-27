@@ -74,6 +74,7 @@ const delegatingTo = (lessons: LessonLibrary): LessonLibrary => ({
   keptSecondsBeforeDue: () => lessons.keptSecondsBeforeDue(),
   wordsToWorkOnTerms: () => lessons.wordsToWorkOnTerms(),
   feedbackBudget: () => lessons.feedbackBudget(),
+  callBudget: () => lessons.callBudget(),
 })
 
 export const withNoLessons = (lessons: LessonLibrary): LessonLibrary => ({

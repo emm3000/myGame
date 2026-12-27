@@ -45,6 +45,7 @@ const answers: Readonly<Record<SlotlessRefusalKind, RefusalAnswer>> = {
   MailNotSent: { status: 503, kind: 'MailNotSent' },
   SentenceFeedbackUnavailable: { status: 503, kind: 'SentenceFeedbackUnavailable' },
   NotEnoughCallPhrases: { status: 409 },
+  CallBudgetSpent: { status: 429 },
   NegativeDuration: internalFailure,
   FractionalDuration: internalFailure,
   InvalidMemoryCard: internalFailure,

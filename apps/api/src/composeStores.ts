@@ -1,5 +1,6 @@
 import type {
   AccountStores,
+  CallStores,
   FeedbackStores,
   LessonStartStores,
   PlacementStores,
@@ -9,6 +10,7 @@ import { DrizzleAccounts } from '#account/infrastructure/persistence/DrizzleAcco
 import { DrizzleAccountTokens } from '#account/infrastructure/persistence/DrizzleAccountTokens'
 import { DrizzleSessions } from '#account/infrastructure/persistence/DrizzleSessions'
 import { DrizzleBandStartRepository } from '#learning/infrastructure/persistence/DrizzleBandStartRepository'
+import { DrizzleCalls } from '#learning/infrastructure/persistence/DrizzleCalls'
 import { DrizzleCardRepository } from '#learning/infrastructure/persistence/DrizzleCardRepository'
 import { DrizzleFeedbackRequests } from '#learning/infrastructure/persistence/DrizzleFeedbackRequests'
 import { DrizzleLearnerReader } from '#learning/infrastructure/persistence/DrizzleLearnerReader'
@@ -19,6 +21,7 @@ import { DrizzlePlacementRepository } from '#placement/infrastructure/persistenc
 import type { PostgresSession } from '#platform/infrastructure/persistence/connectPostgres'
 
 export type ComposedStores = AccountStores &
+  CallStores &
   FeedbackStores &
   LessonStartStores &
   PlacementStores &
@@ -36,4 +39,5 @@ export const composeStores = (transaction: PostgresSession): ComposedStores => (
   learners: new DrizzleLearnerReader(transaction),
   placements: new DrizzlePlacementRepository(transaction),
   feedbackRequests: new DrizzleFeedbackRequests(transaction),
+  calls: new DrizzleCalls(transaction),
 })

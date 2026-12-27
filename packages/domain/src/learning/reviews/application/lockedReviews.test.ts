@@ -38,6 +38,7 @@ const lessonOneLibrary: LessonLibrary = {
   texts: () => [],
   textTokensOf: () => undefined,
   feedbackBudget: () => ({ requestsPerPlayer: 20, requestsPerGame: 200 }),
+  callBudget: () => ({ callsPerPlayer: 4, callsPerGame: 6 }),
   lessons: () => [shelvedLessonOne],
   chromeLessons: () => [shelvedLessonOne],
   keepGoingTerms: () => ({ wordsPerRead: 10, secondsBeforeDue: 3_600 }),
