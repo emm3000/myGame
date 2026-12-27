@@ -47,13 +47,16 @@ private fun ReviewingWayOn(reviewing: ReviewUiState.Reviewing, onIntent: (Review
             if (intent == ReviewIntent.CheckTapped) focus.clearFocus()
             onIntent(intent)
         },
-        buttonModifier = if (reviewing.isRated) Modifier.revealedOnce(reviewing.step) else Modifier,
+        buttonModifier = if (reviewing.hasVerdict) Modifier.revealedOnce(reviewing.step) else Modifier,
         blockedReason = reviewing.card.blockOf()?.takeUnless { reviewing.isRated }?.let { reason: Int ->
             fixedLabel(reason)
         },
         verdict = { ReviewStepLine(reviewing = reviewing, onIntent = onIntent) },
     )
 }
+
+private val ReviewUiState.Reviewing.hasVerdict: Boolean
+    get() = isRated || step == ReviewUiState.ReviewStep.NearMiss
 
 @StringRes
 private fun goLabelOf(reviewing: ReviewUiState.Reviewing): Int = when {
