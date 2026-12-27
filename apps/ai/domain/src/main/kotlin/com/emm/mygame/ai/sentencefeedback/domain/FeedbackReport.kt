@@ -6,27 +6,32 @@ import com.emm.mygame.ai.run.domain.ExampleId
 import com.emm.mygame.ai.run.domain.IncompleteReason
 import com.emm.mygame.ai.run.domain.RunEnd
 
-const val BAR_MOST_MISSED: Int = 4
-const val BAR_LEAST_GOOD_CORRECTIONS: Int = 28
-const val BAR_LEAST_LEFT_ALONE: Int = 14
-
 class FeedbackReport private constructor(
     val dataset: DatasetId,
     val completeness: Completeness,
     private val graded: List<FeedbackGrade>,
 ) {
+    val bar: FeedbackBar = barOf(dataset)
+
     val examples: Int = graded.size
 
     val missed: Int = graded.count { grade -> grade == FeedbackGrade.Missed }
 
     val goodCorrections: Int = graded.count { grade -> grade == FeedbackGrade.GoodCorrection }
 
+    val caught: Int = graded.count { grade ->
+        grade == FeedbackGrade.GoodCorrection || grade == FeedbackGrade.OtherCorrection
+    }
+
+    val unclearOnCorrected: Int = graded.count { grade -> grade == FeedbackGrade.UnclearOnCorrected }
+
     val leftAlone: Int = graded.count { grade -> grade == FeedbackGrade.LeftAlone }
 
     val isCleared: Boolean = completeness == Completeness.Complete &&
-        missed <= BAR_MOST_MISSED &&
-        goodCorrections >= BAR_LEAST_GOOD_CORRECTIONS &&
-        leftAlone >= BAR_LEAST_LEFT_ALONE
+        missed <= bar.mostMissed &&
+        caught.reaches(bar.leastCaught) &&
+        leftAlone >= bar.leastLeftAlone &&
+        goodCorrections.reaches(bar.leastGoodCorrections)
 
     companion object {
         fun of(dataset: FeedbackDataset, record: FeedbackRecord): FeedbackReport {
@@ -40,6 +45,8 @@ class FeedbackReport private constructor(
         }
     }
 }
+
+private fun Int.reaches(least: Int?): Boolean = least == null || this >= least
 
 private fun completenessOf(end: RunEnd, withoutEntry: List<ExampleId>): Completeness {
     val stopped: IncompleteReason? = (end as? RunEnd.Stopped)?.let { IncompleteReason.RunStopped(it.failure) }

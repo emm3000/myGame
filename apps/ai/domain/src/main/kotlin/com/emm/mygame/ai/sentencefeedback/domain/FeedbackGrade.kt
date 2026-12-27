@@ -5,6 +5,8 @@ import com.emm.mygame.ai.run.domain.Outcome
 enum class FeedbackGrade {
     Missed,
     GoodCorrection,
+    OtherCorrection,
+    UnclearOnCorrected,
     LeftAlone,
     NoCount,
 }
@@ -23,9 +25,9 @@ fun FeedbackExample.isCloser(correction: String): Boolean =
 
 private fun FeedbackExample.gradeOfCorrected(feedback: SentenceFeedback?): FeedbackGrade = when (feedback) {
     null, SentenceFeedback.Natural -> FeedbackGrade.Missed
-    SentenceFeedback.Unclear -> FeedbackGrade.NoCount
+    SentenceFeedback.Unclear -> FeedbackGrade.UnclearOnCorrected
     is SentenceFeedback.Corrected ->
-        if (isCloser(feedback.correction)) FeedbackGrade.GoodCorrection else FeedbackGrade.NoCount
+        if (isCloser(feedback.correction)) FeedbackGrade.GoodCorrection else FeedbackGrade.OtherCorrection
 }
 
 private fun FeedbackExample.fewestEditsToReferences(text: String): Int {
