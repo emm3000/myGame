@@ -667,7 +667,7 @@ Walk the screens below. At each one, look in portrait, then in landscape, then t
 | The comparison | put the network back and check it again |
 | A verdict | *I had the word* |
 | The recall, the keyboard up | the next review, its word typed |
-| The recall's near-miss, its line and *Check* in view with no scroll, at 360×640 too (`adb shell wm size 1080x1920` and `wm density 480`, then `reset` for both) | the word with its second and third letters swapped, *Check* |
+| The recall's near-miss, its line and *Check* in view with no scroll in portrait, on arrival, at 360×640 too (`adb shell wm size 1080x1920` and `wm density 480`, then `reset` for both) | the word with its second and third letters swapped, *Check* |
 | The recall's verdict, its whole sentence and *Listen* | check the word |
 | The recognition, heard first | the next review |
 | The recognition, shown | *Show the sentence* |
