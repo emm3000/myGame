@@ -59,4 +59,6 @@ JFLEG's text is tokenized, a space before each punctuation mark. One rule joins 
 
 `jfleg-v3` holds the next 40 sentences of the dev split that all four references change, `dev-108` to `dev-156`, then the first 20 sentences of the test split that none changes, `test-23` to `test-392`, each group in its file's order and each sentence 200 characters or shorter once joined: 60 examples, none of them in `jfleg-v1` or `jfleg-v2` (ADR 062, note of 2026-12-11). The test split's sentences that all four references change stay unread, for a later and larger measurement.
 
+`jfleg-v4` holds the next 40 sentences of the dev split that all four references change, `dev-157` to `dev-209`, then the last 14 sentences of the test split that none changes, `test-402` to `test-725`, each group in its file's order and each sentence 200 characters or shorter once joined: 54 examples, none of them in the three older datasets (ADR 062, note of 2026-12-27). After it JFLEG holds no unread `natural` sentence.
+
 The folder is shared under CC BY-NC-SA 4.0: `sentence-feedback/LICENSE.md`.
