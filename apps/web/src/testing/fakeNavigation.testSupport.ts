@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { vi } from 'vitest'
+import { onRouterTransitionStart } from '@/instrumentation-client'
 
 const listeners = new Set<() => void>()
 
@@ -25,14 +26,20 @@ window.addEventListener('popstate', tellListeners)
 
 export const goTo = (address: string): void => window.history.pushState(null, '', address)
 
+const pushTo = (address: string): void => {
+  onRouterTransitionStart(address)
+  goTo(address)
+}
+
 const replaceWith = (address: string): void => {
+  onRouterTransitionStart(address)
   window.history.replaceState(null, '', address)
   tellListeners()
 }
 
 export const fakeRouter = {
   refresh: vi.fn<() => void>(),
-  push: vi.fn(goTo),
+  push: vi.fn(pushTo),
   replace: vi.fn(replaceWith),
   prefetch: vi.fn<(address: string) => void>(),
 }
