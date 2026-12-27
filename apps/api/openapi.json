@@ -76,6 +76,12 @@
           },
           {
             "$ref": "#/components/schemas/CallBudgetSpentError"
+          },
+          {
+            "$ref": "#/components/schemas/ReplyRefusedError"
+          },
+          {
+            "$ref": "#/components/schemas/CallUnavailableError"
           }
         ],
         "discriminator": {
@@ -98,9 +104,13 @@
             "UnknownWord": "#/components/schemas/BareApiError",
             "SentenceFeedbackUnavailable": "#/components/schemas/BareApiError",
             "NotEnoughCallPhrases": "#/components/schemas/BareApiError",
+            "UnknownCall": "#/components/schemas/BareApiError",
+            "CallOver": "#/components/schemas/BareApiError",
             "FeedbackBudgetSpent": "#/components/schemas/FeedbackBudgetSpentError",
             "OwnSentenceRefused": "#/components/schemas/OwnSentenceRefusedError",
-            "CallBudgetSpent": "#/components/schemas/CallBudgetSpentError"
+            "CallBudgetSpent": "#/components/schemas/CallBudgetSpentError",
+            "ReplyRefused": "#/components/schemas/ReplyRefusedError",
+            "CallUnavailable": "#/components/schemas/CallUnavailableError"
           }
         }
       },
@@ -126,7 +136,9 @@
               "WordNotHeld",
               "UnknownWord",
               "SentenceFeedbackUnavailable",
-              "NotEnoughCallPhrases"
+              "NotEnoughCallPhrases",
+              "UnknownCall",
+              "CallOver"
             ]
           }
         },
@@ -193,6 +205,51 @@
               }
             },
             "required": ["nextAt"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["kind", "params"],
+        "additionalProperties": false
+      },
+      "ReplyRefusedError": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["ReplyRefused"]
+          },
+          "params": {
+            "type": "object",
+            "properties": {
+              "fault": {
+                "type": "string",
+                "enum": ["blank", "tooLong", "noLetter", "notLatin", "outOfTurn"]
+              }
+            },
+            "required": ["fault"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["kind", "params"],
+        "additionalProperties": false
+      },
+      "CallUnavailableError": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["CallUnavailable"]
+          },
+          "params": {
+            "type": "object",
+            "properties": {
+              "resendsLeft": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2
+              }
+            },
+            "required": ["resendsLeft"],
             "additionalProperties": false
           }
         },
@@ -937,6 +994,63 @@
           }
         },
         "required": ["callId", "phrases", "firstLine"],
+        "additionalProperties": false
+      },
+      "CallProgress": {
+        "type": "object",
+        "properties": {
+          "line": {
+            "type": "string",
+            "minLength": 1
+          },
+          "saidWordIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "maxItems": 3
+          },
+          "isLast": {
+            "type": "boolean"
+          }
+        },
+        "required": ["line", "saidWordIds", "isLast"],
+        "additionalProperties": false
+      },
+      "CallReplyRequest": {
+        "type": "object",
+        "properties": {
+          "turn": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "reply": {
+            "type": "string"
+          },
+          "exchanges": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CallExchange"
+            }
+          }
+        },
+        "required": ["turn", "reply", "exchanges"],
+        "additionalProperties": false
+      },
+      "CallExchange": {
+        "type": "object",
+        "properties": {
+          "reply": {
+            "type": "string",
+            "minLength": 1
+          },
+          "line": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": ["reply", "line"],
         "additionalProperties": false
       },
       "Placement": {
@@ -2431,6 +2545,104 @@
           },
           "429": {
             "description": "CallBudgetSpent, with the instant the next call opens.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/calls/{callId}/replies": {
+      "post": {
+        "security": [
+          {
+            "sessionBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "callId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CallReplyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The caller's next line, the call phrases said so far and whether the line is the goodbye. The next turn's number is a new reply, and the last one again a resend. No text of the call is stored.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallProgress"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A malformed path or body. Empty body."
+          },
+          "401": {
+            "description": "No live session: neither a session cookie nor, without one, an Authorization bearer token names one. Empty body."
+          },
+          "404": {
+            "description": "UnknownCall, for another player's call too.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "CallOver: a new reply after the goodbye, or a resend past the two of a call.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "ReplyRefused, with the fault code found before anything is counted; outOfTurn is a number that is neither the next turn nor the last, or a conversation that does not hold every turn before it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "CallBudgetSpent, at the first reply alone, with the instant the next call opens.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "CallUnavailable: the reply counts and its line never came, with the resends left.",
             "content": {
               "application/json": {
                 "schema": {

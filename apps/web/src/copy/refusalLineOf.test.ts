@@ -40,6 +40,20 @@ it('says a call needs three phrases already studied', () => {
   )
 })
 
+it('says the line of each refusal of a reply on a call', () => {
+  expect([
+    refusalLineOf(en, { kind: 'UnknownCall' }),
+    refusalLineOf(en, { kind: 'CallOver' }),
+    refusalLineOf(en, { kind: 'ReplyRefused', params: { fault: 'blank' } }),
+    refusalLineOf(en, { kind: 'CallUnavailable', params: { resendsLeft: 1 } }),
+  ]).toEqual([
+    "This call isn't here anymore.",
+    'This call is over.',
+    "Dana can't read that. Write it in English, in 300 characters or fewer.",
+    'The line broke up. What you said is still here.',
+  ])
+})
+
 it('reads a refusal from the catalog it is given', () => {
   expect(refusalLineOf(en, { kind: 'InvalidCredentials' })).toBe(
     'The email or the password is not correct.',

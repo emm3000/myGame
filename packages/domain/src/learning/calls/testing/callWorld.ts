@@ -12,8 +12,10 @@ import type { LearnerReader } from '../../overview/domain/LearnerReader'
 import type { Scaffold } from '../../scaffold/domain/Scaffold'
 import type { AnswerCallDependencies } from '../application/AnswerCall'
 import type { ReadCallOfferDependencies } from '../application/ReadCallOffer'
+import type { ReplyToCallerDependencies } from '../application/ReplyToCaller'
 import type { Story } from '../domain/Story'
 import { MemoryCalls } from './MemoryCalls'
+import { ScriptedCallerLines } from './ScriptedCallerLines'
 
 export const learner = 'ana'
 
@@ -64,8 +66,11 @@ export type CallSetup = {
 }
 
 export type CallWorld = AnswerCallDependencies &
-  ReadCallOfferDependencies & {
+  ReadCallOfferDependencies &
+  ReplyToCallerDependencies & {
     readonly calls: MemoryCalls
+    readonly callerLines: ScriptedCallerLines
+    readonly failures: ReadonlyArray<string>
     readonly letHoursPass: (hours: number) => void
     readonly recordCall: (id: string, repliedHoursAfterOpening: number | undefined) => Promise<void>
   }
@@ -76,6 +81,7 @@ export const callWorld = ({
   firstDueInDays = 5,
 }: CallSetup = {}): CallWorld => {
   const calls = new MemoryCalls()
+  const failures: Array<string> = []
   let now = openedAt
   const cards = lemmas
     .slice(0, heldCount)
@@ -105,6 +111,9 @@ export const callWorld = ({
     ids: sequentialIds('call'),
     learners,
     calls,
+    callerLines: new ScriptedCallerLines(),
+    failures,
+    failureSink: { write: (line) => failures.push(line) },
     unitOfWork: inMemoryUnitOfWork({ accounts: inMemoryAccounts(), learners, calls }),
     letHoursPass: (hours) => {
       now = Instant.fromEpochMilliseconds(now.epochMilliseconds + hours * 3_600_000)

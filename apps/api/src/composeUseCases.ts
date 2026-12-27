@@ -17,6 +17,8 @@ import {
   type ReadLearnerWordsDependencies,
   ReadPlacement,
   type ReadPlacementDependencies,
+  ReplyToCaller,
+  type ReplyToCallerDependencies,
   RequestPasswordReset,
   type RequestPasswordResetDependencies,
   RequestReviewHint,
@@ -63,7 +65,8 @@ export type UseCaseDependencies = SignUpDependencies &
   SubmitSentenceGradeDependencies &
   AskSentenceFeedbackDependencies &
   ReadCallOfferDependencies &
-  AnswerCallDependencies
+  AnswerCallDependencies &
+  ReplyToCallerDependencies
 
 export type UseCases = {
   readonly signUp: SignUp
@@ -87,6 +90,7 @@ export type UseCases = {
   readonly askSentenceFeedback: AskSentenceFeedback
   readonly readCallOffer: ReadCallOffer
   readonly answerCall: AnswerCall
+  readonly replyToCaller: ReplyToCaller
 }
 
 export const composeUseCases = (adapters: UseCaseDependencies): UseCases => ({
@@ -111,4 +115,5 @@ export const composeUseCases = (adapters: UseCaseDependencies): UseCases => ({
   askSentenceFeedback: new AskSentenceFeedback(adapters),
   readCallOffer: new ReadCallOffer(adapters),
   answerCall: new AnswerCall(adapters),
+  replyToCaller: new ReplyToCaller(adapters),
 })

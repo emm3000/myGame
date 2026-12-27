@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { ApiErrorKindSchema } from './ApiErrorKind'
-import { InstantSchema } from './Wire'
+import { InstantSchema, WholeCountSchema } from './Wire'
 
 const BareApiErrorSchema = z
   .strictObject({
@@ -8,6 +8,8 @@ const BareApiErrorSchema = z
       'FeedbackBudgetSpent',
       'OwnSentenceRefused',
       'CallBudgetSpent',
+      'ReplyRefused',
+      'CallUnavailable',
     ]),
   })
   .meta({ id: 'BareApiError' })
@@ -33,12 +35,30 @@ const CallBudgetSpentErrorSchema = z
   })
   .meta({ id: 'CallBudgetSpentError' })
 
+const ReplyRefusedErrorSchema = z
+  .strictObject({
+    kind: z.literal('ReplyRefused'),
+    params: z.strictObject({
+      fault: z.enum(['blank', 'tooLong', 'noLetter', 'notLatin', 'outOfTurn']),
+    }),
+  })
+  .meta({ id: 'ReplyRefusedError' })
+
+const CallUnavailableErrorSchema = z
+  .strictObject({
+    kind: z.literal('CallUnavailable'),
+    params: z.strictObject({ resendsLeft: WholeCountSchema.max(2) }),
+  })
+  .meta({ id: 'CallUnavailableError' })
+
 export const ApiErrorSchema = z
   .discriminatedUnion('kind', [
     BareApiErrorSchema,
     FeedbackBudgetSpentErrorSchema,
     OwnSentenceRefusedErrorSchema,
     CallBudgetSpentErrorSchema,
+    ReplyRefusedErrorSchema,
+    CallUnavailableErrorSchema,
   ])
   .meta({ id: 'ApiError' })
 

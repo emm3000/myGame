@@ -81,6 +81,8 @@ export const placementStart = (): string => `Empezar la prueba`
 export const placementTitle = (): string => `Prueba de nivel`
 export const placementWaitForOther = (): string => `Espera a que se envíe tu otra elección.`
 export const refusalCallBudgetSpent = ({ time }: { readonly time: string | number }): string => `No hay más llamadas por ahora. La próxima se abre ${String(time)}.`
+export const refusalCallOver = (): string => `Esta llamada ya terminó.`
+export const refusalCallUnavailable = (): string => `Se cortó la línea. Lo que dijiste sigue aquí.`
 export const refusalEmailTaken = (): string => `Ya hay una cuenta con ese correo. Entra con ella o usa otro correo.`
 export const refusalFeedbackBudgetSpent = (): string => `Ya usaste las revisiones de frases de hoy. Inténtalo más tarde.`
 export const refusalFrameNotShown = (): string => `Esta frase aún no se podía comparar. Vuelve al repaso para verla de nuevo.`
@@ -92,11 +94,13 @@ export const refusalMalformedEmail = (): string => `Escribe un correo válido, c
 export const refusalNoSentenceToGrade = (): string => `En esta tarjeta no hay ninguna frase que comparar. Vuelve al repaso para verla de nuevo.`
 export const refusalNotEnoughCallPhrases = (): string => `Dana necesita tres frases que ya hayas estudiado. Sigue con tus lecciones.`
 export const refusalOwnSentenceRefused = ({ fault }: { readonly fault: 'blank' | 'tooLong' | 'noLetter' | 'notLatin' }): string => `${fault === 'blank' ? `Escribe una frase primero.` : fault === 'tooLong' ? `Escribe 200 caracteres o menos.` : fault === 'noLetter' ? `Escribe tu frase con palabras.` : fault === 'notLatin' ? `Escribe tu frase con letras del inglés.` : `Escribe tu frase con letras del inglés.`}`
+export const refusalReplyRefused = (): string => `Dana no puede leer eso. Escríbelo en inglés, en 300 caracteres o menos.`
 export const refusalReviewNotDue = (): string => `Esa palabra aún no toca repasarla. Vuelve al repaso para ver las que sí.`
 export const refusalSentenceAwaitingGrade = (): string => `Ya escribiste esta frase. Vuelve al repaso para decir si tenías la palabra.`
 export const refusalSentenceFeedbackUnavailable = (): string => `La revisión no está disponible ahora. Tu frase no se revisó. Inténtalo más tarde.`
 export const refusalTokenInvalid = (): string => `Ese enlace no vale: ha caducado, ya se ha usado o nunca se envió. Pide otro.`
 export const refusalUnexpected = (): string => `No hemos podido hablar con el servidor. Vuelve a intentarlo en un momento.`
+export const refusalUnknownCall = (): string => `Esta llamada ya no está.`
 export const refusalUnknownChoice = (): string => `Esa opción ya no está en la tarjeta. Vuelve al repaso para verla de nuevo.`
 export const refusalUnknownWord = (): string => `Esa palabra no está en tus lecciones. Vuelve al repaso.`
 export const refusalWeakPassword = (): string => `Tu contraseña necesita al menos 8 caracteres.`
