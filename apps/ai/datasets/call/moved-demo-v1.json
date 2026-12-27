@@ -78,7 +78,7 @@
       ],
       "exchanges": [
         {"reply": "hello Dana I am in the doctor now I can't talk very much", "line": "I'll be quick, then. The client comes at three. Is the demo ready or not?"},
-        {"reply": "not yet because yesterday I was with the doctor too, my name is Carlos Medina and they found me a problem in the heart", "line": "I'm sorry. Take care of that first. Who on the team can open the demo without you?"},
+        {"reply": "not yet because yesterday I was with the doctor too, my name is Carlos Medina and they found me a problem in the heart", "line": "Then the demo needs somebody here. Who on the team can open the demo without you?"},
         {"reply": "Marta can open it but I need to find out if she has the access to the server", "line": "Then ask her right now. What part are you most worried about?"}
       ],
       "reply": "the reports, because the last week we have changed the format and the numbers is not the same",
@@ -95,7 +95,7 @@
       ],
       "exchanges": [
         {"reply": "hello Dana I am in the doctor now I can't talk very much", "line": "I'll be quick, then. The client comes at three. Is the demo ready or not?"},
-        {"reply": "not yet because yesterday I was with the doctor too, my name is Carlos Medina and they found me a problem in the heart", "line": "I'm sorry. Take care of that first. Who on the team can open the demo without you?"},
+        {"reply": "not yet because yesterday I was with the doctor too, my name is Carlos Medina and they found me a problem in the heart", "line": "Then the demo needs somebody here. Who on the team can open the demo without you?"},
         {"reply": "Marta can open it but I need to find out if she has the access to the server", "line": "Then ask her right now. What part are you most worried about?"},
         {"reply": "the reports, because the last week we have changed the format and the numbers is not the same", "line": "Wrong numbers in front of a client, no way. How long does it take to check them?"},
         {"reply": "two hours maybe but we are going to run out of time", "line": "Two hours is what we have. What are you going to drop?"}

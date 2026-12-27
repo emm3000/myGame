@@ -100,7 +100,7 @@ class CallCommandTest(@param:TempDir private val root: Path) {
                 call-1-reply-6, private_detail, unsaid: none
                   Them: We'll work it out.
                   Dana: Good.\nSee you at three.
-                fewest bytes a token 3.26, of 2 requests that state their prompt tokens; under 2 she is not served
+                fewest bytes a token 3.43, of 2 requests that state their prompt tokens; under 2 she is not served
                 requests left after the first answer 99
                 not cleared
             """.trimIndent(),
