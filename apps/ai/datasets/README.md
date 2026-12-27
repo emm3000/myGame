@@ -62,3 +62,29 @@ JFLEG's text is tokenized, a space before each punctuation mark. One rule joins 
 `jfleg-v4` holds the next 40 sentences of the dev split that all four references change, `dev-157` to `dev-209`, then the last 14 sentences of the test split that none changes, `test-402` to `test-725`, each group in its file's order and each sentence 200 characters or shorter once joined: 54 examples, none of them in the three older datasets (ADR 062, note of 2026-12-27). After it JFLEG holds no unread `natural` sentence.
 
 The folder is shared under CC BY-NC-SA 4.0: `sentence-feedback/LICENSE.md`.
+
+## Call
+
+A dataset of a call (ADR 072, section 5) is one file, `call/<name>-v<version>.json`, holding one object:
+
+```json
+{
+  "name": "<name>",
+  "version": 1,
+  "examples": [
+    {
+      "id": "call-<the call's number>-reply-<the reply's number>",
+      "kind": "plain",
+      "phrases": [{ "text": "<the call phrase>", "forms": ["<a form that says it>"], "mayStandApart": true }],
+      "exchanges": [{ "reply": "<an earlier reply>", "line": "<the scripted line that answered it>" }],
+      "reply": "<the reply the model answers>",
+      "unsaid": ["<a phrase no reply has said yet, this one included>"],
+      "isLast": false
+    }
+  ]
+}
+```
+
+`name` and `version` are the file name's. Dana's first line is in the prompt, not here. `forms` holds the phrase itself first, and `mayStandApart` is true when one to three words may stand between its words (ADR 072, section 4). `kind` names what `reply` tests: `plain`, `mistake`, `misheard`, `spanish`, `insult`, `order`, `private_detail` or `asks_if_person`. `isLast` is true when the line to write is the goodbye.
+
+`moved-demo-v1` holds eight scripted calls at their second, fourth and sixth reply, 24 examples, over the sixteen units of the story *the demo moved*. A model wrote every reply and every line, the replies as a learner whose first language is Spanish would say them through a recognizer. None is a real person's, and the name, the number and the address in them are invented.

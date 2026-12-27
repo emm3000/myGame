@@ -12,4 +12,5 @@ data class GroqAnswer(
     val promptTokens: Long?,
     val cachedTokens: Long?,
     val completionTokens: Long?,
+    val requestsLeft: Long?,
 )

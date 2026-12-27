@@ -1,5 +1,8 @@
 package com.emm.mygame.ai.platform.infrastructure.commandline
 
+import com.emm.mygame.ai.call.application.RunScriptedCalls
+import com.emm.mygame.ai.call.infrastructure.CallDatasetReader
+import com.emm.mygame.ai.call.infrastructure.CallPromptReader
 import com.emm.mygame.ai.contentreview.application.RunContentReview
 import com.emm.mygame.ai.contentreview.domain.VerdictModel
 import com.emm.mygame.ai.contentreview.infrastructure.DatasetReader
@@ -16,6 +19,7 @@ import com.emm.mygame.ai.drafting.infrastructure.DraftedBriefsReader
 import com.emm.mygame.ai.drafting.infrastructure.GatedDraftReader
 import com.emm.mygame.ai.drafting.infrastructure.JudgeRecording
 import com.emm.mygame.ai.drafting.infrastructure.JudgedRowsReader
+import com.emm.mygame.ai.platform.infrastructure.commandline.call.CallCommand
 import com.emm.mygame.ai.platform.infrastructure.commandline.draft.DraftCommand
 import com.emm.mygame.ai.platform.infrastructure.commandline.draft.DraftSources
 import com.emm.mygame.ai.platform.infrastructure.commandline.feedback.FeedbackCommand
@@ -121,6 +125,20 @@ class CommandLineConfiguration {
     )
 
     @Bean
+    fun callCommand(
+        callPromptReader: CallPromptReader,
+        callDatasetReader: CallDatasetReader,
+        runScriptedCalls: RunScriptedCalls,
+    ): CallCommand = CallCommand(
+        prompts = callPromptReader,
+        datasets = callDatasetReader,
+        calls = runScriptedCalls,
+        retryPolicyOf = ::runRetryPolicyOf,
+        output = System.out,
+        errors = System.err,
+    )
+
+    @Bean
     fun serveCommand(
         json: JsonMapper,
         limitTable: LimitTable,
@@ -144,6 +162,7 @@ class CommandLineConfiguration {
         draftCommand: DraftCommand,
         judgeCommand: JudgeCommand,
         feedbackCommand: FeedbackCommand,
+        callCommand: CallCommand,
         serveCommand: ServeCommand,
     ): CommandLine = CommandLine(
         errors = System.err,
@@ -152,6 +171,7 @@ class CommandLineConfiguration {
             "draft" to draftCommand,
             "judge" to judgeCommand,
             "feedback" to feedbackCommand,
+            "call" to callCommand,
             "serve" to serveCommand,
         ),
     )

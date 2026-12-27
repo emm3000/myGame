@@ -1,5 +1,6 @@
 package com.emm.mygame.ai.platform.infrastructure.commandline
 
+import com.emm.mygame.ai.platform.infrastructure.commandline.call.CallArguments
 import com.emm.mygame.ai.platform.infrastructure.commandline.draft.DraftArguments
 import com.emm.mygame.ai.platform.infrastructure.commandline.feedback.FeedbackArguments
 import com.emm.mygame.ai.platform.infrastructure.commandline.judge.JudgeArguments
@@ -13,6 +14,7 @@ private val usage: String = listOf(
     "  draft ${DraftArguments.usage}",
     "  judge ${JudgeArguments.usage}",
     "  feedback ${FeedbackArguments.usage}",
+    "  call ${CallArguments.usage}",
     "  serve ${ServeArguments.usage}",
 ).joinToString("\n")
 

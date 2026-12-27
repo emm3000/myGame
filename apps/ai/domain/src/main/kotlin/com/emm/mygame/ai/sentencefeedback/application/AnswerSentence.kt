@@ -7,7 +7,7 @@ import com.emm.mygame.ai.sentencefeedback.domain.FeedbackCandidate
 import com.emm.mygame.ai.sentencefeedback.domain.FeedbackModel
 import com.emm.mygame.ai.sentencefeedback.domain.ModelFeedback
 import com.emm.mygame.ai.sentencefeedback.domain.SentenceFeedback
-import com.emm.mygame.ai.sentencefeedback.domain.SentenceReading
+import com.emm.mygame.ai.run.domain.reading.SentenceReading
 
 class AnswerSentence(private val model: FeedbackModel) {
     val vendor: Vendor

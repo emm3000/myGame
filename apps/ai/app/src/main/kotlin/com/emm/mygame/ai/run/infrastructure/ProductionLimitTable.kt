@@ -16,6 +16,12 @@ val productionLimitTable: LimitTable = LimitTable(
             perDay = WindowLimits(requests = Limit.Of(count = 100), tokens = Limit.Of(count = 200_000)),
             bytesPerToken = BytesPerToken.Measured(bytes = 2),
         ),
+        ModelId("openai/gpt-oss-20b") to ModelLimits(
+            vendor = Vendor("Groq"),
+            perMinute = WindowLimits(requests = Limit.Of(count = 10), tokens = Limit.Of(count = 8_000)),
+            perDay = WindowLimits(requests = Limit.Of(count = 100), tokens = Limit.Of(count = 200_000)),
+            bytesPerToken = BytesPerToken.Unmeasured,
+        ),
         ModelId("gemini-4-hydrogen") to ModelLimits(
             vendor = Vendor("Google"),
             perMinute = WindowLimits(requests = Limit.Of(count = 5), tokens = Limit.Of(count = 250_000)),

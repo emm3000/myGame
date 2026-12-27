@@ -17,6 +17,8 @@ private val usageLines: List<String> = listOf(
         "--record-to <dir> --kept-to <file>",
     "  feedback --dataset <path> --prompt <id> --model <id> --cap-requests <n> --cap-tokens <n> --retries <n> " +
         "--max-completion-tokens <n> --reasoning-effort <low|medium|high> --seed <n> --temperature <x> --top-p <x>",
+    "  call --dataset <path> --prompt <id> --model <id> --cap-requests <n> --cap-tokens <n> --retries <n> " +
+        "--max-completion-tokens <n> --reasoning-effort <low|medium|high> --seed <n> --temperature <x> --top-p <x>",
     "  serve --prompt <id> --model <id> --cap-requests <n> --cap-tokens <n> --max-completion-tokens <n> " +
         "--reasoning-effort <low|medium|high> --seed <n> --temperature <x> --top-p <x>, " +
         "with PORT and AI_SERVICE_TOKEN set",

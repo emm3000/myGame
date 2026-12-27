@@ -34,7 +34,7 @@ import com.emm.mygame.ai.sentencefeedback.domain.FeedbackRecorder
 import com.emm.mygame.ai.sentencefeedback.domain.FeedbackRequest
 import com.emm.mygame.ai.sentencefeedback.domain.ModelFeedback
 import com.emm.mygame.ai.sentencefeedback.domain.SentenceFeedback
-import com.emm.mygame.ai.sentencefeedback.domain.SentenceReading
+import com.emm.mygame.ai.run.domain.reading.SentenceReading
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test

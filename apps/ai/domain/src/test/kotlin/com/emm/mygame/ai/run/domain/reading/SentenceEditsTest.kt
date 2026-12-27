@@ -1,4 +1,4 @@
-package com.emm.mygame.ai.sentencefeedback.domain
+package com.emm.mygame.ai.run.domain.reading
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
