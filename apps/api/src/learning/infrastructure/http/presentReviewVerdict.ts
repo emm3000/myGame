@@ -17,8 +17,12 @@ export const presentReviewVerdict = (view: ReviewVerdictView): ReviewVerdict => 
     stableWordCount: view.stableWordCount,
     retainedWordCount: view.retainedWordCount,
   }
-  if (view.kind !== 'correct') {
-    return { ...shown, kind: view.kind }
+  if (view.kind === 'close') {
+    return { ...shown, kind: 'close' }
+  }
+  const frame = view.frame === null ? {} : { frame: view.frame }
+  if (view.kind === 'wrong') {
+    return { ...shown, kind: 'wrong', ...frame }
   }
   return {
     ...shown,
@@ -27,6 +31,6 @@ export const presentReviewVerdict = (view: ReviewVerdictView): ReviewVerdict => 
       view.retainedLesson === null
         ? null
         : { lessonId: view.retainedLesson.lessonId, words: [...view.retainedLesson.words] },
-    ...(view.frame === null ? {} : { frame: view.frame }),
+    ...frame,
   }
 }

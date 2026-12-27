@@ -58,12 +58,12 @@ export const answerReview = async (
     case 'compared':
       return keepPending(command, pending, { typedSentence: answer }, graded.value, dependencies)
     case 'graded': {
-      const { grade, matchedFrame } = graded.value
+      const { grade, wholeFrame } = graded.value
       const format = reviewFormatOf(review.value.held.card)
       return rateReview(
         command,
         { review: review.value, pending, held: held.value, now },
-        { rating: ratingOf(grade, pending, format), sentenceGrade: null, matchedFrame },
+        { rating: ratingOf(grade, pending, format), sentenceGrade: null, wholeFrame },
         dependencies,
       )
     }

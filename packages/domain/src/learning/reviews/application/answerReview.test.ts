@@ -9,6 +9,7 @@ import {
   dueAtOf,
   headwords,
   heldCardOf,
+  hoursAfter,
   learner,
   lessonFinish,
   lessonWithALaterFrame,
@@ -94,7 +95,7 @@ describe('answerReview', () => {
     )
 
     assert(answered.ok && answered.value.kind === 'rated')
-    expect(answered.value.matchedFrame).toBeNull()
+    expect(answered.value.wholeFrame).toBeNull()
   })
 
   it('rates the wrong recognition Again', async () => {
@@ -225,20 +226,20 @@ describe('answerReview', () => {
     expect(reviewLog.entries()).toMatchObject([{ format: 'recall', elapsedDays: 2 }])
   })
 
-  it('hands over no frame at a right recall, though its review showed one', async () => {
+  it('hands over the whole frame a right recall showed, not another of its word', async () => {
     const { pendingReviews, dependencies } = arrange(
       [ownedBy('school', recallCard)],
       dueAtOf(recallCard),
     )
-    await pendingReviews.save(learner, 'school', shownAs('I walk to ____ every day.'))
+    await pendingReviews.save(learner, 'school', shownAs('My ____ is new.'))
 
     const answered = await answerReview(
       { playerId: learner, wordId: 'school', answer: 'school' },
-      dependencies,
+      { ...dependencies, lessons: inMemoryLessons([lessonWithALaterFrame], headwords) },
     )
 
     assert(answered.ok && answered.value.kind === 'rated')
-    expect(answered.value.matchedFrame).toBeNull()
+    expect(answered.value.wholeFrame).toBe('My school is new.')
   })
 
   it('rates a wrong typed recall Again', async () => {
@@ -251,6 +252,22 @@ describe('answerReview', () => {
 
     assert(answered.ok)
     expect(answered.value).toMatchObject({ kind: 'rated', rating: 'again' })
+  })
+
+  it('hands over the whole frame a wrong recall showed', async () => {
+    const { pendingReviews, dependencies } = arrange(
+      [ownedBy('school', recallCard)],
+      dueAtOf(recallCard),
+    )
+    await pendingReviews.save(learner, 'school', shownAs('I walk to ____ every day.'))
+
+    const answered = await answerReview(
+      { playerId: learner, wordId: 'school', answer: 'house' },
+      dependencies,
+    )
+
+    assert(answered.ok && answered.value.kind === 'rated')
+    expect(answered.value.wholeFrame).toBe('I walk to school every day.')
   })
 
   it('rates a correct typed answer after a hint as Hard and clears the pending review', async () => {
@@ -327,4 +344,117 @@ describe('answerReview', () => {
     assert(answered.ok)
     expect(answered.value).toMatchObject({ kind: 'rated', rating: 'again' })
   })
+
+  it('hands over the whole frame at a second near-miss in a row', async () => {
+    const { pendingReviews, dependencies } = arrange(
+      [ownedBy('school', recallCard)],
+      dueAtOf(recallCard),
+    )
+    await pendingReviews.save(learner, 'school', shownAs('I walk to ____ every day.'))
+    await answerReview({ playerId: learner, wordId: 'school', answer: 'scool' }, dependencies)
+
+    const answered = await answerReview(
+      { playerId: learner, wordId: 'school', answer: 'shcool' },
+      dependencies,
+    )
+
+    assert(answered.ok && answered.value.kind === 'rated')
+    expect(answered.value.wholeFrame).toBe('I walk to school every day.')
+  })
+
+  it('hands over no frame at a first near-miss, though its review showed one', async () => {
+    const { pendingReviews, dependencies } = arrange(
+      [ownedBy('school', recallCard)],
+      dueAtOf(recallCard),
+    )
+    await pendingReviews.save(learner, 'school', shownAs('I walk to ____ every day.'))
+
+    const answered = await answerReview(
+      { playerId: learner, wordId: 'school', answer: 'scool' },
+      dependencies,
+    )
+
+    expect(answered).toEqual({ ok: true, value: { kind: 'nearMiss' } })
+  })
+
+  it.each(['school', 'house'])(
+    'hands over no frame when %s answers a recall no read showed',
+    async (answer) => {
+      const { dependencies } = arrange([ownedBy('school', recallCard)], dueAtOf(recallCard))
+
+      const answered = await answerReview(
+        { playerId: learner, wordId: 'school', answer },
+        dependencies,
+      )
+
+      assert(answered.ok && answered.value.kind === 'rated')
+      expect(answered.value.wholeFrame).toBeNull()
+    },
+  )
+
+  it.each(['school', 'house'])(
+    'hands over no frame when %s answers a recall whose shown frame the content no longer holds',
+    async (answer) => {
+      const { pendingReviews, dependencies } = arrange(
+        [ownedBy('school', recallCard)],
+        dueAtOf(recallCard),
+      )
+      await pendingReviews.save(learner, 'school', shownAs('My ____ is new.'))
+
+      const answered = await answerReview(
+        { playerId: learner, wordId: 'school', answer },
+        dependencies,
+      )
+
+      assert(answered.ok && answered.value.kind === 'rated')
+      expect(answered.value.wholeFrame).toBeNull()
+    },
+  )
+
+  it.each([
+    { answer: 'school', nearMissAnswer: null, rating: 'good', stability: 10.971, days: 11 },
+    { answer: 'school', nearMissAnswer: 'scool', rating: 'hard', stability: 7.5174, days: 8 },
+    { answer: 'house', nearMissAnswer: null, rating: 'again', stability: 0.6077, days: 10 / 1440 },
+  ])(
+    'rates, schedules and logs a $rating recall as ADR 066 works it out, its frame handed over',
+    async ({ answer, nearMissAnswer, rating, stability, days }) => {
+      const reviewedAt = dueAtOf(recallCard)
+      const { cards, pendingReviews, reviewLog, dependencies } = arrange(
+        [ownedBy('school', recallCard)],
+        reviewedAt,
+      )
+      const shownFrame = 'I walk to ____ every day.'
+      await pendingReviews.save(learner, 'school', { ...shownAs(shownFrame), nearMissAnswer })
+
+      const answered = await answerReview(
+        { playerId: learner, wordId: 'school', answer },
+        dependencies,
+      )
+
+      expect(answered).toMatchObject({
+        ok: true,
+        value: { rating, wholeFrame: 'I walk to school every day.' },
+      })
+      const { card } = heldCardOf(cards, 'school')
+      expect(card.stored.stability).toBeCloseTo(stability, 4)
+      expect(dueAtOf(card)).toEqual(hoursAfter(reviewedAt, days * 24))
+      expect(reviewLog.entries()).toEqual([
+        {
+          playerId: learner,
+          wordId: 'school',
+          reviewedAt,
+          format: 'recall',
+          answer,
+          nearMissAnswer,
+          hintShown: false,
+          rating,
+          elapsedDays: 2,
+          shownFrame,
+          sentenceGrade: null,
+          before: recallCard.stored,
+          after: card.stored,
+        },
+      ])
+    },
+  )
 })
