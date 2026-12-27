@@ -26,6 +26,20 @@ it('says the sentence checks of the day are used up', () => {
   ).toBe('Ya usaste las revisiones de frases de hoy. Inténtalo más tarde.')
 })
 
+it('says at what local time the next call opens', () => {
+  const nextAt = new Date(2026, 11, 28, 9, 5).toISOString()
+
+  expect(refusalLineOf(en, { kind: 'CallBudgetSpent', params: { nextAt } })).toBe(
+    'No more calls for now. The next one opens 09:05.',
+  )
+})
+
+it('says a call needs three phrases already studied', () => {
+  expect(refusalLineOf(es, { kind: 'NotEnoughCallPhrases' })).toBe(
+    'Dana necesita tres frases que ya hayas estudiado. Sigue con tus lecciones.',
+  )
+})
+
 it('reads a refusal from the catalog it is given', () => {
   expect(refusalLineOf(en, { kind: 'InvalidCredentials' })).toBe(
     'The email or the password is not correct.',

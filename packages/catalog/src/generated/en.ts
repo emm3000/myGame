@@ -80,6 +80,7 @@ export const placementSkip = (): string => `Skip the placement`
 export const placementStart = (): string => `Start the placement`
 export const placementTitle = (): string => `Placement`
 export const placementWaitForOther = (): string => `Wait until your other choice is sent.`
+export const refusalCallBudgetSpent = ({ time }: { readonly time: string | number }): string => `No more calls for now. The next one opens ${String(time)}.`
 export const refusalEmailTaken = (): string => `There is already an account with that email. Sign in with it or use another email.`
 export const refusalFeedbackBudgetSpent = (): string => `You have used today's sentence checks. Try again later.`
 export const refusalFrameNotShown = (): string => `This sentence was not ready to compare. Go back to your reviews to see it again.`
@@ -89,6 +90,7 @@ export const refusalLessonAlreadyStudied = (): string => `You already studied th
 export const refusalMailNotSent = (): string => `We could not send it.`
 export const refusalMalformedEmail = (): string => `Enter a valid email, like name@example.com.`
 export const refusalNoSentenceToGrade = (): string => `There is no sentence to compare on this card. Go back to your reviews to see it again.`
+export const refusalNotEnoughCallPhrases = (): string => `Dana needs three phrases you've already studied. Keep going with your lessons.`
 export const refusalOwnSentenceRefused = ({ fault }: { readonly fault: 'blank' | 'tooLong' | 'noLetter' | 'notLatin' }): string => `${fault === 'blank' ? `Write a sentence first.` : fault === 'tooLong' ? `Write 200 characters or fewer.` : fault === 'noLetter' ? `Write your sentence with words.` : fault === 'notLatin' ? `Write your sentence with English letters.` : `Write your sentence with English letters.`}`
 export const refusalReviewNotDue = (): string => `That word is not due yet. Go back to your reviews to see the ones that are.`
 export const refusalSentenceAwaitingGrade = (): string => `You already wrote this sentence. Go back to your reviews to say if you had the word.`

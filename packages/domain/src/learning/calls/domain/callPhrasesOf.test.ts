@@ -100,7 +100,7 @@ const phrasesAfter = (
   cards: ReadonlyArray<HeldCard>,
 ): ReadonlyArray<WordId> | string => {
   const phrases = callPhrasesOf(story, { lessons, cards, repliedCalls }, readAt, terms)
-  return phrases.ok ? phrases.value.map(({ wordId }) => wordId) : phrases.error.kind
+  return phrases.ok ? phrases.value.map(({ id }) => id) : phrases.error.kind
 }
 
 const phrasesFor = (...cards: ReadonlyArray<HeldCard>): ReadonlyArray<WordId> | string =>

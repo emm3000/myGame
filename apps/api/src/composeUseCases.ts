@@ -1,10 +1,14 @@
 import {
+  AnswerCall,
+  type AnswerCallDependencies,
   AnswerPlacement,
   type AnswerPlacementDependencies,
   AskSentenceFeedback,
   type AskSentenceFeedbackDependencies,
   BeginPlacement,
   type BeginPlacementDependencies,
+  ReadCallOffer,
+  type ReadCallOfferDependencies,
   ReadChromePhase,
   type ReadChromePhaseDependencies,
   ReadLearnerSnapshot,
@@ -57,7 +61,9 @@ export type UseCaseDependencies = SignUpDependencies &
   RequestReviewHintDependencies &
   SubmitReviewAnswerDependencies &
   SubmitSentenceGradeDependencies &
-  AskSentenceFeedbackDependencies
+  AskSentenceFeedbackDependencies &
+  ReadCallOfferDependencies &
+  AnswerCallDependencies
 
 export type UseCases = {
   readonly signUp: SignUp
@@ -79,6 +85,8 @@ export type UseCases = {
   readonly submitReviewAnswer: SubmitReviewAnswer
   readonly submitSentenceGrade: SubmitSentenceGrade
   readonly askSentenceFeedback: AskSentenceFeedback
+  readonly readCallOffer: ReadCallOffer
+  readonly answerCall: AnswerCall
 }
 
 export const composeUseCases = (adapters: UseCaseDependencies): UseCases => ({
@@ -101,4 +109,6 @@ export const composeUseCases = (adapters: UseCaseDependencies): UseCases => ({
   submitReviewAnswer: new SubmitReviewAnswer(adapters),
   submitSentenceGrade: new SubmitSentenceGrade(adapters),
   askSentenceFeedback: new AskSentenceFeedback(adapters),
+  readCallOffer: new ReadCallOffer(adapters),
+  answerCall: new AnswerCall(adapters),
 })

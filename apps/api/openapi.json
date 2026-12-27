@@ -73,6 +73,9 @@
           },
           {
             "$ref": "#/components/schemas/OwnSentenceRefusedError"
+          },
+          {
+            "$ref": "#/components/schemas/CallBudgetSpentError"
           }
         ],
         "discriminator": {
@@ -94,8 +97,10 @@
             "WordNotHeld": "#/components/schemas/BareApiError",
             "UnknownWord": "#/components/schemas/BareApiError",
             "SentenceFeedbackUnavailable": "#/components/schemas/BareApiError",
+            "NotEnoughCallPhrases": "#/components/schemas/BareApiError",
             "FeedbackBudgetSpent": "#/components/schemas/FeedbackBudgetSpentError",
-            "OwnSentenceRefused": "#/components/schemas/OwnSentenceRefusedError"
+            "OwnSentenceRefused": "#/components/schemas/OwnSentenceRefusedError",
+            "CallBudgetSpent": "#/components/schemas/CallBudgetSpentError"
           }
         }
       },
@@ -120,7 +125,8 @@
               "FrameNotShown",
               "WordNotHeld",
               "UnknownWord",
-              "SentenceFeedbackUnavailable"
+              "SentenceFeedbackUnavailable",
+              "NotEnoughCallPhrases"
             ]
           }
         },
@@ -165,6 +171,28 @@
               }
             },
             "required": ["fault"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["kind", "params"],
+        "additionalProperties": false
+      },
+      "CallBudgetSpentError": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["CallBudgetSpent"]
+          },
+          "params": {
+            "type": "object",
+            "properties": {
+              "nextAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": ["nextAt"],
             "additionalProperties": false
           }
         },
@@ -856,6 +884,59 @@
           }
         },
         "required": ["wordId", "sentence"],
+        "additionalProperties": false
+      },
+      "CallOffer": {
+        "type": "object",
+        "properties": {
+          "phrases": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CallPhrase"
+            }
+          }
+        },
+        "required": ["phrases"],
+        "additionalProperties": false
+      },
+      "CallPhrase": {
+        "type": "object",
+        "properties": {
+          "wordId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "phrase": {
+            "type": "string",
+            "minLength": 1
+          },
+          "meaning": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": ["wordId", "phrase", "meaning"],
+        "additionalProperties": false
+      },
+      "AnsweredCall": {
+        "type": "object",
+        "properties": {
+          "callId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "phrases": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CallPhrase"
+            }
+          },
+          "firstLine": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": ["callId", "phrases", "firstLine"],
         "additionalProperties": false
       },
       "Placement": {
@@ -2262,6 +2343,94 @@
           },
           "503": {
             "description": "SentenceFeedbackUnavailable: the sentence was not checked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/calls/offer": {
+      "get": {
+        "security": [
+          {
+            "sessionBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The three phrases a call would ask for now, each with its meaning in the scaffold language, or its definition with none. The read writes nothing and spends nothing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallOffer"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No live session: neither a session cookie nor, without one, an Authorization bearer token names one. Empty body."
+          },
+          "409": {
+            "description": "NotEnoughCallPhrases: the learner can use fewer than three units of the story now.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "CallBudgetSpent, with the instant the next call opens.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/calls": {
+      "post": {
+        "security": [
+          {
+            "sessionBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The stored call: its id, the three phrases it asks for, which may differ from the offer's, and the caller's first line. The player's earlier call with no reply is deleted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnsweredCall"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No live session: neither a session cookie nor, without one, an Authorization bearer token names one. Empty body."
+          },
+          "409": {
+            "description": "NotEnoughCallPhrases: the learner can use fewer than three units of the story now.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "CallBudgetSpent, with the instant the next call opens.",
             "content": {
               "application/json": {
                 "schema": {

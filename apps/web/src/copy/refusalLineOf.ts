@@ -1,4 +1,5 @@
 import type { Refusal } from '@/api/sendApi'
+import { formatLocalTime } from '@/time/formatLocalTime'
 import type { FixedCopyCatalog } from './PlayerCopy'
 
 export function refusalLineOf(catalog: FixedCopyCatalog, refusal: Refusal): string {
@@ -39,6 +40,12 @@ export function refusalLineOf(catalog: FixedCopyCatalog, refusal: Refusal): stri
       return catalog.refusalFeedbackBudgetSpent()
     case 'OwnSentenceRefused':
       return catalog.refusalOwnSentenceRefused(refusal.params)
+    case 'NotEnoughCallPhrases':
+      return catalog.refusalNotEnoughCallPhrases()
+    case 'CallBudgetSpent':
+      return catalog.refusalCallBudgetSpent({
+        time: formatLocalTime(new Date(refusal.params.nextAt)),
+      })
     case 'Unexpected':
       return catalog.refusalUnexpected()
   }

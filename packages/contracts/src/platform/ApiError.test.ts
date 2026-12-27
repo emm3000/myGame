@@ -34,6 +34,22 @@ describe('ApiErrorSchema', () => {
     expect(ApiErrorSchema.safeParse({ kind: 'FeedbackBudgetSpent' }).success).toBe(false)
   })
 
+  it('parses a spent call budget with the instant the next call opens', () => {
+    const spent = { kind: 'CallBudgetSpent', params: { nextAt: '2026-12-28T11:00:00.000Z' } }
+
+    expect(ApiErrorSchema.parse(spent)).toEqual(spent)
+  })
+
+  it('rejects a spent call budget with no instant', () => {
+    expect(ApiErrorSchema.safeParse({ kind: 'CallBudgetSpent' }).success).toBe(false)
+  })
+
+  it('parses too few call phrases as the kind alone', () => {
+    const tooFew = { kind: 'NotEnoughCallPhrases' }
+
+    expect(ApiErrorSchema.parse(tooFew)).toEqual(tooFew)
+  })
+
   it('parses a refused own sentence with its fault', () => {
     const refused = { kind: 'OwnSentenceRefused', params: { fault: 'notLatin' } }
 

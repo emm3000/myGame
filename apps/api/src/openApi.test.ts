@@ -264,6 +264,25 @@ describe('the OpenAPI document', () => {
     })
   })
 
+  it('declares both call routes with every status they answer', async () => {
+    const document = await (await servedDocument()).json()
+
+    expect(document).toMatchObject({
+      paths: {
+        '/calls/offer': {
+          get: {
+            responses: { 200: jsonOf('CallOffer'), 401: bodiless, 409: refusal, 429: refusal },
+          },
+        },
+        '/calls': {
+          post: {
+            responses: { 200: jsonOf('AnsweredCall'), 401: bodiless, 409: refusal, 429: refusal },
+          },
+        },
+      },
+    })
+  })
+
   it('matches the committed OpenAPI document', async () => {
     const served = await (await servedDocument()).json()
 

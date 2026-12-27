@@ -25,6 +25,8 @@ export {
 } from './content/LexiconContent'
 export { type StoryContent, StoryContentSchema } from './content/StoryContent'
 export { type TextsContent, TextsContentSchema } from './content/TextsContent'
+export { type AnsweredCall, AnsweredCallSchema } from './learning/AnsweredCall'
+export { type CallOffer, CallOfferSchema } from './learning/CallOffer'
 export { type DueReview, DueReviewSchema } from './learning/DueReview'
 export { type FrameSpan, FrameSpanSchema } from './learning/FrameSpan'
 export { type KeepGoingFrames, KeepGoingFramesSchema } from './learning/KeepGoingFrames'

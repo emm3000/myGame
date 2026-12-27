@@ -19,6 +19,8 @@ export const ApiErrorKindSchema = z.enum([
   'OwnSentenceRefused',
   'FeedbackBudgetSpent',
   'SentenceFeedbackUnavailable',
+  'NotEnoughCallPhrases',
+  'CallBudgetSpent',
 ])
 
 export type ApiErrorKind = z.infer<typeof ApiErrorKindSchema>
