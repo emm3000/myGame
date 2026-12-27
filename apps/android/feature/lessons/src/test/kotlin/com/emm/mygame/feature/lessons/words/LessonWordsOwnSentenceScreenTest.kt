@@ -114,7 +114,7 @@ class LessonWordsOwnSentenceScreenTest {
     }
 
     @Test
-    fun `the field offers the keyboard a new line and no key that sends`() {
+    fun `the field offers the keyboard a new line`() {
         draw(OwnSentence(HOME_SENTENCE, OwnSentence.Check.Unasked))
 
         composeRule.onNodeWithContentDescription(FIELD)

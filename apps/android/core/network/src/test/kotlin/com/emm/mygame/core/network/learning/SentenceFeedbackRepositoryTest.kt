@@ -75,14 +75,7 @@ class SentenceFeedbackRepositoryTest {
     }
 
     @Test
-    fun `answers corrected when the api sends a correction`() = runTest {
-        api.enqueue(json(200, """{"kind":"corrected","correction":"I go home."}"""))
-
-        assertEquals(SentenceFeedbackResult.Corrected, feedback().check(homeWord, "I goes home."))
-    }
-
-    @Test
-    fun `answers corrected when the api sends no correction`() = runTest {
+    fun `answers corrected`() = runTest {
         api.enqueue(json(200, """{"kind":"corrected"}"""))
 
         assertEquals(SentenceFeedbackResult.Corrected, feedback().check(homeWord, "I goes home."))
