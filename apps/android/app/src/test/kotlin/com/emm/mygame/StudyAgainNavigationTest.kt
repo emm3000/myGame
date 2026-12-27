@@ -42,6 +42,9 @@ class StudyAgainNavigationTest : SignedInScreenFixture() {
         ),
     )
 
+    private val everyWordKept: LessonReadingResult =
+        LessonReadingResult.Read(LessonReading(words = emptyList(), keptCount = 5))
+
     private fun wayOn(label: String): SemanticsMatcher =
         hasTestTag(INK_PILL).and(hasContentDescription(label, substring = true).or(hasText(label)))
 
@@ -73,7 +76,7 @@ class StudyAgainNavigationTest : SignedInScreenFixture() {
     }
 
     @Test
-    fun `a lesson studied again and rebuilt with its back stack keeps its title and sends only its own reads`() {
+    fun `a lesson studied again and rebuilt with its back stack sends only its own reads`() {
         lessonReadings.answerLesson(twoWords)
         showing(
             Destination.Home,
@@ -83,9 +86,22 @@ class StudyAgainNavigationTest : SignedInScreenFixture() {
 
         waitFor(hasText(HOME_FRAME))
 
+        assertEquals(listOf(listOf(firstLesson), 1), listOf(lessonReadings.reads, learner.readCount))
+    }
+
+    @Test
+    fun `a lesson studied again with every word kept keeps its title when rebuilt with its back stack`() {
+        lessonReadings.answerLesson(everyWordKept)
+        showing(
+            Destination.Home,
+            Destination.StudyAgain(firstLesson, number = 1, theme = STUDIED_THEME),
+            learnerRead = firstStudied,
+        )
+
+        waitFor(hasText("Estas palabras están cerca de su repaso"))
+
         composeRule.onNode(hasText("Lección 1")).assertIsDisplayed()
         composeRule.onNode(hasText(STUDIED_THEME)).assertIsDisplayed()
-        assertEquals(listOf(listOf(firstLesson), 1), listOf(lessonReadings.reads, learner.readCount))
     }
 
     private companion object {

@@ -8,13 +8,16 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import com.emm.mygame.core.designsystem.frame.SKELETON_BLOCK
+import com.emm.mygame.core.designsystem.theme.MyGameSizes
 import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.designsystem.theme.MyGameTransitions
 import org.junit.Assert.assertEquals
@@ -49,6 +52,28 @@ class LessonWordsSkeletonTest {
         composeRule.mainClock.advanceTimeBy(pastReveal)
 
         composeRule.onAllNodesWithTag(SKELETON_BLOCK, useUnmergedTree = true).assertCountEquals(3)
+    }
+
+    @Test
+    fun `the skeleton of a lesson starts with the word's block`() {
+        drawLoading()
+
+        composeRule.mainClock.advanceTimeBy(pastReveal)
+
+        composeRule.onAllNodesWithTag(SKELETON_BLOCK, useUnmergedTree = true)
+            .onFirst()
+            .assertHeightIsEqualTo(MyGameSizes.placeCard)
+    }
+
+    @Test
+    fun `the skeleton of a practice starts with the switch over its sentence`() {
+        drawLoading(visit = LessonVisit.Practice)
+
+        composeRule.mainClock.advanceTimeBy(pastReveal)
+
+        composeRule.onAllNodesWithTag(SKELETON_BLOCK, useUnmergedTree = true)
+            .onFirst()
+            .assertHeightIsEqualTo(MyGameSizes.control)
     }
 
     @Test
@@ -97,13 +122,13 @@ class LessonWordsSkeletonTest {
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
     }
 
-    private fun drawLoading() {
+    private fun drawLoading(visit: LessonVisit = firstStudy) {
         composeRule.mainClock.autoAdvance = false
         composeRule.setContent {
             MyGameTheme {
                 LessonWordsScreen(
                     state = state,
-                    visit = firstStudy,
+                    visit = visit,
                     onIntent = {},
                     onReviewsOpen = {},
                     onHomeOpen = {},
@@ -126,7 +151,7 @@ class LessonWordsSkeletonTest {
 
     private companion object {
         const val READING_LINE: String = "Estamos leyendo tus lecciones…"
-        const val CONTENT: String = "A day at work"
+        const val CONTENT: String = "This is my home."
         const val FRAME_MARGIN: Long = 50
         val beforeReveal: Long = MyGameTransitions.REVEAL_MILLIS - FRAME_MARGIN
         val pastReveal: Long = MyGameTransitions.REVEAL_MILLIS + FRAME_MARGIN

@@ -42,6 +42,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
+private const val SAY: String = "Di la frase entera"
+
 private const val SHOW: String = "Ya la dije. Mostrarla"
 
 @RunWith(RobolectricTestRunner::class)
@@ -143,6 +145,44 @@ class OutLoudScreenTest {
     }
 
     @Test
+    fun `only the first sentence of a lesson asks to say it whole`() {
+        val state: MutableState<LessonWordsUiState> = mutableStateOf(hidden)
+        draw(state, onSaid = {})
+        val asksAtTheFirst: Int = drawnCount(SAY)
+
+        state.value = hidden.copy(index = 1)
+        composeRule.waitForIdle()
+
+        assertEquals(listOf(1, 0), listOf(asksAtTheFirst, drawnCount(SAY)))
+    }
+
+    @Test
+    fun `no sentence asks to be said again after the voice`() {
+        val state: MutableState<LessonWordsUiState> = mutableStateOf(hidden)
+        draw(state, onSaid = {})
+
+        val asks: List<Int> = listOf(hidden, shown, quiet, shown.copy(index = 1)).map { next: LessonWordsUiState ->
+            state.value = next
+            composeRule.waitForIdle()
+            drawnCount("Escucha y repítela")
+        }
+
+        assertEquals(listOf(0, 0, 0, 0), asks)
+    }
+
+    @Test
+    fun `the meaning stands under the sentence shown, with I can't talk now on and off`() {
+        val state: MutableState<LessonWordsUiState> = mutableStateOf(shown)
+        draw(state, onSaid = {})
+        val meaningsOff: Int = drawnCount("hogar")
+
+        state.value = quiet
+        composeRule.waitForIdle()
+
+        assertEquals(listOf(1, 1), listOf(meaningsOff, drawnCount("hogar")))
+    }
+
+    @Test
     fun `a unit leaves one gap for each of its words`() {
         draw(hidden.copy(words = listOf(lookForwardTo)))
 
@@ -211,8 +251,8 @@ class OutLoudScreenTest {
     fun `with I can't talk now on no line asks to say the sentence`() {
         draw(quiet)
 
-        val asks: List<String> = listOf("Di la frase entera", "Escucha y repítela", SHOW)
-        assertEquals(listOf(0, 0, 0), asks.map(::drawnCount))
+        val asks: List<String> = listOf(SAY, SHOW)
+        assertEquals(listOf(0, 0), asks.map(::drawnCount))
     }
 
     @Test

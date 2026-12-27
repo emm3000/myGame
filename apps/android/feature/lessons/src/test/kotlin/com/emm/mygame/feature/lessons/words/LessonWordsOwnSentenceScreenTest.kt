@@ -35,7 +35,7 @@ import org.robolectric.RobolectricTestRunner
 private const val FIELD: String = "Tu frase con esta palabra"
 
 private const val NOTICE: String = "Un modelo revisa tu frase y puede equivocarse. Tu frase va a Groq, " +
-    "una empresa de Estados Unidos, y Groq no la guarda. No escribas nada privado."
+    "una empresa de Estados Unidos que no la guarda. No escribas nada privado."
 
 private const val HOME_SENTENCE: String = "I go home after work."
 
