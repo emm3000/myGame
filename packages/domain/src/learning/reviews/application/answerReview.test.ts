@@ -293,6 +293,25 @@ describe('answerReview', () => {
     expect(await pendingReviews.pendingReviewOf(learner, 'school')).toBeUndefined()
   })
 
+  it('hands over the whole frame at a right recall after a hint', async () => {
+    const { pendingReviews, dependencies } = arrange(
+      [ownedBy('school', recallCard)],
+      dueAtOf(recallCard),
+    )
+    await pendingReviews.save(learner, 'school', {
+      ...shownAs('I walk to ____ every day.'),
+      hintShown: true,
+    })
+
+    const answered = await answerReview(
+      { playerId: learner, wordId: 'school', answer: 'school' },
+      dependencies,
+    )
+
+    assert(answered.ok && answered.value.kind === 'rated')
+    expect(answered.value.wholeFrame).toBe('I walk to school every day.')
+  })
+
   it('answers a near-miss with no rating, leaving the card and the log untouched', async () => {
     const { cards, pendingReviews, reviewLog, dependencies } = arrange(
       [ownedBy('school', recallCard)],
@@ -416,7 +435,7 @@ describe('answerReview', () => {
     { answer: 'school', nearMissAnswer: 'scool', rating: 'hard', stability: 7.5174, days: 8 },
     { answer: 'house', nearMissAnswer: null, rating: 'again', stability: 0.6077, days: 10 / 1440 },
   ])(
-    'rates, schedules and logs a $rating recall as ADR 066 works it out, its frame handed over',
+    'leaves a $rating recall as ADR 066 works it out when it hands over the whole frame',
     async ({ answer, nearMissAnswer, rating, stability, days }) => {
       const reviewedAt = dueAtOf(recallCard)
       const { cards, pendingReviews, reviewLog, dependencies } = arrange(
