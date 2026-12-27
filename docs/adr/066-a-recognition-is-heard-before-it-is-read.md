@@ -693,9 +693,9 @@ changed sentence is missed more often after slice 3 than before it, the
 objection of section 5 was right. If not, the log gives no reason to
 reopen this.
 
-Corrected 2026-12-27 (#3367), in the paragraph above: the log records not
-*whether a verdict carried its frame*, where it read *the frame a verdict
-carried*, since it keeps `shownFrame`.
+Corrected 2026-12-27 (#3367): the paragraph above read *records neither
+the frame a verdict carried*. The log keeps `shownFrame`; what it does
+not record is whether a verdict carried it.
 
 ## References
 
