@@ -447,8 +447,9 @@ it is blocked by are merged.
   use without user interaction on the site, and a private window usually
   deletes it when it closes. A lost take costs one tap to record
   again, and a lost pick falls back to the system's theme.
-- **Known gap: after a recall's verdict the browser says the word
-  alone,** as the phone does (ADR 060).
+- **Known gap: after a recall's verdict the browser says nothing.** A
+  review on the web has no *Listen*, while the phone shows and says the
+  whole frame there (ADR 066, amendment of 2026-12-27).
 - A screenshot shows a control, not a sound. Each voice slice's pull
   request names the browser and the system the audio was heard on.
 - `CONTEXT.md` gains **Browser's voice**. **Today**, **Navigation

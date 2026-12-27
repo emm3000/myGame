@@ -285,7 +285,7 @@ An exit of `124` means the wait ran out: after the cut, the phone never lost its
 - **A screenshot waits for the frame to settle.** After a rotation or a font-scale change, wait about 1 s, or read `android layout` first and shoot only once it shows the new orientation or scale: #1248's shot was likely a frame of the rotation, since trunk did not reproduce it. A fail that rests on one screenshot is backed by a second shot, or by a screenrecord (`adb -s emulator-<port> shell screenrecord --time-limit 10 /sdcard/<case>.mp4`, then `adb -s emulator-<port> pull /sdcard/<case>.mp4`), before it is filed.
 - **The time box.** Smoke takes 50 minutes; full, and each half of `learning`, takes 90; the exploratory charter is included. Run 13 walked smoke's 7 cases of then in 27 minutes, about 5 of them server waits of the two that left, and the 15-minute charter comes on top, so the box holds the 5 of today. Run 12 walked 27 cases of the full suite in 70 minutes, about 2.5 minutes a case, and its accounts and seeds took 15 minutes before the walk. Run 14 walked *Lessons and reviews* on both accounts in 38 minutes, before NET-01 held the session check. Run 16 walked *Layouts, bar and reminder*, with its 16 screens, in 47 minutes. At run 12's rate:
   - *Lessons and reviews* is about 75 minutes of walk and 15 of charter, the whole box: NET-01 is worth five cases, REV-02 three, LES-03 two and the other five one each, 15 for each of the two accounts.
-  - *Layouts, bar and reminder* is about 70 minutes of walk and 15 of charter: 11 cases, and RND-02's 16 screens in two positions on two accounts, 64 looks at about 40 seconds each.
+  - *Layouts, bar and reminder* is about 70 minutes of walk and 15 of charter: 11 cases, and RND-02's 17 screens in two positions on two accounts, 68 looks at about 40 seconds each.
 - **Shortcuts that keep the box.** A Setup-only account (one the case does not sign up itself) may be made with `POST /auth/sign-up/native`, as **Recipe: an account by the api** runs it; SMK-01, whose steps sign up, signs up in the app. Accounts and seeds are made before the walk starts. SES-01 may use REM-09's sign-out.
 - **Every run ends with one 15-minute exploratory charter** on what changed since the last run, which `git log --oneline <last run's SHA>..HEAD -- apps/android apps/api packages` lists. Repeated cases stop finding bugs. Record the charter in one line, and file what it finds as for any fail.
 
@@ -423,17 +423,17 @@ Setup: SMK-03's account, with its 5 reviews due; a phone with a voice (*Recipe: 
 
 #### REV-01 A recall takes the keyboard as typed, and a near-miss gets a second try · P1 · full, learning
 
-Source: ADR 036, *The rules*, rules 4, 5 and 9
-Setup: a fresh `none` account with two cards due for their day-2 recall, the word at position 2, *school*, then the word at position 6, its `last_review_at` one minute later (*Recipe: seed cards*)
+Source: ADR 036, *The rules*, rules 4, 5 and 9; ADR 066, amendment of 2026-12-27
+Setup: a phone with a voice; a fresh `none` account with two cards due for their day-2 recall, the word at position 2, *school*, then the word at position 6, its `last_review_at` one minute later (*Recipe: seed cards*)
 
 1. Open the review. Verify `android.learning.review_recall_prompt`, *How do you say it in English?*, over the gloss and the sentence with its gap, and no *Listen*. Tap the answer field.
 2. Verify the keyboard opens with its shift off, so the first letter would be lowercase.
 3. Type `shcool` followed by a space, by tapping the keyboard's own keys, and submit with its *Done* key. Before #2721, Gboard turned `shcool ` into `school ` in this field.
-4. Verify the field still holds `shcool` with its trailing space, and the verdict is `android.learning.review_near_miss`, *Almost. Check the spelling and try again.*
+4. Verify the field still holds `shcool` with its trailing space, and the verdict is `android.learning.review_near_miss`, *Almost. Check the spelling and try again.* Verify the sentence keeps its gap and there is no *Listen*.
 5. With the keyboard closed, ask for a hint. Verify the keyboard stays closed, `android.learning.review_hint_line`, *It starts with “s” and has 6 letters.*, is in view with no scroll, and the field is unchanged.
-6. Correct the word and check it. Verify `android.learning.review_correct`, *Correct.*
-7. Go on to the second recall, *We have a school in our ____.* It opens with the keyboard closed: tap the field, then type the word with its second and third letters swapped on the keyboard's keys, hide the keyboard with back and send it with *Check*. Verify the same near-miss line, in view, and the keyboard still closed.
-8. Tap the field, and with the keyboard open scroll to *Ask for a hint* and tap it. Verify the keyboard stays open, *It starts with “t” and has 4 letters.* is in view above it, and a letter tapped next is typed with no other tap. Correct the word and check it. Verify *Correct.*
+6. Correct the word and check it. Verify `android.learning.review_correct`, *Correct.* Verify the whole sentence under `android.learning.review_comparison_frame`, *The sentence*, in place of the one with the gap, and *Listen* under it, silent until it is tapped. Tap it, and verify it turns to *Stop* and back.
+7. Go on to the second recall, *We have a school in our ____.* It opens with the keyboard closed: tap the field, then type the word with its second and third letters swapped on the keyboard's keys, hide the keyboard with back and send it with *Check*. Verify the same near-miss line, in view, the keyboard still closed, the gap still in the sentence and no *Listen*.
+8. Tap the field, and with the keyboard open scroll to *Ask for a hint* and tap it. Verify the keyboard stays open, *It starts with “t” and has 4 letters.* is in view above it, and a letter tapped next is typed with no other tap. Correct the word and check it. Verify *Correct.*, the whole sentence, *We have a school in our town.*, and *Listen* under it.
 9. Verify `review_log` holds two rows, `recall` and `hard`, the first with `near_miss_answer = 'shcool '`, the space kept, since nothing trims the answer before it is stored (`answerReview.ts`), and the second with `twon`. Check it between brackets, `'[' || near_miss_answer || ']'`, so the space shows (*Recipe: what was rated*).
 
 #### REV-02 A whole sentence: the same, after a hint, close and missed · P0 · learning
@@ -667,6 +667,7 @@ Walk the screens below. At each one, look in portrait, then in landscape, then t
 | The comparison | put the network back and check it again |
 | A verdict | *I had the word* |
 | The recall, the keyboard up | the next review, its word typed |
+| The recall's verdict, its whole sentence and *Listen* | check the word |
 | The recognition, heard first | the next review |
 | The recognition, shown | *Show the sentence* |
 | A lesson's words | Home, *Day to day*, the node of lesson 32, *Study lesson 32* |
@@ -690,7 +691,7 @@ Setup: the owner's phone with TalkBack on
 
 The emulator starts with `-no-audio` (`apps/android/CLAUDE.md`, *Commands*), and it could not drive TalkBack (#1112). A run that reaches one of these on the emulator says in its comment what it left unproven:
 
-- **How *Listen* sounds**: the word and then its sentence at a recognition, the sentence alone at a comparison, in a clear US English voice. The emulator proves only that the button turns to *Stop* and back.
+- **How *Listen* sounds**: the word and then its sentence at a recognition, the sentence alone at a comparison and at a recall's verdict, in a clear US English voice. The emulator proves only that the button turns to *Stop* and back.
 - **A recording**: *Record*, then *Play yours*, gives back the learner's own voice.
 - **TalkBack**: TB-01.
 
