@@ -1,5 +1,5 @@
 ---
-status: accepted, option G and *an answer to a question, said as practice* of its *Not decided* taken by ADR 071, on Android, with no judge, and section 6 amended by ADR 071: none of its five questions may be a talk's task 5 or 6, and sections 7 and 8 amended by ADR 066, amendment of 2026-12-27: a recall's rated verdict carries its frame too
+status: accepted, option G and *an answer to a question, said as practice* of its *Not decided* taken by ADR 071, on Android, with no judge, and section 6 amended by ADR 071: none of its five questions may be a talk's task 5 or 6, and sections 7 and 8 amended by ADR 066, amendment of 2026-12-27: a recall's rated verdict carries its frame too, and options F and H, the phone's recognizer and a model to talk with, taken by ADR 072 for a call alone, which rates nothing
 date: 2026-12-16
 ---
 # A sentence is said before it is typed
