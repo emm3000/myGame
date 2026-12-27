@@ -28,6 +28,11 @@ class LessonWordTest {
               new LaterFrame("lesson-4", new WordFrame("When do you go?", "When do you ____?"))));
 
   @Test
+  void a_headword_is_its_lemma_in_lower_case() {
+    assertThat(LessonWord.toHeadword("Monday")).isEqualTo("monday");
+  }
+
+  @Test
   void a_word_means_its_gloss_under_the_spanish_scaffold() {
     assertThat(HOME.meaningUnder(Scaffold.ES)).isEqualTo("hogar");
   }

@@ -1,8 +1,8 @@
 package com.emm.mygame.backend.content.infrastructure.json.frames;
 
-import com.emm.mygame.backend.content.infrastructure.json.HeadwordList;
 import com.emm.mygame.backend.content.infrastructure.json.LessonFiles;
 import com.emm.mygame.backend.content.infrastructure.json.LexiconEntry;
+import com.emm.mygame.backend.learning.curriculum.domain.LessonWord;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -20,13 +20,13 @@ class CardWords {
             .flatMap(lesson -> lesson.words().stream())
             .collect(
                 Collectors.groupingBy(
-                    word -> HeadwordList.lowerCased(word.lemma()),
+                    word -> LessonWord.toHeadword(word.lemma()),
                     Collectors.mapping(LexiconEntry::id, Collectors.toUnmodifiableList())));
   }
 
   Optional<String> findWordId(
       String form, Map<String, String> homographs, List<String> noCardSense) {
-    if (noCardSense.contains(HeadwordList.lowerCased(form))) {
+    if (noCardSense.contains(LessonWord.toHeadword(form))) {
       return Optional.empty();
     }
     return switch (writtenForms.readForm(form, homographs)) {

@@ -1,6 +1,7 @@
 package com.emm.mygame.backend.content.infrastructure.json;
 
 import com.emm.mygame.backend.learning.curriculum.domain.Band;
+import com.emm.mygame.backend.learning.curriculum.domain.LessonWord;
 import com.emm.mygame.backend.placement.domain.PlacementWord;
 import com.emm.mygame.backend.placement.domain.PlacementWordCatalog;
 import java.util.ArrayList;
@@ -42,7 +43,7 @@ class PlacementWordCatalogAdapter implements PlacementWordCatalog {
   private static PlacementWord placementWordOf(LexiconEntry entry, boolean isChrome) {
     return new PlacementWord(
         entry.id(),
-        HeadwordList.lowerCased(entry.lemma()),
+        LessonWord.toHeadword(entry.lemma()),
         entry.lemma(),
         entry.gloss().es(),
         entry.definition(),

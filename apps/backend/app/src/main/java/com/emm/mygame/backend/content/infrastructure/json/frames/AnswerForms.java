@@ -1,8 +1,8 @@
 package com.emm.mygame.backend.content.infrastructure.json.frames;
 
-import com.emm.mygame.backend.content.infrastructure.json.HeadwordList;
 import com.emm.mygame.backend.content.infrastructure.json.LexiconEntry;
 import com.emm.mygame.backend.content.infrastructure.json.TeachingList;
+import com.emm.mygame.backend.learning.curriculum.domain.LessonWord;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -27,7 +27,8 @@ class AnswerForms {
 
   Set<String> findForms(LexiconEntry word) {
     return Stream.concat(Stream.of(word.lemma()), word.acceptedForms().stream())
-        .flatMap(answer -> Stream.of(HeadwordList.lowerCased(answer).split(" ")))
+        .flatMap(answer -> Stream.of(answer.split(" ")))
+        .map(LessonWord::toHeadword)
         .flatMap(this::withItsForms)
         .collect(Collectors.toUnmodifiableSet());
   }

@@ -1,10 +1,10 @@
 package com.emm.mygame.backend.content.infrastructure.json;
 
 import com.emm.mygame.backend.learning.curriculum.domain.Band;
+import com.emm.mygame.backend.learning.curriculum.domain.LessonWord;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Matcher;
@@ -34,24 +34,20 @@ public record HeadwordList(Map<String, Band> bands) {
         if (!row.matches()) {
           throw new IllegalArgumentException("malformed row " + line);
         }
-        String headword = lowerCased(row.group(1));
+        String headword = LessonWord.toHeadword(row.group(1));
         bands.put(headword, bandOfRank(headword, Integer.parseInt(row.group(2))));
       }
     }
     return new HeadwordList(bands);
   }
 
-  public static String lowerCased(String text) {
-    return text.toLowerCase(Locale.ROOT);
-  }
-
   Optional<Band> findBand(String lemma) {
-    return Optional.ofNullable(bands.get(lowerCased(lemma)));
+    return Optional.ofNullable(bands.get(LessonWord.toHeadword(lemma)));
   }
 
   HeadwordList without(List<String> lemmas) {
     Map<String, Band> kept = new LinkedHashMap<>(bands);
-    lemmas.stream().map(HeadwordList::lowerCased).forEach(kept::remove);
+    lemmas.stream().map(LessonWord::toHeadword).forEach(kept::remove);
     return new HeadwordList(kept);
   }
 

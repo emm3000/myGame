@@ -3,6 +3,7 @@ package com.emm.mygame.backend.content.infrastructure.json;
 import com.emm.mygame.backend.learning.curriculum.domain.Band;
 import com.emm.mygame.backend.learning.curriculum.domain.BandCatalog;
 import com.emm.mygame.backend.learning.curriculum.domain.BandWord;
+import com.emm.mygame.backend.learning.curriculum.domain.LessonWord;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -19,7 +20,7 @@ class BandCatalogAdapter implements BandCatalog {
     Set<String> chromeHeadwords =
         files.chromeLessons().stream()
             .flatMap(lesson -> lesson.words().stream())
-            .map(word -> HeadwordList.lowerCased(word.lemma()))
+            .map(word -> LessonWord.toHeadword(word.lemma()))
             .collect(Collectors.toUnmodifiableSet());
     this.words =
         files.bandHeadwords().bands().entrySet().stream()

@@ -3,7 +3,6 @@ package com.emm.mygame.backend.learning.curriculum.domain;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 
@@ -39,6 +38,6 @@ public class InMemoryLessonCatalog implements LessonCatalog {
 
   @Override
   public boolean isHeadword(String word) {
-    return headwords.contains(word.toLowerCase(Locale.ROOT));
+    return headwords.contains(LessonWord.toHeadword(word));
   }
 }
