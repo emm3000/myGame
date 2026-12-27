@@ -1092,3 +1092,84 @@ What the new numbers change:
 - **`serve` keeps its cap of 30 requests and 45 000 tokens**, which is inside the row's day. It paces nothing: an 11th request inside one minute is still sent, Groq answers 429, and the player reads `SentenceFeedbackUnavailable`, as section 5 has it for a request the minute cannot hold. With the old row, `serve` would have failed every answer that stated 100 requests a day as `StaleLimits`.
 
 Everything else stands.
+
+## Note (2026-12-27): the phone will say whether a sentence is right and hold the correction back, and one last run decides it
+
+`sentence-feedback-3` did not clear the bar over `jfleg-v3` (#3361: 1 missed, 25 good corrections, 17 left alone). It is the third candidate to fall short on the second count alone: 17, 24 and 25 where 28 are asked. The runs are written up in `docs/ai/5-sentence-feedback-3.md`. The owner delegated what follows (#3368).
+
+**The decision is a new measure, and it comes with a smaller promise. The learner is told whether a fluent speaker would say their sentence. The corrected sentence is not shown. The bar then holds the two counts that guard what is shown, and one run over unread sentences reads them. If that run falls short, the feature is parked.**
+
+### Why the correction goes
+
+- **The second count does not guard what it was written to guard.** Section 4 says it guards the player *from a wrong correction*. *Closer* is a distance to a human's sentence, and a correction can move closer and still be wrong. In the run that met all three counts (#2616), `dev-60` was answered *he took it upon himself to narrowed his research*: the learner had written *to narrow*, all four annotators keep it, and the correction counts as good. Four of that run's 28 good corrections hold something all four annotators write otherwise.
+- **The kind has held on every first look.** Three candidates answered `natural` to 1 of 120 sentences that all four annotators change, and left 52 of 58 right sentences alone. Each met the first count and the third.
+- **A claim nothing measured is not made** (section 1, on the word's use). The kind is measured against people's labels. That a correction is right is measured by nothing here, so it is not shown.
+
+What the learner loses is real: they asked for the sentence corrected, and they get *not like this* and try again. What they keep is the answer they can act on without judging English: this sentence can be said.
+
+### The measure
+
+- **What a run grades does not change**: the answer as it leaves `AnswerSentence`, under section 4's reading, against JFLEG's human labels. A model's mark is still never a label.
+- **A correction is graded by the same rule**, `isCloser`: strictly fewer edits to a reference than the sentence has. Its count is still printed and has no threshold. **No number of good corrections shows a correction to a player.** That needs a measure of whether a correction is right, checked against people's judgments of corrections, and a note of its own.
+
+The bar over `jfleg-v4`, stated before its run (ADR 059, A1):
+
+| Count | The bar |
+|---|---|
+| **Missed**: labelled `corrected`, answered `natural` or not answered | at most 4 of the 40 |
+| **Left alone**: labelled `natural`, answered `natural` | at least 11 of the 14 |
+| **Good corrections** | reported, no bar |
+
+- **The first number is section 4's.** A candidate that misses one error in five clears it about 8 % of the time.
+- **The second is section 4's 14 of 20 over fewer sentences, rounded against the candidate**: 7 in 10 of 14 is 9.8, so 10 would do, and 11 is asked. One that leaves half of the right sentences alone clears it about 3 % of the time, and one that leaves nine in ten alone about 96 %.
+- **`corrected` or `unclear` to everything fails the second count, and `natural` to everything fails the first.**
+
+**This measure was chosen after three misses, and it drops the count that was missed.** That is the objection to it. The answer is that the count goes together with the thing it guarded: a bar that kept the correction on screen and lowered 28 would be the bar moved toward the candidate. No finished run is regraded, and none clears by this note.
+
+### The sentences and the run
+
+- **`jfleg-v4` is built as section 4 builds `jfleg-v1`**, each sentence 200 characters or shorter, in the file's order: the next 40 sentences of the dev split after `dev-156` that all four references change, labelled `corrected`, and the last 14 sentences of the test split, after `test-392`, that none changes, labelled `natural`. The labels are the annotators'. The dev split holds 390 such unread sentences. The test split's sentences that every annotator changes stay unread.
+- **The candidate is `sentence-feedback-3`, unchanged**, with every parameter of #3361's run. It still writes a correction: a prompt that did not ask for one would be a new candidate, and a correction that reads as its sentence leaves as `natural`, which is part of the answer the run grades. Its second look (#2616) met both counts, and no answer to a `jfleg-v4` sentence exists, so this is a first look.
+- **Its most is 54 requests and at most 52 812 tokens**: 743 bytes of template less the 12 of `{{sentence}}`, with 200 one-byte characters, is 931 bytes, 466 tokens at 2 bytes a token, and 512 more for the answer, 978 a request. The dataset's ticket pins the exact figure. The cap stays 60 requests and 55 000 tokens. With the game's 30 requests, 84 of Groq's 100 a day are spoken for, and Hello has 16.
+- **One finished run.** A start that stops at a failure is no measurement and may be started again. A finished run is not. After it JFLEG has no unread `natural` sentence, so this corpus gives no first look after it.
+
+### The slices, in order
+
+None is filed by this note.
+
+1. **The dataset** `jfleg-v4`, its README lines, and the test that pins the run's most.
+2. **The report**: `FeedbackReport` clears on Missed and Left alone, 4 and 11, and prints good corrections with no bar. `.claude/rules/ai-architecture.md` follows.
+3. **The owner's run**, once, after 1 and 2. Its comment says *cleared* or *not cleared*.
+
+Cleared:
+
+4. **The correction stays on the server.** The api answers `corrected` with no `correction`; the contract, `openapi.json`, Hono, `apps/backend` and the phone change together, since the phone's client is generated from `openapi.json`. The service's wire and the stored row keep the correction. The phone's line for `corrected`, *A fluent speaker would say:*, becomes one that says a fluent speaker would not say it that way and invites another try. The copy reviewer settles it in both languages.
+5. **`serve` names `sentence-feedback-3`** in `apps/ai/Dockerfile`, with the run as its evidence.
+6. **The owner's release** (#2425), only after 4 is on the owner's phone.
+
+Not cleared: **the feature is parked**, and one slice takes the link off the phone. The route, the table, the service without its key and the four datasets stay. What reopens it is a set of sentences labelled by people that no candidate has answered, right sentences among them.
+
+### What the phone draws until then
+
+In a lesson's *Out loud*, once the word's sentence is shown, the phone draws the link *Write your own sentence* (`OwnSentencePractice` in `OutLoudPart.kt`; the practice opened from Review has none). It opens the notice, the field and *Check my sentence*. With no `GROQ_API_KEY` the service fails `KeyMissing` before it calls Groq, the api answers `SentenceFeedbackUnavailable`, and the phone says: *The check is not available now. Your sentence was not checked. Try again later.* The request is stored and counts against the player's 20.
+
+**It stays so until the run of slice 3 is read, and no longer.** The link leads nowhere today and *try again later* promises too much, but one run settles it, and taking the link out to put it back is two changes to the phone. Either end of the run closes it: slice 4 to 6, or the slice that removes the link.
+
+### The two other answers
+
+- **A fourth candidate under the same measure.** It might well clear: it needs three more, and 11 of the 15 sentences without a good correction in #3361's run are ones a prompt could reach. But luck is near too, since a candidate whose corrections are good 26 times in 40 clears 28 about 31 % of the time, and a fourth try is a fourth draw. And the count, met, still lets `dev-60` through. It would spend the last 14 `natural` sentences to show a correction nobody has shown to be right.
+- **Parking now.** It is the cheapest answer and leaves nothing to trust wrongly. It also drops an answer that three first looks support, on human labels, for want of one run. It is what happens if that run falls short.
+
+And two measures that were weighed:
+
+- **A model, or a rule, that lets in sound corrections far from the references.** It repairs one side of the count, the side that favors the candidate, and leaves `dev-60` counted as good. Two Claude sessions read the same four corrections of #3361's run, `dev-117`, `dev-119`, `dev-135` and `dev-143`. One called all four sound and the other two of them: `dev-119` keeps *when I go to travel*, and `dev-143` keeps *three persons*, which all four annotators change. The owner cannot settle that, and no set of human judgments here checks the model that would.
+- **A tie counted as good.** It would admit `dev-134`, *it would be better on one way or the other one*, and `dev-107`, which keeps the one error all four annotators repair.
+
+### What is amended
+
+- **Section 1**: a `corrected` answer is drawn as its kind alone. *The one text of the model the player reads* is then none.
+- **Section 4's bar**, for the run over `jfleg-v4`: the table above. The bars of `jfleg-v1` to `jfleg-v3` stand as the bars their runs were read against.
+- **The note of 2026-12-11**: its *After `jfleg-v3` it holds 14 unread `natural` sentences* is where `jfleg-v4` takes them. Its rule on second looks stands, read with this note's two counts.
+- **PRD S26 and `CONTEXT.md`** (*Sentence feedback*), in this pull request.
+
+Until slice 4 lands, the code and the rule files go on saying what trunk holds. Everything else stands.
