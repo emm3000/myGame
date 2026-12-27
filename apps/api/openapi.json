@@ -828,10 +828,6 @@
           "kind": {
             "type": "string",
             "enum": ["corrected"]
-          },
-          "correction": {
-            "type": "string",
-            "minLength": 1
           }
         },
         "required": ["kind"],
@@ -2219,7 +2215,7 @@
         },
         "responses": {
           "200": {
-            "description": "Whether a fluent speaker would say the own sentence, with the sentence corrected when not.",
+            "description": "Whether a fluent speaker would say the own sentence, by its kind alone.",
             "content": {
               "application/json": {
                 "schema": {

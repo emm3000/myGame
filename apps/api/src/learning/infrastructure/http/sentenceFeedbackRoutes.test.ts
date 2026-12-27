@@ -1,4 +1,4 @@
-import { ApiErrorSchema, SentenceFeedbackSchema } from '@mygame/contracts'
+import { ApiErrorSchema } from '@mygame/contracts'
 import type { SentenceFeedbackService } from '@mygame/domain'
 import { Client } from 'pg'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
@@ -134,16 +134,29 @@ describe('the sentence feedback route', () => {
     body: ApiErrorSchema.parse(await response.json()),
   })
 
-  it('answers the kind and the correction the service gave', async () => {
+  it('answers a sentence the service corrected with its kind alone', async () => {
     stub.replyWith(correctedReply)
     const player = await signUp()
 
     const response = await ask(player, 'I go to school on Monday.')
 
-    expect(response.status).toBe(200)
-    expect(SentenceFeedbackSchema.parse(await response.json())).toEqual({
-      kind: 'corrected',
-      correction: 'I go to school on Mondays.',
+    expect({ status: response.status, body: await response.json() }).toEqual({
+      status: 200,
+      body: { kind: 'corrected' },
+    })
+  })
+
+  it('answers a sentence a stored row corrected with its kind alone', async () => {
+    stub.replyWith(correctedReply)
+    const player = await signUp()
+    await ask(player, 'I go to school on Monday.')
+    stub.replyWith(naturalReply)
+
+    const response = await ask(player, 'i go to school on monday .')
+
+    expect({ status: response.status, body: await response.json() }).toEqual({
+      status: 200,
+      body: { kind: 'corrected' },
     })
   })
 

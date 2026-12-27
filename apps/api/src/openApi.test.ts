@@ -159,11 +159,10 @@ describe('the OpenAPI document', () => {
     expect(wholeNumberLiteralsTypedAsNumber(document)).toEqual([])
   })
 
-  it('requires every key of every object of the committed document, an enum-keyed record included, but the frame of a correct or a wrong verdict and the correction of a sentence', () => {
+  it('requires every key of every object of the committed document, an enum-keyed record included, but the frame of a correct or a wrong verdict', () => {
     expect(optionalPropertiesOf(committedDocument())).toEqual([
       '#/components/schemas/CorrectVerdict/properties/frame',
       '#/components/schemas/WrongVerdict/properties/frame',
-      '#/components/schemas/CorrectedFeedback/properties/correction',
     ])
   })
 
