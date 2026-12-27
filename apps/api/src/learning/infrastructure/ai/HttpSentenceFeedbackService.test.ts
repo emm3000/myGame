@@ -114,6 +114,21 @@ describe('HttpSentenceFeedbackService', () => {
     })
   })
 
+  it('fails an answer that is not JSON as off the schema', async () => {
+    stub.replyWith({ kind: 'text', status: 200, text: '<html>' })
+
+    expect(await service.ask('I go home.')).toEqual({ ok: false, error: { failure: 'OffSchema' } })
+  })
+
+  it('fails a 503 that is not JSON as unavailable', async () => {
+    stub.replyWith({ kind: 'text', status: 503, text: '<html>' })
+
+    expect(await service.ask('I go home.')).toEqual({
+      ok: false,
+      error: { failure: 'Unavailable' },
+    })
+  })
+
   it('fails a refused token as unauthorized', async () => {
     stub.replyWith({ kind: 'answer', status: 401, body: {} })
 

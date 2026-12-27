@@ -75,6 +75,15 @@ describe('HttpCallerLineService', () => {
     ])
   })
 
+  it('sends nothing of a turn but its six fields', async () => {
+    const before = stub.calls.length
+    const turnWithPlayer = { ...secondTurn, playerId: 'ana' }
+
+    await service.ask(turnWithPlayer)
+
+    expect(stub.calls.slice(before).map(({ body }) => body)).toEqual([secondTurn])
+  })
+
   it('answers the line with the model, the prompt and the tokens it used', async () => {
     expect(await service.ask(secondTurn)).toEqual({
       ok: true,
@@ -159,6 +168,25 @@ describe('HttpCallerLineService', () => {
     stub.replyWith({ kind: 'hold' })
 
     expect(await service.ask(secondTurn)).toEqual({ ok: false, error: { failure: 'TimedOut' } })
+  })
+
+  it('drops the request once the wait is over', async () => {
+    stub.replyWith({ kind: 'hold' })
+    const abandoned = stub.nextAbandonedCall()
+
+    await service.ask(secondTurn)
+
+    await expect(abandoned).resolves.toBeUndefined()
+  })
+
+  it.each([
+    [401, 'Unauthorized'],
+    [422, 'TurnRefused'],
+    [500, 'UnexpectedStatus'],
+  ])('names a %i by its status while its body stalls', async (status, failure) => {
+    stub.replyWith({ kind: 'stall', status })
+
+    expect(await service.ask(secondTurn)).toEqual({ ok: false, error: { failure } })
   })
 
   it('fails a service no one answers at as unreachable', async () => {

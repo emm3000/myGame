@@ -29,8 +29,16 @@ const callerLineFrom = (body: unknown): Result<CallerLine, ServiceFailure> => {
 export class HttpCallerLineService implements CallerLineService {
   constructor(private readonly aiService: AiServiceClient) {}
 
-  async ask(turn: CallTurn): Promise<Result<CallerLine, ServiceFailure>> {
-    const answer = await this.aiService.post('/call-line', turn, 'TurnRefused')
+  async ask({
+    storyId,
+    phrases,
+    unsaid,
+    exchanges,
+    reply,
+    isLast,
+  }: CallTurn): Promise<Result<CallerLine, ServiceFailure>> {
+    const body = { storyId, phrases, unsaid, exchanges, reply, isLast }
+    const answer = await this.aiService.post('/call-line', body, 'TurnRefused')
     return answer.ok ? callerLineFrom(answer.value) : answer
   }
 }
