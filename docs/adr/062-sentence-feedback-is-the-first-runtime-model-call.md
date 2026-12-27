@@ -1129,6 +1129,8 @@ The bar over `jfleg-v4`, stated before its run (ADR 059, A1):
 
 **This measure was chosen after three misses, and it stops asking for what was missed**, that 28 corrections be closer. That is the objection to it. The answer is that the correction leaves the screen with that demand, and what stays on the screen, the kind, keeps every number it had: a bar that kept the correction and lowered 28 would be the bar moved toward the candidate. No finished run is regraded, and none clears by this note.
 
+Added 2026-12-27: *keeps every number it had* says too much. The kind keeps the 4 and the 28, and a share no lower for Left alone, 11 of 14 where it was 14 of 20. The 28 is the same number over another count: it counted good corrections, and it now counts `corrected` answers.
+
 ### The sentences and the run
 
 - **`jfleg-v4` is built as section 4 builds `jfleg-v1`**, each sentence 200 characters or shorter, in the file's order: the next 40 sentences of the dev split after `dev-156` that all four references change, labelled `corrected`, and the last 14 sentences of the test split, after `test-392`, that none changes, labelled `natural`. The labels are the annotators'. The dev split holds 390 such unread sentences. The test split's sentences that every annotator changes stay unread.

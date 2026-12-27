@@ -47,7 +47,9 @@ What trunk holds, checked at `9b5200f60`:
 - **The content is 365 words with 820 frames**, 6.6 words a frame on
   average and 14 at the most.
 - **No model may answer a learner yet.** No candidate has cleared
-  ADR 062's bar.
+  ADR 062's bar. Added 2026-12-27: one has since, `sentence-feedback-3`
+  over `jfleg-v4` (#3385), for the kind alone. Sentence feedback is
+  built, not released.
 
 Two facts shape the decision:
 

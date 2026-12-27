@@ -449,6 +449,9 @@ them (#3371). It decides the row *the rated verdict that carries its
 frame* of *Not decided*, for a recall; ADR 067 decided it for a same
 sentence. Nothing here is built.
 
+Added 2026-12-27: it is built since. The three slices of section 7 merged
+that day, #3387, #3388 and #3393.
+
 ### What trunk holds, checked at `5dfa38360`
 
 - **The wire has the key for a right answer alone.** `correct` holds an
@@ -667,12 +670,27 @@ recall's verdict. No row there is false before it.
 | ADR 067, 8 | *A recall still says nothing* | before its rated verdict alone |
 | ADR 065, Context | *A recall changes its frame after every review* | it may: a word with one later frame or none cannot, and the hash can draw one twice (ADR 044) |
 
+Added 2026-12-27, to the row on ADR 065: a word with one later frame or
+none cannot *once its later frames are open*. Until its one later frame
+opens, a word shows its anchor frame, and then it changes once. The row
+also covers *Considered options* of ADR 065, which repeats the claim: *a
+recall changes the frame each time*.
+
 **What would reopen it**: *Next* pushed out of reach on a small screen at
 font scale 2.0, or the owner finding that the sentence slows a sitting.
 Then *Listen* goes and the whole frame stays. And the review log, which
 keeps the frame each review showed: if words asked in a repeated sentence
 are kept, and then missed once the sentence changes, the objection of
 section 5 was right.
+
+Added 2026-12-27: the log cannot show that as written. With every later
+frame open, 320 of the 500 words never change sentence, and the log
+records neither the frame a verdict carried nor a tap on *Listen*. What it
+can show is a comparison, on the words whose sentence changes: the reviews
+from before slice 3 reached the phone beside those from after it. If a
+changed sentence is missed more often after slice 3 than before it, the
+objection of section 5 was right. If not, the log gives no reason to
+reopen this.
 
 ## References
 
