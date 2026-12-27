@@ -3,7 +3,8 @@ import { z } from 'zod'
 
 const ServiceFailureSchema = z.object({ failure: z.string().regex(/^[A-Za-z]{1,64}$/) })
 
-const jsonOf = (text: string): unknown => {
+const readJson = async (response: Response): Promise<unknown> => {
+  const text = await response.text()
   try {
     return JSON.parse(text)
   } catch {
@@ -41,16 +42,15 @@ export class AiServiceClient {
         body: JSON.stringify(body),
         signal: AbortSignal.timeout(this.waitMilliseconds),
       })
-      const answer = jsonOf(await response.text())
       switch (response.status) {
         case 200:
-          return ok(answer)
+          return ok(await readJson(response))
         case 401:
           return err({ failure: 'Unauthorized' })
         case 422:
           return err({ failure: refusedFailure })
         case 503:
-          return err({ failure: namedFailureOf(answer) })
+          return err({ failure: namedFailureOf(await readJson(response)) })
         default:
           return err({ failure: 'UnexpectedStatus' })
       }

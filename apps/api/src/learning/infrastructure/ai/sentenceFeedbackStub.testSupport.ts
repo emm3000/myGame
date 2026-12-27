@@ -1,9 +1,11 @@
+import { EventEmitter, once } from 'node:events'
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
 import type { AddressInfo } from 'node:net'
 
 export type StubReply =
   | { readonly kind: 'answer'; readonly status: number; readonly body: unknown }
   | { readonly kind: 'text'; readonly status: number; readonly text: string }
+  | { readonly kind: 'stall'; readonly status: number }
   | { readonly kind: 'hold' }
 
 export type StubCall = {
@@ -17,6 +19,7 @@ export type SentenceFeedbackStub = {
   readonly url: string
   readonly calls: ReadonlyArray<StubCall>
   readonly replyWith: (reply: StubReply) => void
+  readonly nextAbandonedCall: () => Promise<void>
   readonly close: () => Promise<void>
 }
 
@@ -51,13 +54,23 @@ const answer = (response: ServerResponse, reply: StubReply): void => {
     return
   }
   response.writeHead(reply.status, { 'content-type': 'application/json' })
+  if (reply.kind === 'stall') {
+    response.write('{')
+    return
+  }
   response.end(reply.kind === 'text' ? reply.text : JSON.stringify(reply.body))
 }
 
 export const startSentenceFeedbackStub = async (): Promise<SentenceFeedbackStub> => {
   const calls: Array<StubCall> = []
+  const abandonments = new EventEmitter()
   let reply: StubReply = naturalReply
   const server: Server = createServer(async (request, response) => {
+    response.on('close', () => {
+      if (!response.writableEnded) {
+        abandonments.emit('abandoned')
+      }
+    })
     calls.push({
       method: request.method,
       path: request.url,
@@ -73,6 +86,9 @@ export const startSentenceFeedbackStub = async (): Promise<SentenceFeedbackStub>
     calls,
     replyWith: (next) => {
       reply = next
+    },
+    nextAbandonedCall: async () => {
+      await once(abandonments, 'abandoned')
     },
     close: async () => {
       server.closeAllConnections()
