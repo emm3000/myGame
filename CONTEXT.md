@@ -111,7 +111,7 @@ The service's own words, each naming what an eval measures or holds, never a lea
 - **Bar** — the counts a run must show before its candidate marks a draft or answers a player, stated before the run (ADR 059, ADR 062).
 - **First look** — a run of a candidate over a dataset none of whose answers were read before its prompt was written. Only a first look that shows the bar clears it.
 - **Second look** — a run of a candidate over a dataset whose answers were read before its prompt was written. It clears nothing, whatever it shows; a second look that shows the bar earns the candidate a first look (ADR 062). The run's ticket says which look it is, since the report cannot tell.
-- **Served candidate** — the candidate that answers players: the prompt, the model and the parameters of the run that cleared the bar. Not a *judge*, which grades a candidate's answer. Not built yet (ADR 062).
+- **Served candidate** — the candidate that answers players: the prompt, the model and the parameters of the run that cleared the bar. Not a *judge*, which grades a candidate's answer. `serve`'s line in `apps/ai/Dockerfile` names it; no player gets its answer before the owner's release (ADR 062).
 
 ## Society
 

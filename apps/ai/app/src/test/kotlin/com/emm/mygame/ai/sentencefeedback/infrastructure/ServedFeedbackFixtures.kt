@@ -49,7 +49,7 @@ fun answeredWith(feedback: SentenceFeedback): Outcome<ModelFeedback> = Outcome.S
 
 fun servedCandidate(): FeedbackCandidate = FeedbackCandidate(
     model = GPT_OSS_120B,
-    prompt = (FeedbackPrompt.of(PromptId("sentence-feedback-1"), "Check:\n{{sentence}}") as Outcome.Success).value,
+    prompt = (FeedbackPrompt.of(PromptId("sentence-feedback-3"), "Check:\n{{sentence}}") as Outcome.Success).value,
     parameters = ModelParameters(
         maxCompletionTokens = 512,
         reasoningEffort = ReasoningEffort.Low,

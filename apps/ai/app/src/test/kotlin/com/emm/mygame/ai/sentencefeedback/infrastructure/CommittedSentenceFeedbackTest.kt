@@ -72,7 +72,7 @@ class CommittedSentenceFeedbackTest {
 
     private val jflegV4: FeedbackDataset by lazy { datasetIn("jfleg-v4.json") }
 
-    private val prompt: FeedbackPrompt = promptOf("sentence-feedback-1")
+    private val prompt: FeedbackPrompt = promptOf("sentence-feedback-3")
 
     private val limits: LimitTable = productionLimitTable
 
@@ -158,9 +158,10 @@ class CommittedSentenceFeedbackTest {
     }
 
     @Test
-    fun `the run over jfleg-v1 at 512 completion tokens fits 100 000 tokens at the Groq row`() {
+    fun `the run of sentence-feedback-1 over jfleg-v1 at 512 completion tokens fits 100 000 tokens at the Groq row`() {
+        val firstCandidate: FeedbackCandidate = candidate.copy(prompt = promptOf("sentence-feedback-1"))
         val plan = RunPlan(
-            candidateCalls = jflegV1.examples.map { example -> candidate.callOn(example.sentence) },
+            candidateCalls = jflegV1.examples.map { example -> firstCandidate.callOn(example.sentence) },
             retryCount = 0,
             candidateCap = RequestsAndTokens(requests = 60, tokens = 100_000),
         )
@@ -243,7 +244,7 @@ class CommittedSentenceFeedbackTest {
 
         val outcome: Outcome<FeedbackRecord> = run.execute(
             SentenceFeedbackRun(
-                candidate = candidate.copy(prompt = promptOf("sentence-feedback-3")),
+                candidate = candidate,
                 dataset = dataset,
                 ledger = SpendLedger(RequestsAndTokens(requests = 60, tokens = 55_000)),
                 retries = RetryPolicy(count = 0, defaultWait = oneMinute, longestWait = oneMinute),
