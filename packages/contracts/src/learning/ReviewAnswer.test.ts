@@ -58,8 +58,14 @@ describe('ReviewAnswerSchema', () => {
     expect(verdictSchema.safeParse({ ...correct, frame: null }).success).toBe(false)
   })
 
-  it('rejects a wrong answer that names a frame', () => {
-    expect(verdictSchema.safeParse({ ...wrong, frame: "We're at home." }).success).toBe(false)
+  it('parses a wrong answer with the whole frame of its sentence', () => {
+    const missedRecall = { ...wrong, frame: "We're at home." }
+
+    expect(verdictSchema.safeParse(missedRecall)).toEqual({ success: true, data: missedRecall })
+  })
+
+  it.each([correct, wrong])('rejects a $kind answer whose frame is empty', (verdict) => {
+    expect(verdictSchema.safeParse({ ...verdict, frame: '' }).success).toBe(false)
   })
 
   it('parses the lesson a correct answer retained with the words the learner holds', () => {
