@@ -2,9 +2,11 @@ package com.emm.mygame
 
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import com.emm.mygame.core.model.learning.call.AnsweredCall
 import com.emm.mygame.core.model.learning.call.CallAnswerResult
 import com.emm.mygame.core.model.learning.call.CallId
@@ -59,6 +61,28 @@ class CallNavigationTest : SignedInScreenFixture() {
         composeRule.waitForIdle()
 
         assertEquals(onReview, shownStack?.toList())
+    }
+
+    @Test
+    fun `Done at the end of a call returns to Review`() {
+        calls.answerCall(CallAnswerResult.Answered(AnsweredCall(CallId("call-1"), threeCallPhrases(), "Finally!")))
+        openCallPage()
+        tap("Contestar")
+        waitFor(hasText("Finally!"))
+        tap("Parar")
+        composeRule.onNode(hasSetTextAction()).performScrollTo().performTextInput("My car broke down.")
+        tap("Enviar")
+        tap("Colgar")
+
+        waitFor(hasText("Dijiste 0 de 3"))
+        tap("Listo")
+
+        assertEquals(onReview, shownStack?.toList())
+    }
+
+    private fun tap(label: String) {
+        composeRule.onNode(hasText(label) and hasClickAction()).performScrollTo().performClick()
+        composeRule.waitForIdle()
     }
 
     @Test

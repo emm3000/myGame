@@ -8,6 +8,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import com.emm.mygame.core.designsystem.art.MyGameIcon
 import com.emm.mygame.core.designsystem.art.MyGameIcons
 import com.emm.mygame.core.designsystem.text.MyGameText
@@ -28,13 +29,13 @@ internal fun AskedPhrases(ongoing: CallUiState.Ongoing, modifier: Modifier = Mod
         modifier = modifier,
     ) {
         ongoing.phrases.forEach { phrase: CallPhrase ->
-            AskedPhrase(text = phrase.text, isSaid = phrase.word in ongoing.saidWords)
+            AskedPhrase(text = phrase.text, isSaid = phrase.word in ongoing.saidWords, style = MyGameTypography.label)
         }
     }
 }
 
 @Composable
-private fun AskedPhrase(text: String, isSaid: Boolean) {
+internal fun AskedPhrase(text: String, isSaid: Boolean, style: TextStyle) {
     val spoken: String = fixedCopyResource(
         if (isSaid) R.string.call_phrase_said else R.string.call_phrase_not_yet,
         "phrase" to text,
@@ -47,7 +48,7 @@ private fun AskedPhrase(text: String, isSaid: Boolean) {
         if (isSaid) MyGameIcon(icon = MyGameIcons.check, tint = MyGameTheme.colors.ink)
         MyGameText(
             text = englishTextOf(text),
-            style = MyGameTypography.label,
+            style = style,
             color = if (isSaid) MyGameTheme.colors.ink else MyGameTheme.colors.inkMuted,
         )
     }

@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="call_answer">Answer</string>
+    <string name="call_broke_up">The line broke up. What you said is still here.</string>
     <string name="call_budget_spent">No more calls for now. The next one opens {day, select, tomorrow {tomorrow {hour, select, other {at {time}}}} other {{hour, select, other {at {time}}}}}.</string>
+    <string name="call_end_done">Done</string>
+    <string name="call_end_line">Nobody checked your English here.</string>
+    <string name="call_end_title">You said {count} of 3</string>
     <string name="call_hang_up">Hang up</string>
     <string name="call_not_now">Not now</string>
     <string name="call_notice">Dana is a model, not a person, and can be wrong. This app doesn\'t send your voice anywhere. If you dictate with your keyboard, the keyboard may. What you say or type goes as text to Groq, a company in the United States that doesn\'t keep it. Don\'t share anything private.</string>
@@ -9,7 +13,9 @@
     <string name="call_phrase_said">{phrase}, said</string>
     <string name="call_phrases">Try to use these:</string>
     <string name="call_reply_field">Your reply</string>
+    <string name="call_reply_refused">Dana can\'t read that. Write it in English, in 300 characters or fewer.</string>
     <string name="call_send">Send</string>
+    <string name="call_send_again">Send it again</string>
     <string name="call_situation">The client moved the demo to 3 PM today. It isn\'t ready, and you\'re not at the office.</string>
     <string name="call_start_over">Start over</string>
     <string name="call_stop">Stop</string>

@@ -1,5 +1,6 @@
 package com.emm.mygame
 
+import com.emm.mygame.call.callBindings
 import com.emm.mygame.core.model.account.PlayerLanguage
 import com.emm.mygame.core.model.account.PlayerLanguageReader
 import com.emm.mygame.core.network.account.PlayerLanguages
@@ -24,7 +25,7 @@ import org.koin.dsl.module
 
 val appBindings: Module
     get() = module {
-        includes(reminderBindings, themeBindings, voiceBindings, talkBindings, screenBindings)
+        includes(reminderBindings, themeBindings, voiceBindings, talkBindings, callBindings, screenBindings)
         single<Clock> { Clock.System }
         single { KeystoreTokenCipher(keyAlias = SESSION_KEY_ALIAS) } bind TokenCipher::class
         single { TokenStore(file = File(androidContext().noBackupFilesDir, SESSION_FILE_NAME), cipher = get()) }
