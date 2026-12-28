@@ -26,7 +26,7 @@ class CallEndTest : OngoingCallFixture() {
     }
 
     @Test
-    fun `a goodbye whose voice starts and then fails stays to be read`() = runTest {
+    fun `a goodbye whose voice starts and then fails stays to be read or heard again`() = runTest {
         val viewModel: CallViewModel = goodbye()
         voice.startSounding()
         runCurrent()
@@ -34,7 +34,10 @@ class CallEndTest : OngoingCallFixture() {
         voice.stop()
         runCurrent()
 
-        assertEquals(secondTurn.copy(line = GOODBYE, step = Step.Over), viewModel.state.value)
+        assertEquals(
+            secondTurn.copy(line = GOODBYE, step = Step.Over, isLineUnheard = true),
+            viewModel.state.value,
+        )
     }
 
     @Test

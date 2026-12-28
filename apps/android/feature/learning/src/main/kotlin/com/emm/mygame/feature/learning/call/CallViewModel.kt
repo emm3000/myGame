@@ -118,7 +118,7 @@ class CallViewModel(
         val ongoing: CallUiState.Ongoing = _state.value as? CallUiState.Ongoing ?: return
         if (ongoing.step != Step.Speaking) return
         caller.stop()
-        _state.value = ongoing.leftUnheard(conversation, caller.canSpeak)
+        endLine(wasHeard = false)
     }
 
     private fun listen() {
@@ -134,9 +134,11 @@ class CallViewModel(
     private fun endLine(wasHeard: Boolean) {
         val ongoing: CallUiState.Ongoing = _state.value as? CallUiState.Ongoing ?: return
         if (ongoing.step != Step.Speaking) return
-        val next: Step = stepAfterLine(conversation)
-        if (next == Step.Over && wasHeard) return end(ongoing)
-        _state.value = ongoing.copy(step = next)
+        when {
+            !wasHeard -> _state.value = ongoing.leftUnheard(conversation, caller.canSpeak)
+            conversation?.isOver == true -> end(ongoing)
+            else -> _state.value = ongoing.copy(step = Step.Replying)
+        }
     }
 
     private fun write(reply: String) {
@@ -211,11 +213,8 @@ private fun stepAfter(fault: ReplyFault): Step = when (fault) {
     ReplyFault.OutOfTurn -> Step.Broken(canResend = false)
 }
 
-private fun stepAfterLine(conversation: Conversation?): Step =
-    if (conversation?.isOver == true) Step.Over else Step.Replying
-
 private fun CallUiState.Ongoing.leftUnheard(conversation: Conversation?, canSpeak: Boolean): CallUiState.Ongoing =
-    copy(step = stepAfterLine(conversation), isLineUnheard = canSpeak)
+    copy(step = if (conversation?.isOver == true) Step.Over else Step.Replying, isLineUnheard = canSpeak)
 
 private fun CallUiState.Ongoing.hasReplied(conversation: Conversation?): Boolean =
     conversation?.hasExchanges == true || step == Step.Waiting || step is Step.Broken
