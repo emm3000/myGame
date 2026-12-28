@@ -63,6 +63,8 @@ private object SilentPhoneVoice : PhoneVoice {
 
     override val isSounding: StateFlow<Boolean> = MutableStateFlow(false)
 
+    override val isSaying: StateFlow<Boolean> = MutableStateFlow(false)
+
     override fun say(lines: List<String>): PhoneSound = PhoneSound {}
 
     override fun stop() = Unit
