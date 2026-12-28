@@ -21,6 +21,7 @@ import com.emm.mygame.core.model.voice.EarSupport
 import com.emm.mygame.core.model.voice.PhoneEar
 import com.emm.mygame.core.model.voice.PhoneRecorder
 import com.emm.mygame.core.model.voice.PhoneVoice
+import com.emm.mygame.core.model.voice.RealCall
 import com.emm.mygame.core.model.voice.TalkTakes
 import com.emm.mygame.core.network.platform.SessionEnds
 import com.emm.mygame.core.testing.FakeCallRepository
@@ -33,6 +34,7 @@ import com.emm.mygame.core.testing.FakeLessonReadingRepository
 import com.emm.mygame.core.testing.FakePhoneEar
 import com.emm.mygame.core.testing.FakePhoneRecorder
 import com.emm.mygame.core.testing.FakePhoneVoice
+import com.emm.mygame.core.testing.FakeRealCall
 import com.emm.mygame.core.testing.FakePlacementRepository
 import com.emm.mygame.core.testing.FakePlayerLanguageReader
 import com.emm.mygame.core.testing.FakeReminderNotifications
@@ -81,6 +83,7 @@ fun fakePortBindings(
     single { sentenceFeedback }
     single { calls }
     single { finishedCalls }
+    single<RealCall> { FakeRealCall() }
     single { placements }
     single { studyReminders }
     single { reminderNotifications }

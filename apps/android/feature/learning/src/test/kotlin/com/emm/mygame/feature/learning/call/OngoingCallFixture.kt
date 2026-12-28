@@ -9,6 +9,7 @@ import com.emm.mygame.core.model.learning.call.CallReplyResult
 import com.emm.mygame.core.testing.FakeCallRepository
 import com.emm.mygame.core.testing.FakeFinishedCalls
 import com.emm.mygame.core.testing.FakePhoneVoice
+import com.emm.mygame.core.testing.FakeRealCall
 import com.emm.mygame.core.testing.MainDispatcherRule
 import com.emm.mygame.core.testing.TestClock
 import com.emm.mygame.core.testing.threeCallPhrases
@@ -28,6 +29,8 @@ abstract class OngoingCallFixture {
     protected val finishedCalls: FakeFinishedCalls = FakeFinishedCalls()
 
     protected val voice: FakePhoneVoice = FakePhoneVoice(canSpeak = true)
+
+    protected val realCall: FakeRealCall = FakeRealCall()
 
     protected val callAt: Instant = Instant.parse("2026-12-28T15:00:00Z")
 
@@ -49,7 +52,7 @@ abstract class OngoingCallFixture {
 
     protected fun TestScope.offeredCall(): CallViewModel {
         calls.answerOffer(CallOfferResult.Offered(threeCallPhrases()))
-        val viewModel = CallViewModel(calls, finishedCalls, voice, TestClock(testScheduler, callAt))
+        val viewModel = CallViewModel(calls, finishedCalls, voice, realCall, TestClock(testScheduler, callAt))
         runCurrent()
         return viewModel
     }

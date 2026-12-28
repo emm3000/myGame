@@ -7,6 +7,7 @@ import com.emm.mygame.core.model.learning.call.CallRefusal
 import com.emm.mygame.core.testing.FakeCallRepository
 import com.emm.mygame.core.testing.FakeFinishedCalls
 import com.emm.mygame.core.testing.FakePhoneVoice
+import com.emm.mygame.core.testing.FakeRealCall
 import com.emm.mygame.core.testing.MainDispatcherRule
 import com.emm.mygame.core.testing.TestClock
 import com.emm.mygame.core.testing.threeCallPhrases
@@ -40,7 +41,7 @@ class CallViewModelTest {
 
     private fun TestScope.opened(offer: CallOfferResult = CallOfferResult.Offered(phrases)): CallViewModel {
         calls.answerOffer(offer)
-        val viewModel = CallViewModel(calls, finishedCalls, voice, TestClock(testScheduler, callAt))
+        val viewModel = CallViewModel(calls, finishedCalls, voice, FakeRealCall(), TestClock(testScheduler, callAt))
         runCurrent()
         return viewModel
     }
@@ -54,7 +55,7 @@ class CallViewModelTest {
 
     @Test
     fun `the page loads until the offer arrives`() = runTest {
-        val viewModel = CallViewModel(calls, finishedCalls, voice, TestClock(testScheduler, callAt))
+        val viewModel = CallViewModel(calls, finishedCalls, voice, FakeRealCall(), TestClock(testScheduler, callAt))
         runCurrent()
 
         assertEquals(CallUiState.Loading to 1, viewModel.state.value to calls.offerReadCount)

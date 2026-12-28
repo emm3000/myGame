@@ -123,7 +123,26 @@ class CallBrokenScreenTest : CallScreenFixture() {
         assertTrue(composeRule.onNode(hasText("Enviar otra vez")).performScrollTo().isDisplayed())
     }
 
+    @Test
+    @Config(qualifiers = "+w360dp-h640dp", fontScale = 2.0f)
+    fun `at the largest font size the line of a spent budget comes into sight`() {
+        val answered: CallUiState.Ongoing = written.copy(line = LONG_LINE)
+        draw(answered.copy(step = Step.Waiting))
+
+        composeRule.runOnIdle {
+            drawn = answered.copy(step = Step.BudgetSpent(nextAt = Instant.parse("2026-12-29T09:00:00Z")))
+        }
+        composeRule.waitForIdle()
+
+        assertTrue(
+            "the refusal is out of sight",
+            composeRule.onNode(hasText("No hay más llamadas por ahora", substring = true)).isDisplayed(),
+        )
+    }
+
     private companion object {
+        const val LONG_LINE: String =
+            "Finally! The client moved the demo to three o'clock today, and you're not at your desk. What happened?"
         const val BROKE_UP: String = "Se cortó la línea. Lo que dijiste sigue aquí."
     }
 }

@@ -62,6 +62,32 @@ class CallInterruptedTest : OngoingCallFixture() {
     }
 
     @Test
+    fun `a line that arrives during a real call waits with Listen`() = runTest {
+        val viewModel: CallViewModel = openReply()
+        realCall.isGoingOn = true
+        lineArrives()
+
+        sendReply(viewModel)
+
+        assertEquals(
+            secondTurn.copy(step = Step.Replying, isLineUnheard = true) to listOf(listOf(FIRST_LINE)),
+            viewModel.state.value to voice.said,
+        )
+    }
+
+    @Test
+    fun `Listen tapped during a real call says the line`() = runTest {
+        val viewModel: CallViewModel = openReply()
+        realCall.isGoingOn = true
+        lineArrives()
+        sendReply(viewModel)
+
+        tap(viewModel, CallIntent.ListenTapped)
+
+        assertEquals(secondTurn to listOf(SECOND_LINE), viewModel.state.value to voice.said.last())
+    }
+
+    @Test
     fun `leaving the app keeps a reply half written`() = runTest {
         val viewModel: CallViewModel = openReply()
         tap(viewModel, CallIntent.ReplyChanged("My car"))

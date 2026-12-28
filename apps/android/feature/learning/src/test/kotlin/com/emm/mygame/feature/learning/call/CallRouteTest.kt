@@ -25,6 +25,7 @@ import com.emm.mygame.core.model.learning.call.CallReplyResult
 import com.emm.mygame.core.testing.FakeCallRepository
 import com.emm.mygame.core.testing.FakeFinishedCalls
 import com.emm.mygame.core.testing.FakePhoneVoice
+import com.emm.mygame.core.testing.FakeRealCall
 import com.emm.mygame.core.testing.threeCallPhrases
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -126,7 +127,7 @@ class CallRouteTest {
 
     private fun openCall() {
         calls.answerOffer(CallOfferResult.Offered(threeCallPhrases()))
-        val viewModel = CallViewModel(calls, FakeFinishedCalls(), voice, Clock.System)
+        val viewModel = CallViewModel(calls, FakeFinishedCalls(), voice, FakeRealCall(), Clock.System)
         composeRule.setContent {
             MyGameTheme { CallRoute(serverNow = { null }, onClose = { closeCount += 1 }, viewModel = viewModel) }
         }

@@ -9,6 +9,7 @@ import android.speech.tts.TextToSpeech
 import com.emm.mygame.core.model.voice.PhoneEar
 import com.emm.mygame.core.model.voice.PhoneRecorder
 import com.emm.mygame.core.model.voice.PhoneVoice
+import com.emm.mygame.core.model.voice.RealCall
 import com.emm.mygame.core.model.voice.TalkTakes
 import kotlinx.coroutines.Dispatchers
 import org.koin.android.ext.koin.androidContext
@@ -25,6 +26,7 @@ val voiceBindings: Module
                 handler = Handler(androidContext().mainLooper),
             ).also { voice: TextToSpeechPhoneVoice -> androidContext().onRealCall(answered = voice::stop) }
         } bind PhoneVoice::class
+        single { AudioModeRealCall(context = androidContext()) } bind RealCall::class
         single { MicrophoneHold() }
         single {
             OnDevicePhoneEar(

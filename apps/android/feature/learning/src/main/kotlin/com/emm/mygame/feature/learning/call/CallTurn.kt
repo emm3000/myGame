@@ -2,6 +2,7 @@ package com.emm.mygame.feature.learning.call
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -17,6 +18,7 @@ import com.emm.mygame.core.designsystem.theme.MyGameTypography
 import com.emm.mygame.core.model.learning.call.CallRefusal
 import com.emm.mygame.core.ui.chromeResource
 import com.emm.mygame.core.ui.fixedLabel
+import com.emm.mygame.core.ui.rememberRevealOnce
 import com.emm.mygame.core.ui.voice.ListenButton
 import com.emm.mygame.feature.learning.R
 import com.emm.mygame.feature.learning.call.CallUiState.Step
@@ -50,7 +52,11 @@ internal fun CallTurn(
             )
             is Step.BudgetSpent -> {
                 SentReply(reply = ongoing.reply)
-                CallRefusalLine(refusal = CallRefusal.BudgetSpent(step.nextAt), serverNow = serverNow)
+                CallRefusalLine(
+                    refusal = CallRefusal.BudgetSpent(step.nextAt),
+                    serverNow = serverNow,
+                    modifier = Modifier.bringIntoViewRequester(rememberRevealOnce(step)),
+                )
             }
             Step.Over -> Unit
         }

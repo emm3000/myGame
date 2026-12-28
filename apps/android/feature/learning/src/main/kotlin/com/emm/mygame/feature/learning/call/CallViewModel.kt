@@ -11,6 +11,7 @@ import com.emm.mygame.core.model.learning.call.FinishedCalls
 import com.emm.mygame.core.model.learning.call.REPLY_MAX_LENGTH
 import com.emm.mygame.core.model.learning.call.ReplyFault
 import com.emm.mygame.core.model.voice.PhoneVoice
+import com.emm.mygame.core.model.voice.RealCall
 import com.emm.mygame.feature.learning.call.CallUiState.Step
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -26,6 +27,7 @@ class CallViewModel(
     private val calls: CallRepository,
     private val finishedCalls: FinishedCalls,
     voice: PhoneVoice,
+    realCall: RealCall,
     private val clock: Clock,
 ) : ViewModel() {
 
@@ -43,7 +45,7 @@ class CallViewModel(
 
     private val caller = CallerVoice(voice, viewModelScope)
 
-    private val presence = ScreenPresence(viewModelScope, onHidden = ::cutLine)
+    private val presence = ScreenPresence(viewModelScope, realCall, onHidden = ::cutLine)
 
     init {
         readOffer()
@@ -105,7 +107,7 @@ class CallViewModel(
     }
 
     private fun deliverLine(turn: CallUiState.Ongoing) {
-        if (!presence.isHidden) return sayLine(turn)
+        if (presence.isFreeToHear) return sayLine(turn)
         _state.value = turn.leftUnheard(conversation, caller.canSpeak)
     }
 
