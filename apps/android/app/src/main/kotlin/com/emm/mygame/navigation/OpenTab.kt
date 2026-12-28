@@ -32,6 +32,7 @@ private fun NavKey?.isTask(): Boolean = when (this) {
     Destination.Practice,
     is Destination.PracticeMissed,
     Destination.Talk,
+    Destination.Call,
     -> true
     else -> false
 }

@@ -8,6 +8,7 @@ import com.emm.mygame.Destination
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.TextId
 import com.emm.mygame.core.model.learning.WordId
+import com.emm.mygame.feature.learning.call.CallRoute
 import com.emm.mygame.feature.learning.me.MeNavigation
 import com.emm.mygame.feature.learning.me.MeRoute
 import com.emm.mygame.feature.learning.reviews.DealtReviews
@@ -54,6 +55,14 @@ internal fun EntryProviderScope<NavKey>.talkEntry(navigator: Navigator) {
                 ),
                 rememberRecordAsk = { onAnswer: (Boolean) -> Unit -> rememberRecordAsk(onAnswer) },
             )
+        }
+    }
+}
+
+internal fun EntryProviderScope<NavKey>.callEntry(navigator: Navigator) {
+    entry<Destination.Call> {
+        SignedInFrame(kind = FrameKind.Lesson, navigator = navigator) {
+            CallRoute(onClose = { navigator.close(Destination.Call) })
         }
     }
 }

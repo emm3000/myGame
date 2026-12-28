@@ -26,6 +26,7 @@ class DestinationTest {
             Destination.Practice,
             Destination.PracticeMissed(listOf(WordId("lesson-2-1"), WordId("lesson-2-3"))),
             Destination.Talk,
+            Destination.Call,
             Destination.LessonsText(TextId("text-31")),
             Destination.Placement,
         )
@@ -58,6 +59,7 @@ class DestinationTest {
             "com.emm.mygame.Destination.Practice",
             "com.emm.mygame.Destination.PracticeMissed",
             "com.emm.mygame.Destination.Talk",
+            "com.emm.mygame.Destination.Call",
             "com.emm.mygame.Destination.LessonsText",
         )
 
@@ -85,6 +87,7 @@ class DestinationTest {
             "com.emm.mygame.Destination\$Practice",
             "com.emm.mygame.Destination\$PracticeMissed",
             "com.emm.mygame.Destination\$Talk",
+            "com.emm.mygame.Destination\$Call",
             "com.emm.mygame.Destination\$LessonsText",
         )
 

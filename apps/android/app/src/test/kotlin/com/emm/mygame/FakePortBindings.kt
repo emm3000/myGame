@@ -4,6 +4,7 @@ import com.emm.mygame.core.model.account.PlayerLanguageReader
 import com.emm.mygame.core.model.account.SessionRepository
 import com.emm.mygame.core.model.learning.LearningRepository
 import com.emm.mygame.core.model.learning.SentenceFeedbackRepository
+import com.emm.mygame.core.model.learning.call.CallRepository
 import com.emm.mygame.core.model.learning.lessons.LessonReadingRepository
 import com.emm.mygame.core.model.learning.overview.LearnerRepository
 import com.emm.mygame.core.model.learning.talk.FinishedTalks
@@ -21,6 +22,7 @@ import com.emm.mygame.core.model.voice.PhoneRecorder
 import com.emm.mygame.core.model.voice.PhoneVoice
 import com.emm.mygame.core.model.voice.TalkTakes
 import com.emm.mygame.core.network.platform.SessionEnds
+import com.emm.mygame.core.testing.FakeCallRepository
 import com.emm.mygame.core.testing.FakeFinishedTalks
 import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakeLearnerWordsRepository
@@ -53,6 +55,7 @@ fun fakePortBindings(
     learner: LearnerRepository = FakeLearnerRepository(),
     learning: LearningRepository = FakeLearningRepository(),
     sentenceFeedback: SentenceFeedbackRepository = FakeSentenceFeedbackRepository(),
+    calls: CallRepository = FakeCallRepository(),
     placements: PlacementRepository = FakePlacementRepository(),
     studyReminders: StudyReminderSettings = FakeStudyReminderSettings(StudyReminderChoice.firstChoice),
     reminderNotifications: ReminderNotifications = FakeReminderNotifications(areAllowed = true, canAsk = true),
@@ -73,6 +76,7 @@ fun fakePortBindings(
     single { learner }
     single { learning }
     single { sentenceFeedback }
+    single { calls }
     single { placements }
     single { studyReminders }
     single { reminderNotifications }

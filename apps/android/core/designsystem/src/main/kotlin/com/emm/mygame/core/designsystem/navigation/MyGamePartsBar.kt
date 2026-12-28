@@ -7,12 +7,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
-import com.emm.mygame.core.designsystem.art.MyGameIcon
-import com.emm.mygame.core.designsystem.art.MyGameIcons
-import com.emm.mygame.core.designsystem.control.MyGameTextTarget
 import com.emm.mygame.core.designsystem.control.MyGameTrack
 import com.emm.mygame.core.designsystem.theme.MyGamePreviewSurface
 import com.emm.mygame.core.designsystem.theme.MyGameSpacing
@@ -33,13 +29,7 @@ fun MyGamePartsBar(
         horizontalArrangement = Arrangement.spacedBy(MyGameSpacing.step2),
         modifier = modifier.fillMaxWidth(),
     ) {
-        MyGameTextTarget(
-            isEnabled = true,
-            onClick = onClose,
-            modifier = Modifier.semantics { contentDescription = closeLabel },
-        ) {
-            MyGameIcon(icon = MyGameIcons.cross, tint = MyGameTheme.colors.ink)
-        }
+        MyGameCloseButton(label = closeLabel, onClick = onClose)
         PartTracks(partCount = partCount, openPart = openPart, filled = filled, modifier = Modifier.weight(1f))
     }
 }

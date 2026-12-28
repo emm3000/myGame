@@ -16,6 +16,7 @@ import com.emm.mygame.core.model.learning.DueReviews
 import com.emm.mygame.core.model.learning.LessonId
 import com.emm.mygame.core.model.learning.overview.LearnerReadResult
 import com.emm.mygame.core.model.learning.overview.LearnerSnapshot
+import com.emm.mygame.core.testing.FakeCallRepository
 import com.emm.mygame.core.testing.FakeFinishedTalks
 import com.emm.mygame.core.testing.FakeLearnerRepository
 import com.emm.mygame.core.testing.FakeLearnerWordsRepository
@@ -51,6 +52,8 @@ abstract class SignedInScreenFixture {
 
     protected val recorder: FakePhoneRecorder = FakePhoneRecorder(isAllowed = true)
 
+    protected val calls: FakeCallRepository = FakeCallRepository()
+
     protected val talks: FakeFinishedTalks = FakeFinishedTalks()
 
     protected var shownStack: NavBackStack<NavKey>? = null
@@ -63,6 +66,7 @@ abstract class SignedInScreenFixture {
             learnerWords = learnerWords,
             learner = learner,
             learning = learning,
+            calls = calls,
             placements = placements,
             recorder = recorder,
             talks = talks,
