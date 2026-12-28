@@ -1,11 +1,13 @@
 package com.emm.mygame.feature.learning.call
 
 import android.view.View
+import android.view.inputmethod.EditorInfo
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
@@ -201,6 +203,63 @@ class CallTurnScreenTest {
 
         assertTrue("the line is out of sight", composeRule.onNode(hasText("Who has the slides?")).isDisplayed())
     }
+
+    @Test
+    fun `a screen reader is not told Dana's line while the phone says it`() {
+        draw(speaking)
+
+        assertEquals(null, liveRegionOf(speaking.line))
+    }
+
+    @Test
+    fun `a screen reader is told a line the phone does not say, politely`() {
+        draw(replying)
+
+        val regions: List<LiveRegionMode?> = listOf(replying, speaking.copy(step = Step.Over)).map { state ->
+            composeRule.runOnIdle { drawn = state }
+            liveRegionOf(state.line)
+        }
+
+        assertEquals(listOf<LiveRegionMode?>(LiveRegionMode.Polite, LiveRegionMode.Polite), regions)
+    }
+
+    @Test
+    fun `closing the page while Answer is on its way hangs up`() {
+        draw(CallUiState.Offered(threeCallPhrases(), isAnswering = true))
+
+        composeRule.onNode(hasContentDescription("Cerrar")).performClick()
+        composeRule.onNode(hasText("Ahora no")).performScrollTo().performClick()
+
+        assertEquals(listOf<CallIntent>(CallIntent.HangUpTapped, CallIntent.HangUpTapped) to 0, intents to closeCount)
+    }
+
+    @Test
+    fun `a marked phrase stands level with its neighbors`() {
+        draw(replying.copy(saidWords = setOf(threeCallPhrases()[0].word)))
+
+        val centers: List<Float> = listOf("find out, dicha", "come up, todavía no").map { spoken ->
+            composeRule.onNode(hasContentDescription(spoken)).fetchSemanticsNode().boundsInRoot.center.y
+        }
+
+        assertEquals(centers.first(), centers.last(), 1f)
+    }
+
+    @Test
+    fun `the keyboard is asked not to learn from the reply`() {
+        draw(replying)
+        composeRule.onNode(field).performClick()
+
+        val request = EditorInfo()
+        composeRule.runOnIdle { hostView?.onCreateInputConnection(request) }
+
+        assertEquals(
+            EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING,
+            request.imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING,
+        )
+    }
+
+    private fun liveRegionOf(line: String): LiveRegionMode? =
+        composeRule.onNode(hasText(line)).fetchSemanticsNode().config.getOrNull(SemanticsProperties.LiveRegion)
 
     private fun take(intent: CallIntent) {
         intents += intent

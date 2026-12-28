@@ -8,6 +8,8 @@ interface PhoneVoice {
 
     val isSounding: StateFlow<Boolean>
 
+    val isSaying: StateFlow<Boolean>
+
     fun say(lines: List<String>): PhoneSound
 
     fun stop()

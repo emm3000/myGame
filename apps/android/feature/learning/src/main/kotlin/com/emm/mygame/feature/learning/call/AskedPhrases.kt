@@ -24,6 +24,7 @@ internal fun AskedPhrases(ongoing: CallUiState.Ongoing, modifier: Modifier = Mod
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(MyGameSpacing.step4),
         verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step2),
+        itemVerticalAlignment = Alignment.CenterVertically,
         modifier = modifier,
     ) {
         ongoing.phrases.forEach { phrase: CallPhrase ->

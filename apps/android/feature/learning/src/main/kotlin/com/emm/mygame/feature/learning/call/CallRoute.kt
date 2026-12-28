@@ -30,7 +30,7 @@ fun CallRoute(
             }
         }
     }
-    BackHandler(enabled = state is CallUiState.Ongoing) {
+    BackHandler(enabled = state.isCallOpen) {
         viewModel.onIntent(CallIntent.HangUpTapped)
     }
     CallScreen(

@@ -25,6 +25,10 @@ internal class TextToSpeechPhoneVoice(
 
     override val isSounding: StateFlow<Boolean> = _isSounding.asStateFlow()
 
+    private val _isSaying: MutableStateFlow<Boolean> = MutableStateFlow(false)
+
+    override val isSaying: StateFlow<Boolean> = _isSaying.asStateFlow()
+
     private var isStarted: Boolean = false
 
     private var waitingLines: List<String> = emptyList()
@@ -46,7 +50,10 @@ internal class TextToSpeechPhoneVoice(
         when {
             !_canSpeak.value -> Unit
             isStarted -> speak(lines)
-            else -> waitingLines = lines
+            else -> {
+                waitingLines = lines
+                _isSaying.value = true
+            }
         }
         return PhoneSound { if (request == sayRequests) stop() }
     }
@@ -61,6 +68,7 @@ internal class TextToSpeechPhoneVoice(
         val voice: Voice? = if (status == TextToSpeech.SUCCESS) offlineUsEnglishOf(engine.voices.orEmpty()) else null
         if (voice == null || engine.setVoice(voice) != TextToSpeech.SUCCESS) {
             _canSpeak.value = false
+            _isSaying.value = false
             return
         }
         isStarted = true
@@ -71,12 +79,14 @@ internal class TextToSpeechPhoneVoice(
     private fun giveUpStarting() {
         if (isStarted) return
         _canSpeak.value = false
+        _isSaying.value = false
         waitingLines = emptyList()
     }
 
     private fun ask(ids: List<String>) {
         askedIds = ids
         _isSounding.value = false
+        _isSaying.value = ids.isNotEmpty()
     }
 
     private fun speak(lines: List<String>) {
@@ -84,8 +94,15 @@ internal class TextToSpeechPhoneVoice(
         ask(ids)
         lines.forEachIndexed { index: Int, line: String ->
             val mode: Int = if (index == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
-            engine.speak(line, mode, null, ids[index])
+            val answer: Int = engine.speak(line, mode, null, ids[index])
+            if (answer != TextToSpeech.SUCCESS) endLine(ids[index])
         }
+    }
+
+    private fun endLine(id: String) {
+        if (id !in askedIds) return
+        _isSounding.value = false
+        if (id == askedIds.last()) _isSaying.value = false
     }
 
     private inner class LineListener : UtteranceProgressListener() {
@@ -95,16 +112,16 @@ internal class TextToSpeechPhoneVoice(
         }
 
         override fun onDone(utteranceId: String) {
-            handler.post { if (utteranceId == askedIds.lastOrNull()) _isSounding.value = false }
+            handler.post { if (utteranceId == askedIds.lastOrNull()) endLine(utteranceId) }
         }
 
         override fun onStop(utteranceId: String, interrupted: Boolean) {
-            handler.post { if (utteranceId in askedIds) _isSounding.value = false }
+            handler.post { endLine(utteranceId) }
         }
 
         @Deprecated("Deprecated in Java")
         override fun onError(utteranceId: String) {
-            handler.post { if (utteranceId in askedIds) _isSounding.value = false }
+            handler.post { endLine(utteranceId) }
         }
     }
 }

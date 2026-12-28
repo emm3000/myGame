@@ -33,6 +33,7 @@ internal fun CallScreen(
     modifier: Modifier = Modifier,
 ) {
     val ongoing: CallUiState.Ongoing? = state as? CallUiState.Ongoing
+    val leave: () -> Unit = if (state.isCallOpen) ({ onIntent(CallIntent.HangUpTapped) }) else onClose
     val awake: Modifier = if (state.isCallOpen) Modifier.keepScreenOn() else Modifier
     val scroll: ScrollState = remember(ongoing?.line) { ScrollState(initial = 0) }
     Column(
@@ -44,7 +45,7 @@ internal fun CallScreen(
     ) {
         MyGameCloseButton(
             label = fixedCopyResource(CoreUiR.string.ui_lesson_close),
-            onClick = { if (ongoing == null) onClose() else onIntent(CallIntent.HangUpTapped) },
+            onClick = leave,
             modifier = Modifier.padding(horizontal = MyGameSpacing.step4),
         )
         Column(
@@ -59,7 +60,7 @@ internal fun CallScreen(
                 blocks = callBlocks,
                 isLabelDrawn = false,
             ) {
-                CallPage(state = state, serverNow = serverNow, onIntent = onIntent, onClose = onClose)
+                CallPage(state = state, serverNow = serverNow, onIntent = onIntent, onLeave = leave)
             }
         }
     }
@@ -70,7 +71,7 @@ private fun CallPage(
     state: CallUiState,
     serverNow: () -> Instant?,
     onIntent: (CallIntent) -> Unit,
-    onClose: () -> Unit,
+    onLeave: () -> Unit,
 ) {
     when (state) {
         CallUiState.Loading -> Unit
@@ -83,7 +84,7 @@ private fun CallPage(
         is CallUiState.Offered -> CallOffer(
             offered = state,
             onAnswer = { onIntent(CallIntent.AnswerTapped) },
-            onNotNow = onClose,
+            onNotNow = onLeave,
         )
         is CallUiState.Ongoing -> CallTurn(ongoing = state, onIntent = onIntent)
     }
