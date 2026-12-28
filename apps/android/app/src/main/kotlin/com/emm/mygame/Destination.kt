@@ -70,5 +70,8 @@ sealed interface Destination : NavKey {
     data object Talk : Destination
 
     @Serializable
+    data object Call : Destination
+
+    @Serializable
     data class LessonsText(val text: TextId) : Destination
 }

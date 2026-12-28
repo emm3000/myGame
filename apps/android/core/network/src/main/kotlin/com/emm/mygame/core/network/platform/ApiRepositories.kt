@@ -3,6 +3,7 @@ package com.emm.mygame.core.network.platform
 import com.emm.mygame.core.model.account.SessionRepository
 import com.emm.mygame.core.model.learning.LearningRepository
 import com.emm.mygame.core.model.learning.SentenceFeedbackRepository
+import com.emm.mygame.core.model.learning.call.CallRepository
 import com.emm.mygame.core.model.learning.lessons.LessonReadingRepository
 import com.emm.mygame.core.model.learning.overview.LearnerRepository
 import com.emm.mygame.core.model.learning.texts.TextRepository
@@ -14,6 +15,7 @@ import com.emm.mygame.core.network.generated.apis.DefaultApi
 import com.emm.mygame.core.network.generated.infrastructure.Serializer
 import com.emm.mygame.core.network.learning.ApiLearningRepository
 import com.emm.mygame.core.network.learning.ApiSentenceFeedbackRepository
+import com.emm.mygame.core.network.learning.call.ApiCallRepository
 import com.emm.mygame.core.network.learning.lessons.ApiLessonReadingRepository
 import com.emm.mygame.core.network.learning.overview.ApiLearnerRepository
 import com.emm.mygame.core.network.learning.overview.LearnerAnswers
@@ -112,11 +114,14 @@ class ApiRepositories internal constructor(
 
     val sentenceFeedback: SentenceFeedbackRepository by lazy {
         ApiSentenceFeedbackRepository(
-            api = endpoint.sentOnceSignedInApi(
-                tokenStore = tokenStore,
-                sessionEnds = sessionEnds,
-                callTimeout = sentenceFeedbackTimeout,
-            ),
+            api = newAiAskingApi(),
+            ioDispatcher = ioDispatcher,
+        )
+    }
+
+    val calls: CallRepository by lazy {
+        ApiCallRepository(
+            api = newAiAskingApi(),
             ioDispatcher = ioDispatcher,
         )
     }
@@ -133,11 +138,14 @@ class ApiRepositories internal constructor(
 
     private fun newSentOnceSignedInApi(): DefaultApi =
         endpoint.sentOnceSignedInApi(tokenStore = tokenStore, sessionEnds = sessionEnds, callTimeout = Duration.ZERO)
+
+    private fun newAiAskingApi(): DefaultApi =
+        endpoint.sentOnceSignedInApi(tokenStore = tokenStore, sessionEnds = sessionEnds, callTimeout = aiAnswerTimeout)
 }
 
 private val signOutTimeout: Duration = 5.seconds
 
-private val sentenceFeedbackTimeout: Duration = 30.seconds
+private val aiAnswerTimeout: Duration = 30.seconds
 
 private val okHttpDefaults: () -> OkHttpClient.Builder = OkHttpClient::Builder
 

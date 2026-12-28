@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="call_answer">Answer</string>
+    <string name="call_budget_spent">No more calls for now. The next one opens {hour, select, other {at {time}}}.</string>
+    <string name="call_not_now">Not now</string>
+    <string name="call_notice">Dana is a model, not a person, and can be wrong. This app doesn\'t send your voice anywhere. If you dictate with your keyboard, the keyboard may. What you say or type goes as text to Groq, a company in the United States that doesn\'t keep it. Don\'t share anything private.</string>
+    <string name="call_phrases">Try to use these:</string>
+    <string name="call_situation">The client moved the demo to 3 PM today. It isn\'t ready, and you\'re not at the office.</string>
+    <string name="call_title">Dana is calling</string>
+    <string name="call_too_few_phrases">Dana needs three phrases you\'ve already studied. Keep going with your lessons.</string>
     <string name="me_can_name">Can name: {count}</string>
     <string name="me_can_name_line">{count, plural, =1 {You can write it from its meaning.} other {You can write them from their meaning.}}</string>
     <string name="me_can_read">Can read: {count}</string>

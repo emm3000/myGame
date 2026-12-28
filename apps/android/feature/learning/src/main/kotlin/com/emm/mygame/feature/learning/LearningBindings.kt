@@ -1,5 +1,6 @@
 package com.emm.mygame.feature.learning
 
+import com.emm.mygame.feature.learning.call.CallViewModel
 import com.emm.mygame.feature.learning.me.MeViewModel
 import com.emm.mygame.feature.learning.reviews.DealtReviews
 import com.emm.mygame.feature.learning.reviews.ReviewViewModel
@@ -20,6 +21,7 @@ val learningBindings: Module
         viewModelOf(::ReviewTabViewModel)
         viewModelOf(::MeViewModel)
         viewModelOf(::TalkViewModel)
+        viewModelOf(::CallViewModel)
         factoryOf(::EndPorts)
         viewModel { (group: WordGroup) ->
             WordListViewModel(group = group, words = get(), learner = get(), voice = get(), clock = get())

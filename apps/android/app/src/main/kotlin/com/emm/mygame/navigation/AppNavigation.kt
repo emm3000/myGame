@@ -145,6 +145,7 @@ private fun EntryProviderScope<NavKey>.signedInEntries(navigator: Navigator) {
     practiceEntry(navigator)
     practiceMissedEntry(navigator)
     talkEntry(navigator)
+    callEntry(navigator)
     lessonsTextEntry(navigator)
     reviewEntry(navigator)
     lessonReviewsEntry(navigator)
@@ -165,6 +166,7 @@ private fun NavKey?.isSignedIn(): Boolean = when (this as? Destination) {
     Destination.Practice,
     is Destination.PracticeMissed,
     Destination.Talk,
+    Destination.Call,
     is Destination.LessonsText,
     Destination.Review,
     Destination.Me,

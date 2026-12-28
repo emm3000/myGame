@@ -61,6 +61,7 @@ fun MyGameSkeleton(
     loadingLabel: String,
     blocks: MyGameSkeletonBlocks,
     modifier: Modifier = Modifier,
+    isLabelDrawn: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     var isRevealed: Boolean by remember { mutableStateOf(false) }
@@ -85,7 +86,13 @@ fun MyGameSkeleton(
         content()
         return
     }
-    LoadingScreen(loadingLabel = loadingLabel, blocks = blocks, isRevealed = isSkeletonDrawn, modifier = modifier)
+    LoadingScreen(
+        loadingLabel = loadingLabel,
+        blocks = blocks,
+        isRevealed = isSkeletonDrawn,
+        isLabelDrawn = isLabelDrawn,
+        modifier = modifier,
+    )
 }
 
 @Composable
@@ -94,6 +101,7 @@ private fun LoadingScreen(
     blocks: MyGameSkeletonBlocks,
     isRevealed: Boolean,
     modifier: Modifier = Modifier,
+    isLabelDrawn: Boolean = true,
 ) {
     Column(
         verticalArrangement = Arrangement.spacedBy(MyGameSpacing.step6),
@@ -104,7 +112,7 @@ private fun LoadingScreen(
                 liveRegion = LiveRegionMode.Polite
             },
     ) {
-        LoadingLine(loadingLabel = loadingLabel, isDrawn = isRevealed)
+        LoadingLine(loadingLabel = loadingLabel, isDrawn = isRevealed && isLabelDrawn)
         if (isRevealed) SkeletonBlocks(blocks = blocks)
     }
 }
