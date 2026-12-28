@@ -29,6 +29,9 @@ internal class TextToSpeechPhoneVoice(
 
     override val isSaying: StateFlow<Boolean> = _isSaying.asStateFlow()
 
+    override val hasSaidAll: Boolean
+        get() = askedIds.isNotEmpty() && doneIds.containsAll(askedIds)
+
     private var isStarted: Boolean = false
 
     private var waitingLines: List<String> = emptyList()
@@ -36,6 +39,8 @@ internal class TextToSpeechPhoneVoice(
     private var sayRequests: Int = 0
 
     private var askedIds: List<String> = emptyList()
+
+    private var doneIds: Set<String> = emptySet()
 
     private val engine: TextToSpeech = newEngine(::onStarted)
 
@@ -48,7 +53,7 @@ internal class TextToSpeechPhoneVoice(
         sayRequests += 1
         val request: Int = sayRequests
         when {
-            !_canSpeak.value -> Unit
+            !_canSpeak.value -> ask(emptyList())
             isStarted -> speak(lines)
             else -> {
                 waitingLines = lines
@@ -85,6 +90,7 @@ internal class TextToSpeechPhoneVoice(
 
     private fun ask(ids: List<String>) {
         askedIds = ids
+        doneIds = emptySet()
         _isSounding.value = false
         _isSaying.value = ids.isNotEmpty()
     }
@@ -112,7 +118,10 @@ internal class TextToSpeechPhoneVoice(
         }
 
         override fun onDone(utteranceId: String) {
-            handler.post { if (utteranceId == askedIds.lastOrNull()) endLine(utteranceId) }
+            handler.post {
+                doneIds += utteranceId
+                if (utteranceId == askedIds.lastOrNull()) endLine(utteranceId)
+            }
         }
 
         override fun onStop(utteranceId: String, interrupted: Boolean) {

@@ -7,8 +7,11 @@ import com.emm.mygame.core.model.learning.call.CallAnswerResult
 import com.emm.mygame.core.model.learning.call.CallOfferResult
 import com.emm.mygame.core.model.learning.call.CallReplyResult
 import com.emm.mygame.core.model.learning.call.CallRepository
+import com.emm.mygame.core.model.learning.call.FinishedCalls
 import com.emm.mygame.core.model.learning.call.REPLY_MAX_LENGTH
+import com.emm.mygame.core.model.learning.call.ReplyFault
 import com.emm.mygame.core.model.voice.PhoneVoice
+import com.emm.mygame.feature.learning.call.CallUiState.Step
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -17,8 +20,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
+import kotlin.time.Clock
 
-class CallViewModel(private val calls: CallRepository, voice: PhoneVoice) : ViewModel() {
+class CallViewModel(
+    private val calls: CallRepository,
+    private val finishedCalls: FinishedCalls,
+    voice: PhoneVoice,
+    private val clock: Clock,
+) : ViewModel() {
 
     private val _state: MutableStateFlow<CallUiState> = MutableStateFlow(CallUiState.Loading)
     val state: StateFlow<CallUiState> = _state.asStateFlow()
@@ -34,6 +43,8 @@ class CallViewModel(private val calls: CallRepository, voice: PhoneVoice) : View
 
     private val caller = CallerVoice(voice, viewModelScope)
 
+    private val presence = ScreenPresence(viewModelScope, onHidden = ::cutLine)
+
     init {
         readOffer()
     }
@@ -42,10 +53,15 @@ class CallViewModel(private val calls: CallRepository, voice: PhoneVoice) : View
         when (intent) {
             CallIntent.AnswerTapped -> answer()
             CallIntent.RetryTapped -> retry()
+            CallIntent.ScreenShown -> presence.show()
+            CallIntent.ScreenHidden -> presence.hide()
+            CallIntent.ScreenRebuilding -> presence.awaitRebuiltScreen()
             CallIntent.StopTapped -> stopLine()
+            CallIntent.ListenTapped -> listen()
+            CallIntent.SendAgainTapped -> askForLine(CallUiState.Ongoing::canSendAgain)
             is CallIntent.ReplyChanged -> write(intent.text.take(REPLY_MAX_LENGTH))
             CallIntent.StartOverTapped -> write("")
-            CallIntent.SendTapped -> send()
+            CallIntent.SendTapped -> askForLine(CallUiState.Ongoing::canSend)
             CallIntent.HangUpTapped -> hangUp()
         }
     }
@@ -85,8 +101,29 @@ class CallViewModel(private val calls: CallRepository, voice: PhoneVoice) : View
 
     private fun begin(call: AnsweredCall) {
         conversation = Conversation(call.id, exchanges = emptyList(), isOver = false)
-        _state.value = firstTurnOf(call)
-        caller.say(call.firstLine, onEnd = ::endLine)
+        deliverLine(firstTurnOf(call))
+    }
+
+    private fun deliverLine(turn: CallUiState.Ongoing) {
+        if (!presence.isHidden) return sayLine(turn)
+        _state.value = turn.leftUnheard(conversation, caller.canSpeak)
+    }
+
+    private fun sayLine(turn: CallUiState.Ongoing) {
+        _state.value = turn.copy(step = Step.Speaking, isLineUnheard = false)
+        caller.say(turn.line, onEnd = ::endLine)
+    }
+
+    private fun cutLine() {
+        val ongoing: CallUiState.Ongoing = _state.value as? CallUiState.Ongoing ?: return
+        if (ongoing.step != Step.Speaking) return
+        caller.stop()
+        _state.value = ongoing.leftUnheard(conversation, caller.canSpeak)
+    }
+
+    private fun listen() {
+        val ongoing: CallUiState.Ongoing = _state.value as? CallUiState.Ongoing ?: return
+        if (ongoing.isLineUnheard) sayLine(ongoing)
     }
 
     private fun stopLine() {
@@ -96,35 +133,36 @@ class CallViewModel(private val calls: CallRepository, voice: PhoneVoice) : View
 
     private fun endLine(wasHeard: Boolean) {
         val ongoing: CallUiState.Ongoing = _state.value as? CallUiState.Ongoing ?: return
-        if (ongoing.step != CallUiState.Step.Speaking) return
-        when {
-            conversation?.isOver != true -> _state.value = ongoing.copy(step = CallUiState.Step.Replying)
-            wasHeard -> leave()
-            else -> _state.value = ongoing.copy(step = CallUiState.Step.Over)
-        }
+        if (ongoing.step != Step.Speaking) return
+        val next: Step = stepAfterLine(conversation)
+        if (next == Step.Over && wasHeard) return end(ongoing)
+        _state.value = ongoing.copy(step = next)
     }
 
     private fun write(reply: String) {
         val ongoing: CallUiState.Ongoing = _state.value as? CallUiState.Ongoing ?: return
-        if (ongoing.step != CallUiState.Step.Replying) return
-        _state.value = ongoing.copy(reply = reply)
+        if (ongoing.isReplyOpen) _state.value = ongoing.copy(reply = reply, step = Step.Replying)
     }
 
-    private fun send() {
+    private fun askForLine(isAsked: (CallUiState.Ongoing) -> Boolean) {
         val ongoing: CallUiState.Ongoing = _state.value as? CallUiState.Ongoing ?: return
         val held: Conversation = conversation ?: return
-        if (ongoing.step != CallUiState.Step.Replying || ongoing.reply.isBlank()) return
-        _state.value = ongoing.copy(step = CallUiState.Step.Waiting)
+        if (!isAsked(ongoing)) return
+        val waiting: CallUiState.Ongoing = ongoing.copy(step = Step.Waiting, isLineUnheard = false)
+        _state.value = waiting
         request = viewModelScope.launch {
             when (val answer: CallReplyResult = calls.send(held.call, held.nextReply(ongoing.reply))) {
                 is CallReplyResult.LineArrived -> goOn(held.after(ongoing.reply, answer), answer)
-                is CallReplyResult.LineFailed,
-                is CallReplyResult.Refused,
-                is CallReplyResult.BudgetSpent,
-                CallReplyResult.CallOver,
-                CallReplyResult.UnknownCall,
-                CallReplyResult.Unreachable,
-                -> leave()
+                is CallReplyResult.LineFailed -> _state.value = waiting.copy(
+                    saidWords = answer.saidWords.toSet(),
+                    step = Step.Broken(canResend = answer.resendsLeft > 0),
+                )
+                is CallReplyResult.Refused -> _state.value = waiting.copy(step = stepAfter(answer.fault))
+                is CallReplyResult.BudgetSpent ->
+                    _state.value = waiting.copy(step = Step.BudgetSpent(answer.nextAt))
+                CallReplyResult.CallOver, CallReplyResult.UnknownCall ->
+                    _state.value = waiting.copy(step = Step.Broken(canResend = false))
+                CallReplyResult.Unreachable -> _state.value = waiting.copy(step = Step.Broken(canResend = true))
             }
         }
     }
@@ -132,17 +170,21 @@ class CallViewModel(private val calls: CallRepository, voice: PhoneVoice) : View
     private fun goOn(next: Conversation, answer: CallReplyResult.LineArrived) {
         val ongoing: CallUiState.Ongoing = _state.value as? CallUiState.Ongoing ?: return
         conversation = next
-        _state.value = ongoing.copy(
-            saidWords = answer.saidWords.toSet(),
-            line = answer.line,
-            reply = "",
-            step = CallUiState.Step.Speaking,
-        )
-        caller.say(answer.line, onEnd = ::endLine)
+        if (answer.isLast) finishedCalls.add(clock.now())
+        deliverLine(ongoing.copy(saidWords = answer.saidWords.toSet(), line = answer.line, reply = ""))
     }
 
     private fun hangUp() {
-        if (_state.value.isCallOpen) leave()
+        if (!_state.value.isCallOpen) return
+        val ongoing: CallUiState.Ongoing? = _state.value as? CallUiState.Ongoing
+        if (ongoing == null || !ongoing.hasReplied(conversation)) leave() else end(ongoing)
+    }
+
+    private fun end(ongoing: CallUiState.Ongoing) {
+        conversation = null
+        _state.value = CallUiState.Ended(ongoing.phrases, ongoing.saidWords)
+        caller.stop()
+        request?.cancel()
     }
 
     private fun leave() {
@@ -159,6 +201,21 @@ private fun firstTurnOf(call: AnsweredCall): CallUiState.Ongoing = CallUiState.O
     phrases = call.phrases,
     saidWords = emptySet(),
     line = call.firstLine,
+    isLineUnheard = false,
     reply = "",
-    step = CallUiState.Step.Speaking,
+    step = Step.Speaking,
 )
+
+private fun stepAfter(fault: ReplyFault): Step = when (fault) {
+    ReplyFault.Blank, ReplyFault.TooLong, ReplyFault.NoLetter, ReplyFault.NotLatin -> Step.Unreadable
+    ReplyFault.OutOfTurn -> Step.Broken(canResend = false)
+}
+
+private fun stepAfterLine(conversation: Conversation?): Step =
+    if (conversation?.isOver == true) Step.Over else Step.Replying
+
+private fun CallUiState.Ongoing.leftUnheard(conversation: Conversation?, canSpeak: Boolean): CallUiState.Ongoing =
+    copy(step = stepAfterLine(conversation), isLineUnheard = canSpeak)
+
+private fun CallUiState.Ongoing.hasReplied(conversation: Conversation?): Boolean =
+    conversation?.hasExchanges == true || step == Step.Waiting || step is Step.Broken

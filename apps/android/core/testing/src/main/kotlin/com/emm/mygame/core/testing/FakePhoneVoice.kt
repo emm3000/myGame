@@ -22,6 +22,9 @@ class FakePhoneVoice(canSpeak: Boolean) : PhoneVoice {
 
     override val isSaying: StateFlow<Boolean> = _isSaying.asStateFlow()
 
+    override var hasSaidAll: Boolean = false
+        private set
+
     val said: List<List<String>>
         get() = _said.toList()
 
@@ -30,7 +33,7 @@ class FakePhoneVoice(canSpeak: Boolean) : PhoneVoice {
 
     fun hold(canSpeak: Boolean) {
         _canSpeak.value = canSpeak
-        if (!canSpeak) finish()
+        if (!canSpeak) stop()
     }
 
     fun startSounding() {
@@ -38,12 +41,13 @@ class FakePhoneVoice(canSpeak: Boolean) : PhoneVoice {
     }
 
     fun finish() {
-        _isSounding.value = false
-        _isSaying.value = false
+        hasSaidAll = _isSounding.value
+        stop()
     }
 
     override fun say(lines: List<String>): PhoneSound {
         _said += lines
+        hasSaidAll = false
         _isSounding.value = false
         _isSaying.value = _canSpeak.value
         val asked: Int = _said.size
@@ -51,6 +55,7 @@ class FakePhoneVoice(canSpeak: Boolean) : PhoneVoice {
     }
 
     override fun stop() {
-        finish()
+        _isSounding.value = false
+        _isSaying.value = false
     }
 }

@@ -5,8 +5,10 @@ import com.emm.mygame.core.model.learning.call.CallOfferResult
 import com.emm.mygame.core.model.learning.call.CallPhrase
 import com.emm.mygame.core.model.learning.call.CallRefusal
 import com.emm.mygame.core.testing.FakeCallRepository
+import com.emm.mygame.core.testing.FakeFinishedCalls
 import com.emm.mygame.core.testing.FakePhoneVoice
 import com.emm.mygame.core.testing.MainDispatcherRule
+import com.emm.mygame.core.testing.TestClock
 import com.emm.mygame.core.testing.threeCallPhrases
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -26,6 +28,10 @@ class CallViewModelTest {
 
     private val voice: FakePhoneVoice = FakePhoneVoice(canSpeak = true)
 
+    private val finishedCalls: FakeFinishedCalls = FakeFinishedCalls()
+
+    private val callAt: Instant = Instant.parse("2026-12-28T15:00:00Z")
+
     private val phrases: List<CallPhrase> = threeCallPhrases()
 
     private val offered: CallUiState = CallUiState.Offered(phrases, isAnswering = false)
@@ -34,7 +40,7 @@ class CallViewModelTest {
 
     private fun TestScope.opened(offer: CallOfferResult = CallOfferResult.Offered(phrases)): CallViewModel {
         calls.answerOffer(offer)
-        val viewModel = CallViewModel(calls, voice)
+        val viewModel = CallViewModel(calls, finishedCalls, voice, TestClock(testScheduler, callAt))
         runCurrent()
         return viewModel
     }
@@ -48,7 +54,7 @@ class CallViewModelTest {
 
     @Test
     fun `the page loads until the offer arrives`() = runTest {
-        val viewModel = CallViewModel(calls, voice)
+        val viewModel = CallViewModel(calls, finishedCalls, voice, TestClock(testScheduler, callAt))
         runCurrent()
 
         assertEquals(CallUiState.Loading to 1, viewModel.state.value to calls.offerReadCount)

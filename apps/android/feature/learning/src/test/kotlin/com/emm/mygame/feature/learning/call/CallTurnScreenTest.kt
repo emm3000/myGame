@@ -1,75 +1,30 @@
 package com.emm.mygame.feature.learning.call
 
-import android.view.View
 import android.view.inputmethod.EditorInfo
-import androidx.activity.ComponentActivity
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
-import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotFocused
-import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDisplayed
-import androidx.compose.ui.test.junit4.AndroidComposeTestRule
-import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
-import androidx.test.ext.junit.rules.ActivityScenarioRule
-import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.model.learning.call.CallRefusal
 import com.emm.mygame.core.testing.threeCallPhrases
-import com.emm.mygame.core.ui.ChromePhase
-import com.emm.mygame.core.ui.CopyLanguage
-import com.emm.mygame.core.ui.ProvideCopyLanguage
-import com.emm.mygame.core.ui.ScaffoldLanguage
 import com.emm.mygame.feature.learning.call.CallUiState.Step
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
-import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-class CallTurnScreenTest {
-
-    @get:Rule
-    val composeRule: AndroidComposeTestRule<ActivityScenarioRule<ComponentActivity>, ComponentActivity> =
-        createAndroidComposeRule<ComponentActivity>()
-
-    private val intents: MutableList<CallIntent> = mutableListOf()
-
-    private var closeCount: Int = 0
-
-    private val speaking: CallUiState.Ongoing = CallUiState.Ongoing(
-        phrases = threeCallPhrases(),
-        saidWords = emptySet(),
-        line = "Finally! What happened?",
-        reply = "",
-        step = Step.Speaking,
-    )
-
-    private val replying: CallUiState.Ongoing = speaking.copy(step = Step.Replying)
-
-    private val written: CallUiState.Ongoing = replying.copy(reply = "My car broke down.")
-
-    private val field: SemanticsMatcher = hasSetTextAction() and hasContentDescription("Tu respuesta")
-
-    private val sendButton: SemanticsMatcher = hasText("Enviar") and hasClickAction()
-
-    private var drawn: CallUiState by mutableStateOf(speaking)
-
-    private var hostView: View? = null
+class CallTurnScreenTest : CallScreenFixture() {
 
     @Test
     fun `while Dana speaks the page holds her line, the phrases, Stop and Hang up`() {
@@ -87,7 +42,7 @@ class CallTurnScreenTest {
 
         composeRule.onNode(field).assertExists()
         assertEquals(
-            listOf("Tu respuesta", "Enviar", "Empezar de nuevo", "Colgar"),
+            listOf("Tu respuesta", "Empezar de nuevo", "Enviar", "Colgar"),
             linesInOrder().takeLast(4),
         )
     }
@@ -260,36 +215,4 @@ class CallTurnScreenTest {
 
     private fun liveRegionOf(line: String): LiveRegionMode? =
         composeRule.onNode(hasText(line)).fetchSemanticsNode().config.getOrNull(SemanticsProperties.LiveRegion)
-
-    private fun take(intent: CallIntent) {
-        intents += intent
-        val ongoing: CallUiState.Ongoing = drawn as? CallUiState.Ongoing ?: return
-        if (intent is CallIntent.ReplyChanged) drawn = ongoing.copy(reply = intent.text)
-    }
-
-    private fun tap(label: String) {
-        composeRule.onNode(hasText(label) and hasClickAction()).performScrollTo().performClick()
-    }
-
-    private fun linesInOrder(): List<String> = composeRule
-        .onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text), useUnmergedTree = true)
-        .fetchSemanticsNodes()
-        .flatMap { node -> node.config.getOrNull(SemanticsProperties.Text).orEmpty().map { line -> line.text } }
-
-    private fun draw(state: CallUiState) {
-        drawn = state
-        composeRule.setContent {
-            hostView = LocalView.current
-            MyGameTheme {
-                ProvideCopyLanguage(language = CopyLanguage(ScaffoldLanguage.Spanish, ChromePhase.Scaffold)) {
-                    CallScreen(
-                        state = drawn,
-                        serverNow = { null },
-                        onIntent = ::take,
-                        onClose = { closeCount += 1 },
-                    )
-                }
-            }
-        }
-    }
 }

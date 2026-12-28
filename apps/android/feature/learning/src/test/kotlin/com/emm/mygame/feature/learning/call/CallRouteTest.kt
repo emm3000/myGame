@@ -23,6 +23,7 @@ import com.emm.mygame.core.model.learning.call.CallOfferResult
 import com.emm.mygame.core.model.learning.call.CallReply
 import com.emm.mygame.core.model.learning.call.CallReplyResult
 import com.emm.mygame.core.testing.FakeCallRepository
+import com.emm.mygame.core.testing.FakeFinishedCalls
 import com.emm.mygame.core.testing.FakePhoneVoice
 import com.emm.mygame.core.testing.threeCallPhrases
 import org.junit.Assert.assertEquals
@@ -32,6 +33,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.shadows.ShadowLog
 import java.io.File
+import kotlin.time.Clock
 
 @RunWith(RobolectricTestRunner::class)
 class CallRouteTest {
@@ -85,7 +87,14 @@ class CallRouteTest {
             AnsweredCall(CallId("call-1"), threeCallPhrases(), firstLine = LINE),
             CallReply(turn = 2, text = WRITTEN, exchanges = listOf(exchange)),
             CallReplyResult.LineArrived(line = LINE, saidWords = emptyList(), isLast = false),
-            CallUiState.Ongoing(threeCallPhrases(), emptySet(), LINE, WRITTEN, CallUiState.Step.Replying),
+            CallUiState.Ongoing(
+                phrases = threeCallPhrases(),
+                saidWords = emptySet(),
+                line = LINE,
+                isLineUnheard = false,
+                reply = WRITTEN,
+                step = CallUiState.Step.Replying,
+            ),
             CallIntent.ReplyChanged(WRITTEN),
         )
 
@@ -117,7 +126,7 @@ class CallRouteTest {
 
     private fun openCall() {
         calls.answerOffer(CallOfferResult.Offered(threeCallPhrases()))
-        val viewModel = CallViewModel(calls, voice)
+        val viewModel = CallViewModel(calls, FakeFinishedCalls(), voice, Clock.System)
         composeRule.setContent {
             MyGameTheme { CallRoute(serverNow = { null }, onClose = { closeCount += 1 }, viewModel = viewModel) }
         }

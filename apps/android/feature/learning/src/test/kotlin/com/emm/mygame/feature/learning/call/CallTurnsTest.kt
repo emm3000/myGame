@@ -2,70 +2,19 @@ package com.emm.mygame.feature.learning.call
 
 import androidx.lifecycle.ViewModelStore
 import app.cash.turbine.test
-import com.emm.mygame.core.model.learning.call.AnsweredCall
 import com.emm.mygame.core.model.learning.call.CallAnswerResult
 import com.emm.mygame.core.model.learning.call.CallExchange
 import com.emm.mygame.core.model.learning.call.CallId
-import com.emm.mygame.core.model.learning.call.CallOfferResult
-import com.emm.mygame.core.model.learning.call.CallPhrase
 import com.emm.mygame.core.model.learning.call.CallReply
-import com.emm.mygame.core.model.learning.call.CallReplyResult
-import com.emm.mygame.core.model.learning.call.ReplyFault
-import com.emm.mygame.core.testing.FakeCallRepository
-import com.emm.mygame.core.testing.FakePhoneVoice
-import com.emm.mygame.core.testing.MainDispatcherRule
 import com.emm.mygame.core.testing.threeCallPhrases
 import com.emm.mygame.feature.learning.call.CallUiState.Step
-import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
-import org.junit.Rule
 import org.junit.Test
-import kotlin.time.Instant
 
-class CallTurnsTest {
-
-    @get:Rule
-    val mainDispatcherRule: MainDispatcherRule = MainDispatcherRule()
-
-    private val calls: FakeCallRepository = FakeCallRepository()
-
-    private val voice: FakePhoneVoice = FakePhoneVoice(canSpeak = true)
-
-    private val asked: List<CallPhrase> = threeCallPhrases().reversed()
-
-    private val answered: AnsweredCall = AnsweredCall(CallId("call-1"), asked, firstLine = FIRST_LINE)
-
-    private val opening: CallUiState.Ongoing = CallUiState.Ongoing(
-        phrases = asked,
-        saidWords = emptySet(),
-        line = FIRST_LINE,
-        reply = "",
-        step = Step.Speaking,
-    )
-
-    private fun TestScope.answeredCall(): CallViewModel {
-        calls.answerOffer(CallOfferResult.Offered(threeCallPhrases()))
-        calls.answerCall(CallAnswerResult.Answered(answered))
-        val viewModel = CallViewModel(calls, voice)
-        runCurrent()
-        tap(viewModel, CallIntent.AnswerTapped)
-        return viewModel
-    }
-
-    private fun TestScope.tap(viewModel: CallViewModel, intent: CallIntent) {
-        viewModel.onIntent(intent)
-        runCurrent()
-    }
-
-    private fun TestScope.finishLine() {
-        voice.startSounding()
-        runCurrent()
-        voice.finish()
-        runCurrent()
-    }
+class CallTurnsTest : OngoingCallFixture() {
 
     @Test
     fun `the first line is on the page, with the phrases the call asks for, and is said after Answer`() = runTest {
@@ -140,8 +89,7 @@ class CallTurnsTest {
 
     @Test
     fun `hanging up while Answer is on its way closes the page and starts no call`() = runTest {
-        calls.answerOffer(CallOfferResult.Offered(threeCallPhrases()))
-        val viewModel = CallViewModel(calls, voice)
+        val viewModel: CallViewModel = offeredCall()
         tap(viewModel, CallIntent.AnswerTapped)
 
         viewModel.effects.test {
@@ -155,13 +103,6 @@ class CallTurnsTest {
                 viewModel.state.value to voice.said,
             )
         }
-    }
-
-    private fun TestScope.openReply(): CallViewModel = answeredCall().also { finishLine() }
-
-    private fun TestScope.sendReply(viewModel: CallViewModel, text: String) {
-        tap(viewModel, CallIntent.ReplyChanged(text))
-        tap(viewModel, CallIntent.SendTapped)
     }
 
     @Test
@@ -181,7 +122,7 @@ class CallTurnsTest {
     fun `Send sends the reply to this call as its first turn and waits for the next line`() = runTest {
         val viewModel: CallViewModel = openReply()
 
-        sendReply(viewModel, REPLY)
+        sendReply(viewModel)
 
         assertEquals(
             opening.copy(step = Step.Waiting, reply = REPLY) to
@@ -236,7 +177,7 @@ class CallTurnsTest {
     @Test
     fun `a sent reply is not changed while Dana thinks`() = runTest {
         val viewModel: CallViewModel = openReply()
-        sendReply(viewModel, REPLY)
+        sendReply(viewModel)
 
         tap(viewModel, CallIntent.ReplyChanged("Never mind."))
         tap(viewModel, CallIntent.StartOverTapped)
@@ -244,26 +185,12 @@ class CallTurnsTest {
         assertEquals(opening.copy(step = Step.Waiting, reply = REPLY), viewModel.state.value)
     }
 
-    private val secondTurn: CallUiState.Ongoing =
-        opening.copy(saidWords = setOf(asked.first().word), line = SECOND_LINE, step = Step.Speaking)
-
-    private fun lineArrives(line: String = SECOND_LINE, isLast: Boolean = false) {
-        calls.answerReply(CallReplyResult.LineArrived(line, saidWords = listOf(asked.first().word), isLast = isLast))
-    }
-
-    private fun TestScope.goodbye(): CallViewModel {
-        val viewModel: CallViewModel = openReply()
-        lineArrives(line = GOODBYE, isLast = true)
-        sendReply(viewModel, REPLY)
-        return viewModel
-    }
-
     @Test
     fun `each next line is on the page, with an empty reply, and is said after Send`() = runTest {
         val viewModel: CallViewModel = openReply()
         lineArrives()
 
-        sendReply(viewModel, REPLY)
+        sendReply(viewModel)
 
         assertEquals(
             secondTurn to listOf(listOf(FIRST_LINE), listOf(SECOND_LINE)),
@@ -274,7 +201,7 @@ class CallTurnsTest {
     @Test
     fun `a phrase is marked as the answer that says so arrives`() = runTest {
         val viewModel: CallViewModel = openReply()
-        sendReply(viewModel, REPLY)
+        sendReply(viewModel)
         val whileWaiting: CallUiState = viewModel.state.value
 
         lineArrives()
@@ -290,7 +217,7 @@ class CallTurnsTest {
     fun `each reply carries its turn's number and the conversation so far`() = runTest {
         val viewModel: CallViewModel = openReply()
         lineArrives()
-        sendReply(viewModel, REPLY)
+        sendReply(viewModel)
         finishLine()
 
         sendReply(viewModel, "I'll be there soon.")
@@ -318,25 +245,15 @@ class CallTurnsTest {
     }
 
     @Test
-    fun `the page closes once the goodbye was said`() = runTest {
+    fun `Stop at the goodbye cuts the voice and opens the end`() = runTest {
         val viewModel: CallViewModel = goodbye()
 
-        viewModel.effects.test {
-            expectNoEvents()
-            finishLine()
-            assertEquals(CallEffect.Left, awaitItem())
-        }
-    }
+        tap(viewModel, CallIntent.StopTapped)
 
-    @Test
-    fun `Stop at the goodbye cuts the voice and closes the page`() = runTest {
-        val viewModel: CallViewModel = goodbye()
-
-        viewModel.effects.test {
-            tap(viewModel, CallIntent.StopTapped)
-
-            assertEquals(CallEffect.Left to false, awaitItem() to voice.isSpeaking)
-        }
+        assertEquals(
+            CallUiState.Ended(asked, saidWords = setOf(asked.first().word)) to false,
+            viewModel.state.value to voice.isSpeaking,
+        )
     }
 
     @Test
@@ -346,7 +263,7 @@ class CallTurnsTest {
         lineArrives(line = GOODBYE, isLast = true)
 
         viewModel.effects.test {
-            sendReply(viewModel, REPLY)
+            sendReply(viewModel)
 
             expectNoEvents()
             assertEquals(secondTurn.copy(line = GOODBYE, step = Step.Over), viewModel.state.value)
@@ -367,21 +284,6 @@ class CallTurnsTest {
     }
 
     @Test
-    fun `a line that arrives after Hang up is neither drawn nor said`() = runTest {
-        val viewModel: CallViewModel = openReply()
-        sendReply(viewModel, REPLY)
-        tap(viewModel, CallIntent.HangUpTapped)
-
-        lineArrives()
-        runCurrent()
-
-        assertEquals(
-            opening.copy(step = Step.Waiting, reply = REPLY) to listOf(listOf(FIRST_LINE)),
-            viewModel.state.value to voice.said,
-        )
-    }
-
-    @Test
     fun `leaving the page by any other way stops the voice`() = runTest {
         val viewModel: CallViewModel = answeredCall()
         val store = ViewModelStore()
@@ -390,35 +292,5 @@ class CallTurnsTest {
         store.clear()
 
         assertEquals(false, voice.isSpeaking)
-    }
-
-    @Test
-    fun `a reply that brings no line closes the page and is not sent again`() = runTest {
-        val failures: List<CallReplyResult> = listOf(
-            CallReplyResult.LineFailed(resendsLeft = 2, saidWords = emptyList()),
-            CallReplyResult.Refused(ReplyFault.NoLetter),
-            CallReplyResult.BudgetSpent(nextAt = Instant.parse("2026-12-28T09:00:00Z")),
-            CallReplyResult.CallOver,
-            CallReplyResult.UnknownCall,
-            CallReplyResult.Unreachable,
-        )
-
-        failures.forEachIndexed { index: Int, failure: CallReplyResult ->
-            val viewModel: CallViewModel = openReply()
-            calls.answerReply(failure)
-            viewModel.effects.test {
-                sendReply(viewModel, REPLY)
-                advanceUntilIdle()
-
-                assertEquals(CallEffect.Left to index + 1, awaitItem() to calls.replies.size)
-            }
-        }
-    }
-
-    private companion object {
-        const val SECOND_LINE: String = "Okay, and who has the slides?"
-        const val GOODBYE: String = "Fine. Call me at two. Bye!"
-        const val REPLY: String = "My car broke down."
-        const val FIRST_LINE: String = "Finally! What happened?"
     }
 }

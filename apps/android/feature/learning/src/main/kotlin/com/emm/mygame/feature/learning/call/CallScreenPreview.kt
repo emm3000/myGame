@@ -29,6 +29,7 @@ private val previewTurn: CallUiState.Ongoing = CallUiState.Ongoing(
     phrases = previewOffer.phrases,
     saidWords = emptySet(),
     line = "Finally! The client moved the demo to three o'clock today, and you're not at your desk. What happened?",
+    isLineUnheard = false,
     reply = "",
     step = CallUiState.Step.Speaking,
 )
@@ -44,7 +45,12 @@ private class CallStates : PreviewParameterProvider<CallUiState> {
         previewTurn.copy(step = CallUiState.Step.Replying),
         previewTurn.copy(step = CallUiState.Step.Replying, reply = "My car broke down. I'll find out what's missing."),
         previewTurn.copy(step = CallUiState.Step.Waiting, reply = "I can come up with a plan."),
+        previewTurn.copy(step = CallUiState.Step.Replying, isLineUnheard = true),
+        previewTurn.copy(step = CallUiState.Step.Unreadable, reply = "???"),
+        previewTurn.copy(step = CallUiState.Step.Broken(canResend = true), reply = "I can come up with a plan."),
+        previewTurn.copy(step = CallUiState.Step.Broken(canResend = false), reply = "I can come up with a plan."),
         previewTurn.copy(saidWords = setOf(WordId("word-151")), step = CallUiState.Step.Over),
+        CallUiState.Ended(previewOffer.phrases, saidWords = setOf(WordId("word-151"))),
     )
 }
 

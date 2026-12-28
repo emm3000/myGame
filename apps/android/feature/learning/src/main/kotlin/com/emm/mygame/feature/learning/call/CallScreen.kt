@@ -86,7 +86,8 @@ private fun CallPage(
             onAnswer = { onIntent(CallIntent.AnswerTapped) },
             onNotNow = onLeave,
         )
-        is CallUiState.Ongoing -> CallTurn(ongoing = state, onIntent = onIntent)
+        is CallUiState.Ongoing -> CallTurn(ongoing = state, serverNow = serverNow, onIntent = onIntent)
+        is CallUiState.Ended -> CallEnd(ended = state, onDone = onLeave)
     }
 }
 

@@ -282,6 +282,39 @@ class TextToSpeechPhoneVoiceTest {
     }
 
     @Test
+    fun `has said all once the last line ends`() {
+        val voice: TextToSpeechPhoneVoice = sayingHome()
+        tell { onDone(idOf(request = 0, line = 0)) }
+        val betweenLines: Boolean = voice.hasSaidAll
+
+        tell { onDone(idOf(request = 0, line = 1)) }
+
+        assertEquals(listOf(false, true), listOf(betweenLines, voice.hasSaidAll))
+    }
+
+    @Test
+    fun `has not said all when a line fails after it starts`() {
+        val voice: TextToSpeechPhoneVoice = sayingHome()
+        tell { onDone(idOf(request = 0, line = 0)) }
+        tell { onStart(idOf(request = 0, line = 1)) }
+
+        tell { onError(idOf(request = 0, line = 1), TextToSpeech.ERROR_SYNTHESIS) }
+
+        assertFalse("a line cut short counts as said", voice.hasSaidAll)
+    }
+
+    @Test
+    fun `has not said all of a new request until it ends`() {
+        val voice: TextToSpeechPhoneVoice = sayingHome()
+        tell { onDone(idOf(request = 0, line = 0)) }
+        tell { onDone(idOf(request = 0, line = 1)) }
+
+        voice.say(homeLines)
+
+        assertFalse("the earlier request answers for the new one", voice.hasSaidAll)
+    }
+
+    @Test
     fun `is quiet until a line starts`() {
         val voice: TextToSpeechPhoneVoice = sayingHome()
 
