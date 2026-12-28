@@ -5,12 +5,18 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import com.emm.mygame.core.model.learning.call.AnsweredCall
+import com.emm.mygame.core.model.learning.call.CallAnswerResult
+import com.emm.mygame.core.model.learning.call.CallId
 import com.emm.mygame.core.model.learning.call.CallOfferResult
+import com.emm.mygame.core.model.learning.call.CallRefusal
 import com.emm.mygame.core.testing.threeCallPhrases
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Instant
 
 @RunWith(RobolectricTestRunner::class)
 class CallNavigationTest : SignedInScreenFixture() {
@@ -29,6 +35,30 @@ class CallNavigationTest : SignedInScreenFixture() {
 
         assertEquals(1 to 0, calls.offerReadCount to calls.answerCount)
         assertEquals(listOf(0, 0, 0), listOf(learning.readCount, lessonReadings.reads.size, learner.lessonStarts.size))
+    }
+
+    @Test
+    fun `a spent budget names tomorrow by the server's time and not the phone's`() {
+        val serverTime: Instant = readAt - 30.days
+        showing(Destination.Home, Destination.ReviewTab, Destination.Call)
+        composeRule.runOnIdle { learner.hold(learnerOf(serverTime)) }
+
+        calls.answerOffer(CallOfferResult.Refused(CallRefusal.BudgetSpent(nextAt = serverTime + 1.days)))
+
+        waitFor(hasText("La próxima se abre mañana", substring = true))
+    }
+
+    @Test
+    fun `the system's back ends a call and returns to Review`() {
+        calls.answerCall(CallAnswerResult.Answered(AnsweredCall(CallId("call-1"), threeCallPhrases(), "Finally!")))
+        openCallPage()
+        composeRule.onNode(hasText("Contestar")).performScrollTo().performClick()
+        waitFor(hasText("Finally!"))
+
+        composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
+        composeRule.waitForIdle()
+
+        assertEquals(onReview, shownStack?.toList())
     }
 
     @Test

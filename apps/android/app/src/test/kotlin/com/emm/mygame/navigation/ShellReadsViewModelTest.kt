@@ -128,6 +128,23 @@ class ShellReadsViewModelTest {
         assertEquals(1 to 2, readsAtDue to learner.readCount)
     }
 
+    @Test
+    fun `tells the server's time on a phone whose clock runs an hour ahead`() = runTest {
+        val viewModel: ShellReadsViewModel = shellReads(deviceNow = deviceStart + 1.hours)
+        learner.hold(learnerOf(deviceStart))
+
+        advanceTimeBy(5.minutes)
+
+        assertEquals(deviceStart + 5.minutes, viewModel.now())
+    }
+
+    @Test
+    fun `does not know the server's time from a learner that was held before it opened`() = runTest {
+        learner.hold(learnerOf(deviceStart))
+
+        assertEquals(null, shellReads().now())
+    }
+
     private fun TestScope.shellReads(deviceNow: Instant = deviceStart): ShellReadsViewModel =
         ShellReadsViewModel(learner, TestClock(testScheduler, deviceNow))
 }

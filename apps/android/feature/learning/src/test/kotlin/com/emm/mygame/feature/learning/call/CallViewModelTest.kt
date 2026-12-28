@@ -1,12 +1,11 @@
 package com.emm.mygame.feature.learning.call
 
-import com.emm.mygame.core.model.learning.call.AnsweredCall
 import com.emm.mygame.core.model.learning.call.CallAnswerResult
-import com.emm.mygame.core.model.learning.call.CallId
 import com.emm.mygame.core.model.learning.call.CallOfferResult
 import com.emm.mygame.core.model.learning.call.CallPhrase
 import com.emm.mygame.core.model.learning.call.CallRefusal
 import com.emm.mygame.core.testing.FakeCallRepository
+import com.emm.mygame.core.testing.FakePhoneVoice
 import com.emm.mygame.core.testing.MainDispatcherRule
 import com.emm.mygame.core.testing.threeCallPhrases
 import kotlinx.coroutines.test.TestScope
@@ -25,17 +24,17 @@ class CallViewModelTest {
 
     private val calls: FakeCallRepository = FakeCallRepository()
 
+    private val voice: FakePhoneVoice = FakePhoneVoice(canSpeak = true)
+
     private val phrases: List<CallPhrase> = threeCallPhrases()
 
     private val offered: CallUiState = CallUiState.Offered(phrases, isAnswering = false)
 
     private val spentBudget: CallRefusal = CallRefusal.BudgetSpent(nextAt = Instant.parse("2026-12-28T09:00:00Z"))
 
-    private val answered: AnsweredCall = AnsweredCall(CallId("call-1"), phrases.reversed(), firstLine = "Finally!")
-
     private fun TestScope.opened(offer: CallOfferResult = CallOfferResult.Offered(phrases)): CallViewModel {
         calls.answerOffer(offer)
-        val viewModel = CallViewModel(calls)
+        val viewModel = CallViewModel(calls, voice)
         runCurrent()
         return viewModel
     }
@@ -49,7 +48,7 @@ class CallViewModelTest {
 
     @Test
     fun `the page loads until the offer arrives`() = runTest {
-        val viewModel = CallViewModel(calls)
+        val viewModel = CallViewModel(calls, voice)
         runCurrent()
 
         assertEquals(CallUiState.Loading to 1, viewModel.state.value to calls.offerReadCount)
@@ -110,16 +109,6 @@ class CallViewModelTest {
             CallUiState.Offered(phrases, isAnswering = true) to (1 to 1),
             viewModel.state.value to requests(),
         )
-    }
-
-    @Test
-    fun `an answered call holds its id, the phrases it asks for and its first line`() = runTest {
-        val viewModel: CallViewModel = opened()
-        calls.answerCall(CallAnswerResult.Answered(answered))
-
-        tap(viewModel, CallIntent.AnswerTapped)
-
-        assertEquals(CallUiState.Answered(answered), viewModel.state.value)
     }
 
     @Test

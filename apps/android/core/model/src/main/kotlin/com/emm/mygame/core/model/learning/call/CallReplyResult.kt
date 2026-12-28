@@ -5,7 +5,10 @@ import kotlin.time.Instant
 
 sealed interface CallReplyResult {
 
-    data class LineArrived(val line: String, val saidWords: List<WordId>, val isLast: Boolean) : CallReplyResult
+    data class LineArrived(val line: String, val saidWords: List<WordId>, val isLast: Boolean) : CallReplyResult {
+
+        override fun toString(): String = "LineArrived(saidWords=$saidWords, isLast=$isLast)"
+    }
 
     data class LineFailed(val resendsLeft: Int, val saidWords: List<WordId>) : CallReplyResult
 

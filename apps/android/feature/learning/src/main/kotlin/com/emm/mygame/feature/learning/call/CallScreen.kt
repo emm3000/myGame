@@ -1,14 +1,16 @@
 package com.emm.mygame.feature.learning.call
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.keepScreenOn
 import com.emm.mygame.core.designsystem.control.MyGameErrorBanner
 import com.emm.mygame.core.designsystem.frame.MyGameSkeleton
 import com.emm.mygame.core.designsystem.frame.MyGameSkeletonBlocks
@@ -19,30 +21,36 @@ import com.emm.mygame.core.designsystem.theme.MyGameTheme
 import com.emm.mygame.core.ui.chromeResource
 import com.emm.mygame.core.ui.fixedCopyResource
 import com.emm.mygame.feature.learning.R
+import kotlin.time.Instant
 import com.emm.mygame.core.ui.R as CoreUiR
 
 @Composable
 internal fun CallScreen(
     state: CallUiState,
+    serverNow: () -> Instant?,
     onIntent: (CallIntent) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val ongoing: CallUiState.Ongoing? = state as? CallUiState.Ongoing
+    val awake: Modifier = if (state.isCallOpen) Modifier.keepScreenOn() else Modifier
+    val scroll: ScrollState = remember(ongoing?.line) { ScrollState(initial = 0) }
     Column(
         modifier = modifier
             .fillMaxSize()
             .background(MyGameTheme.colors.surface)
-            .safeDrawingPadding(),
+            .safeDrawingPadding()
+            .then(awake),
     ) {
         MyGameCloseButton(
             label = fixedCopyResource(CoreUiR.string.ui_lesson_close),
-            onClick = onClose,
+            onClick = { if (ongoing == null) onClose() else onIntent(CallIntent.HangUpTapped) },
             modifier = Modifier.padding(horizontal = MyGameSpacing.step4),
         )
         Column(
             modifier = Modifier
                 .weight(1f)
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scroll)
                 .padding(horizontal = MyGameSpacing.step5, vertical = MyGameSpacing.step4),
         ) {
             MyGameSkeleton(
@@ -51,27 +59,33 @@ internal fun CallScreen(
                 blocks = callBlocks,
                 isLabelDrawn = false,
             ) {
-                CallPage(state = state, onIntent = onIntent, onClose = onClose)
+                CallPage(state = state, serverNow = serverNow, onIntent = onIntent, onClose = onClose)
             }
         }
     }
 }
 
 @Composable
-private fun CallPage(state: CallUiState, onIntent: (CallIntent) -> Unit, onClose: () -> Unit) {
+private fun CallPage(
+    state: CallUiState,
+    serverNow: () -> Instant?,
+    onIntent: (CallIntent) -> Unit,
+    onClose: () -> Unit,
+) {
     when (state) {
-        CallUiState.Loading, is CallUiState.Answered -> Unit
+        CallUiState.Loading -> Unit
         CallUiState.Unreachable -> MyGameErrorBanner(
             message = fixedCopyResource(R.string.review_unreachable),
             actionLabel = chromeResource(R.string.review_retry),
             onAction = { onIntent(CallIntent.RetryTapped) },
         )
-        is CallUiState.Refused -> CallRefusalLine(refusal = state.refusal)
+        is CallUiState.Refused -> CallRefusalLine(refusal = state.refusal, serverNow = serverNow)
         is CallUiState.Offered -> CallOffer(
             offered = state,
             onAnswer = { onIntent(CallIntent.AnswerTapped) },
             onNotNow = onClose,
         )
+        is CallUiState.Ongoing -> CallTurn(ongoing = state, onIntent = onIntent)
     }
 }
 
