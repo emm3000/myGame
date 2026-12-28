@@ -28,7 +28,9 @@ class CallViewModel(private val calls: CallRepository, voice: PhoneVoice) : View
 
     private var conversation: Conversation? = null
 
-    private var sending: Job? = null
+    private var request: Job? = null
+
+    private var hasLeft: Boolean = false
 
     private val caller = CallerVoice(voice, viewModelScope)
 
@@ -44,7 +46,7 @@ class CallViewModel(private val calls: CallRepository, voice: PhoneVoice) : View
             is CallIntent.ReplyChanged -> write(intent.text.take(REPLY_MAX_LENGTH))
             CallIntent.StartOverTapped -> write("")
             CallIntent.SendTapped -> send()
-            CallIntent.HangUpTapped -> leave()
+            CallIntent.HangUpTapped -> hangUp()
         }
     }
 
@@ -72,7 +74,7 @@ class CallViewModel(private val calls: CallRepository, voice: PhoneVoice) : View
         val offered: CallUiState.Offered = _state.value as? CallUiState.Offered ?: return
         if (offered.isAnswering) return
         _state.value = offered.copy(isAnswering = true)
-        viewModelScope.launch {
+        request = viewModelScope.launch {
             when (val answer: CallAnswerResult = calls.answer()) {
                 is CallAnswerResult.Answered -> begin(answer.call)
                 is CallAnswerResult.Refused -> _state.value = CallUiState.Refused(answer.refusal)
@@ -89,15 +91,15 @@ class CallViewModel(private val calls: CallRepository, voice: PhoneVoice) : View
 
     private fun stopLine() {
         caller.stop()
-        endLine()
+        endLine(wasHeard = true)
     }
 
-    private fun endLine() {
+    private fun endLine(wasHeard: Boolean) {
         val ongoing: CallUiState.Ongoing = _state.value as? CallUiState.Ongoing ?: return
         if (ongoing.step != CallUiState.Step.Speaking) return
         when {
             conversation?.isOver != true -> _state.value = ongoing.copy(step = CallUiState.Step.Replying)
-            caller.canSpeak -> leave()
+            wasHeard -> leave()
             else -> _state.value = ongoing.copy(step = CallUiState.Step.Over)
         }
     }
@@ -113,7 +115,7 @@ class CallViewModel(private val calls: CallRepository, voice: PhoneVoice) : View
         val held: Conversation = conversation ?: return
         if (ongoing.step != CallUiState.Step.Replying || ongoing.reply.isBlank()) return
         _state.value = ongoing.copy(step = CallUiState.Step.Waiting)
-        sending = viewModelScope.launch {
+        request = viewModelScope.launch {
             when (val answer: CallReplyResult = calls.send(held.call, held.nextReply(ongoing.reply))) {
                 is CallReplyResult.LineArrived -> goOn(held.after(ongoing.reply, answer), answer)
                 is CallReplyResult.LineFailed,
@@ -139,12 +141,17 @@ class CallViewModel(private val calls: CallRepository, voice: PhoneVoice) : View
         caller.say(answer.line, onEnd = ::endLine)
     }
 
+    private fun hangUp() {
+        if (_state.value.isCallOpen) leave()
+    }
+
     private fun leave() {
-        if (conversation == null) return
+        if (hasLeft) return
+        hasLeft = true
         conversation = null
         caller.stop()
         _effects.trySend(CallEffect.Left)
-        sending?.cancel()
+        request?.cancel()
     }
 }
 

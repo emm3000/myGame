@@ -61,12 +61,14 @@ private fun StopButton(onStop: () -> Unit) {
 private fun ReplyControls(ongoing: CallUiState.Ongoing, onIntent: (CallIntent) -> Unit) {
     val focus: FocusManager = LocalFocusManager.current
     val isWaiting: Boolean = ongoing.step == Step.Waiting
-    MyGameTextArea(
-        value = ongoing.reply,
-        label = fixedLabel(R.string.call_reply_field),
-        isReadOnly = isWaiting,
-        onValueChange = { text: String -> onIntent(CallIntent.ReplyChanged(text)) },
-    )
+    UnlearnedInput {
+        MyGameTextArea(
+            value = ongoing.reply,
+            label = fixedLabel(R.string.call_reply_field),
+            isReadOnly = isWaiting,
+            onValueChange = { text: String -> onIntent(CallIntent.ReplyChanged(text)) },
+        )
+    }
     MyGameButton(
         label = fixedLabel(R.string.call_send),
         isBusy = isWaiting,

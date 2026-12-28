@@ -45,9 +45,10 @@ class TextToSpeechPhoneVoiceTest {
     private fun phoneVoiceOf(
         vararg voices: Voice,
         voiceAnswer: Int = TextToSpeech.SUCCESS,
+        speakAnswer: Int = TextToSpeech.SUCCESS,
     ): TextToSpeechPhoneVoice = TextToSpeechPhoneVoice(
         newEngine = { onStarted: TextToSpeech.OnInitListener ->
-            FakeEngine(application, onStarted, voices.toSet(), voiceAnswer).also(engines::add)
+            FakeEngine(application, onStarted, voices.toSet(), voiceAnswer, speakAnswer).also(engines::add)
         },
         handler = Handler(Looper.getMainLooper()),
     )
@@ -224,6 +225,63 @@ class TextToSpeechPhoneVoiceTest {
     }
 
     @Test
+    fun `is saying from the ask to the end of the last line`() {
+        val voice: TextToSpeechPhoneVoice = phoneVoiceOf(offlineUsVoice)
+        voice.say(homeLines)
+        val whileStarting: Boolean = voice.isSaying.value
+        engines.single().start(TextToSpeech.SUCCESS)
+        tell { onStart(idOf(request = 0, line = 0)) }
+        tell { onDone(idOf(request = 0, line = 0)) }
+        val betweenLines: Boolean = voice.isSaying.value
+
+        tell { onStart(idOf(request = 0, line = 1)) }
+        tell { onDone(idOf(request = 0, line = 1)) }
+
+        assertEquals(listOf(true, true, false), listOf(whileStarting, betweenLines, voice.isSaying.value))
+    }
+
+    @Test
+    fun `is no longer saying once the last line fails before it starts`() {
+        val voice: TextToSpeechPhoneVoice = sayingHome()
+        val whileAsked: Boolean = voice.isSaying.value
+
+        tell { onError(idOf(request = 0, line = 1), TextToSpeech.ERROR_SYNTHESIS) }
+
+        assertEquals(listOf(true, false), listOf(whileAsked, voice.isSaying.value))
+    }
+
+    @Test
+    fun `is no longer saying once the engine does not start in time`() {
+        val voice: TextToSpeechPhoneVoice = phoneVoiceOf(offlineUsVoice)
+        voice.say(homeLines)
+        val whileStarting: Boolean = voice.isSaying.value
+
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(5))
+
+        assertEquals(listOf(true, false), listOf(whileStarting, voice.isSaying.value))
+    }
+
+    @Test
+    fun `is no longer saying once it is stopped`() {
+        val voice: TextToSpeechPhoneVoice = sayingHome()
+        val whileAsked: Boolean = voice.isSaying.value
+
+        voice.stop()
+
+        assertEquals(listOf(true, false), listOf(whileAsked, voice.isSaying.value))
+    }
+
+    @Test
+    fun `is not saying a line the engine refuses`() {
+        val voice: TextToSpeechPhoneVoice = phoneVoiceOf(offlineUsVoice, speakAnswer = TextToSpeech.ERROR)
+        engines.single().start(TextToSpeech.SUCCESS)
+
+        voice.say(homeLines)
+
+        assertFalse("still saying", voice.isSaying.value)
+    }
+
+    @Test
     fun `is quiet until a line starts`() {
         val voice: TextToSpeechPhoneVoice = sayingHome()
 
@@ -385,6 +443,7 @@ private class FakeEngine(
     private val onStarted: TextToSpeech.OnInitListener,
     private val installedVoices: Set<Voice>,
     private val voiceAnswer: Int,
+    private val speakAnswer: Int,
 ) : TextToSpeech(application, {}) {
 
     private val _spoken: MutableList<String> = mutableListOf()
@@ -418,7 +477,7 @@ private class FakeEngine(
         if (queueMode == QUEUE_FLUSH) _spoken.clear()
         _spoken += text.toString()
         _ids += utteranceId.orEmpty()
-        return SUCCESS
+        return speakAnswer
     }
 
     override fun setOnUtteranceProgressListener(listener: UtteranceProgressListener?): Int {

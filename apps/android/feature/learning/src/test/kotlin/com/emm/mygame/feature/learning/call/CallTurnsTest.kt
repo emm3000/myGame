@@ -115,6 +115,48 @@ class CallTurnsTest {
         assertEquals(opening.copy(step = Step.Replying), viewModel.state.value)
     }
 
+    @Test
+    fun `a voice that fails before it sounds opens the reply`() = runTest {
+        val viewModel: CallViewModel = answeredCall()
+
+        voice.finish()
+        runCurrent()
+
+        assertEquals(opening.copy(step = Step.Replying), viewModel.state.value)
+    }
+
+    @Test
+    fun `a goodbye the voice failed to say stays on the page to be read`() = runTest {
+        val viewModel: CallViewModel = goodbye()
+
+        viewModel.effects.test {
+            voice.finish()
+            runCurrent()
+
+            expectNoEvents()
+            assertEquals(secondTurn.copy(line = GOODBYE, step = Step.Over), viewModel.state.value)
+        }
+    }
+
+    @Test
+    fun `hanging up while Answer is on its way closes the page and starts no call`() = runTest {
+        calls.answerOffer(CallOfferResult.Offered(threeCallPhrases()))
+        val viewModel = CallViewModel(calls, voice)
+        tap(viewModel, CallIntent.AnswerTapped)
+
+        viewModel.effects.test {
+            tap(viewModel, CallIntent.HangUpTapped)
+            calls.answerCall(CallAnswerResult.Answered(answered))
+            runCurrent()
+
+            assertEquals(CallEffect.Left, awaitItem())
+            assertEquals(
+                CallUiState.Offered(threeCallPhrases(), isAnswering = true) to emptyList<List<String>>(),
+                viewModel.state.value to voice.said,
+            )
+        }
+    }
+
     private fun TestScope.openReply(): CallViewModel = answeredCall().also { finishLine() }
 
     private fun TestScope.sendReply(viewModel: CallViewModel, text: String) {

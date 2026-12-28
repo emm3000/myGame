@@ -82,6 +82,7 @@ class CallRouteTest {
         val exchange = CallExchange(reply = SENT, line = LINE)
         val holders: List<Any> = listOf(
             exchange,
+            AnsweredCall(CallId("call-1"), threeCallPhrases(), firstLine = LINE),
             CallReply(turn = 2, text = WRITTEN, exchanges = listOf(exchange)),
             CallReplyResult.LineArrived(line = LINE, saidWords = emptyList(), isLast = false),
             CallUiState.Ongoing(threeCallPhrases(), emptySet(), LINE, WRITTEN, CallUiState.Step.Replying),
@@ -91,11 +92,31 @@ class CallRouteTest {
         assertEquals(emptyList<String>(), spokenTextsIn(holders.joinToString()))
     }
 
-    private fun answerCall() {
-        calls.answerOffer(CallOfferResult.Offered(threeCallPhrases()))
+    @Test
+    fun `the system's back while Answer is on its way starts no call`() {
+        openCall()
+
+        composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
+        composeRule.waitForIdle()
+        answerArrives()
+        composeRule.waitForIdle()
+
+        assertEquals(1 to emptyList<List<String>>(), closeCount to voice.said)
+    }
+
+    private fun answerArrives() {
         calls.answerCall(
             CallAnswerResult.Answered(AnsweredCall(CallId("call-1"), threeCallPhrases(), firstLine = "Finally!")),
         )
+    }
+
+    private fun answerCall() {
+        answerArrives()
+        openCall()
+    }
+
+    private fun openCall() {
+        calls.answerOffer(CallOfferResult.Offered(threeCallPhrases()))
         val viewModel = CallViewModel(calls, voice)
         composeRule.setContent {
             MyGameTheme { CallRoute(serverNow = { null }, onClose = { closeCount += 1 }, viewModel = viewModel) }
