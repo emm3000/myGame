@@ -45,7 +45,7 @@ export WEB_URL=http://localhost:3233
 
 ## Local AI service
 
-`composeServer` refuses to compose without `AI_SERVICE_URL`, the `http:` or `https:` root of the AI service (ADR 062), and `AI_SERVICE_TOKEN`, the bearer it sends: 32 random bytes in production, set in `mygame-api` and `mygame-ai`. A local run needs no service: point `AI_SERVICE_URL` at a port nothing listens on, and `POST /sentence-feedback` answers 503 `SentenceFeedbackUnavailable` for any sentence no stored answer serves. The tests run the stub of `src/learning/infrastructure/ai/sentenceFeedbackStub.testSupport.ts`, a Node HTTP server on a free port that answers the service's wire, holds a request or answers 503; no test calls the service or a model.
+`composeServer` refuses to compose without `AI_SERVICE_URL`, the `http:` or `https:` root of the AI service (ADR 062), and `AI_SERVICE_TOKEN`, the bearer it sends: 32 random bytes in production, set in `mygame-api` and `mygame-ai`. A local run needs no service: point `AI_SERVICE_URL` at a port nothing listens on, and `POST /sentence-feedback` answers 503 `SentenceFeedbackUnavailable` for any sentence no stored answer serves. The tests run the stub of `src/learning/infrastructure/ai/sentenceFeedbackStub.testSupport.ts`, a Node HTTP server on a free port that stands in for the service on every path, `/sentence-feedback` and `/call-line`: it answers the reply a test gives it, holds the request or stalls its body; no test calls the service or a model.
 
 ```
 export AI_SERVICE_URL=http://127.0.0.1:1

@@ -26,6 +26,10 @@ Run from `apps/android`. Every Gradle command runs as `taskpolicy -c utility ./g
 - `taskpolicy -c utility ./gradlew assembleRelease`, then `adb install -r app/build/outputs/apk/release/app-release.apk` — the signed APK for a phone; `apksigner verify --print-certs` prints its certificate. With none of the four set it writes `app-release-unsigned.apk` and exits 0; with only some set it fails, naming all four.
   - `versionCode` reads `mygame.versionCode`, then `MYGAME_VERSION_CODE`, then 1. `app-distribution.yml` sets the variable to the run number and sends the signed build to Firebase App Distribution (`.claude/rules/github-workflows.md`).
 - `taskpolicy -c utility ./gradlew assembleLocalRelease` — the release build against a local api (`-Pmygame.apiBaseUrl`, default `http://10.0.2.2:3141/`), installed beside the others as `com.emm.mygame.local`: `adb install -r app/build/outputs/apk/localRelease/app-localRelease.apk` and `adb shell am start -n com.emm.mygame.local/com.emm.mygame.MainActivity`.
+- `taskpolicy -c utility ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest -Pmygame.debugIdSuffix=.phonecheck` — the phone's ear checked on a real device by `app/src/androidTest`, as `com.emm.mygame.phonecheck`, which installs beside the installed app and replaces none; a `connected*` task would uninstall what it tested. No CI job runs it. `-d` is the one device on USB:
+  - install: `adb -d install -r -g app/build/outputs/apk/debug/app-debug.apk`, then `adb -d install -r -g app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk`;
+  - run: `adb -d shell am instrument -w com.emm.mygame.phonecheck.test/androidx.test.runner.AndroidJUnitRunner`;
+  - remove: `adb -d uninstall com.emm.mygame.phonecheck.test`, then `adb -d uninstall com.emm.mygame.phonecheck`.
 
 ## Gotchas
 

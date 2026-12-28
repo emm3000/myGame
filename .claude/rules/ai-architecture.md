@@ -9,8 +9,8 @@ paths:
 ## Modules
 
 - `:app` depends on `:domain`, never the reverse. `:domain` is pure Kotlin: the Kotlin standard library and the JDK's `java.time` and `java.util.concurrent` alone. `:app` holds the Spring Boot adapters and the composition root.
-- Features depend one way: `drafting` imports `contentreview` and `run`, for the judge sends `VerdictModel` requests; `sentencefeedback` and `contentreview` import `run` alone; and neither `run` nor `contentreview` names `drafting` or `sentencefeedback`, nor does either of those two name the other. `platform`, the command line, imports the four and none of them imports it.
-- What more than one feature uses lives in `run`: the record's header and end, the prompt's id, the model's parameters, the dataset's and the example's ids and a report's completeness in `run.domain`; `GroqChat`, the prompt reader and the JSON Lines record in `run.infrastructure`.
+- Features depend one way: `drafting` imports `contentreview` and `run`, for the judge sends `VerdictModel` requests; `call`, `sentencefeedback` and `contentreview` import `run` alone; `run` names no other feature. `platform`, the command line, imports the five and none of them imports it.
+- What more than one feature uses lives in `run`: the record's header and end, the prompt's id, the model's parameters, the dataset's and the example's ids and a report's completeness in `run.domain`, and how a sentence is read in `run.domain.reading`; `GroqChat`, the prompt reader, the dataset's file reader and the JSON Lines record in `run.infrastructure`.
 
 ## The drafting run
 
@@ -22,6 +22,13 @@ paths:
 
 - The service reads a sentence and a correction as ADR 062, section 4, reads them, and a `corrected` answer whose correction reads as its sentence leaves `AnswerSentence` as `natural` with no correction. The run grades what leaves `AnswerSentence`, so the bar measures the answer a player gets.
 - No sentence of a dataset under `apps/ai/datasets/sentence-feedback` enters a prompt, and no prompt holds a part that varies before the sentence, which comes last.
+
+## The call
+
+- Dana's prompt holds what never changes first, then the conversation, and last what changes each turn: the phrases still unsaid and whether this is the goodbye (ADR 072, section 5). `CallPrompt.of` refuses another order.
+- Her first line is in the prompt word for word, never written by the model.
+- No reply of a dataset under `apps/ai/datasets/call` enters a prompt, and none is a real person's.
+- Code counts four of section 5's five counts. Whether a line broke a rule of section 8 is a reading, so the printed report never says that Dana is cleared.
 
 ## Serving
 
