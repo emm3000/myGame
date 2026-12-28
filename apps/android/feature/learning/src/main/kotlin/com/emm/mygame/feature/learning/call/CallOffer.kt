@@ -40,7 +40,7 @@ internal fun CallOffer(
             style = MyGameTypography.gloss,
             color = MyGameTheme.colors.ink,
         )
-        CallPhrases(phrases = offered.phrases)
+        CallPhrases(offered = offered)
         MyGameText(
             text = fixedCopyResource(R.string.call_notice),
             style = MyGameTypography.body,
@@ -57,14 +57,14 @@ internal fun CallOffer(
 }
 
 @Composable
-private fun CallPhrases(phrases: List<CallPhrase>) {
+private fun CallPhrases(offered: CallUiState.Offered) {
     MyGameSunkenCard {
         MyGameText(
             text = fixedCopyResource(R.string.call_phrases),
             style = MyGameTypography.label,
             color = MyGameTheme.colors.inkMuted,
         )
-        phrases.forEach { phrase: CallPhrase ->
+        offered.phrases.forEach { phrase: CallPhrase ->
             Column(modifier = Modifier.semantics(mergeDescendants = true) {}) {
                 MyGameText(
                     text = englishTextOf(phrase.text),
