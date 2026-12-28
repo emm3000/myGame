@@ -1,11 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="call_answer">Contestar</string>
-    <string name="call_budget_spent">No hay más llamadas por ahora. La próxima se abre {hour, select, one {a la {time}} other {a las {time}}}.</string>
+    <string name="call_budget_spent">No hay más llamadas por ahora. La próxima se abre {day, select, tomorrow {mañana {hour, select, one {a la {time}} other {a las {time}}}} other {{hour, select, one {a la {time}} other {a las {time}}}}}.</string>
+    <string name="call_hang_up">Colgar</string>
     <string name="call_not_now">Ahora no</string>
     <string name="call_notice">Dana es un modelo, no una persona, y puede equivocarse. Esta app no envía tu voz a ningún lado. Si dictas con tu teclado, el teclado sí puede enviarla. Lo que dices o escribes va como texto a Groq, una empresa de Estados Unidos que no lo guarda. No cuentes nada privado.</string>
+    <string name="call_phrase_not_yet">{phrase}, todavía no</string>
+    <string name="call_phrase_said">{phrase}, dicha</string>
     <string name="call_phrases">Intenta usar estas:</string>
+    <string name="call_reply_field">Tu respuesta</string>
+    <string name="call_send">Enviar</string>
     <string name="call_situation">El cliente adelantó la demo para hoy a las 3. No está lista y tú no estás en la oficina.</string>
+    <string name="call_start_over">Empezar de nuevo</string>
+    <string name="call_stop">Parar</string>
+    <string name="call_thinking">Dana está pensando</string>
     <string name="call_title">Dana te está llamando</string>
     <string name="call_too_few_phrases">Dana necesita tres frases que ya hayas estudiado. Sigue con tus lecciones.</string>
     <string name="me_can_name">Puedes nombrar: {count}</string>

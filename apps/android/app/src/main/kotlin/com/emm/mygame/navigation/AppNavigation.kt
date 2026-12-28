@@ -39,6 +39,7 @@ import com.emm.mygame.feature.shell.bar.Tab
 import kotlinx.coroutines.flow.Flow
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
+import kotlin.time.Instant
 
 @Composable
 internal fun AppNavigation(
@@ -74,6 +75,7 @@ internal fun AppNavigation(
         AppScreens(
             navigator = navigator,
             backStack = backStack,
+            serverNow = reads::now,
             modifier = Modifier.weight(1f),
         )
         val isSessionOpen: Boolean = shown.isSignedIn()
@@ -116,6 +118,7 @@ private fun NavigatorEventsEffect(
 private fun AppScreens(
     navigator: Navigator,
     backStack: NavBackStack<NavKey>,
+    serverNow: () -> Instant?,
     modifier: Modifier = Modifier,
 ) {
     NavDisplay(
@@ -127,13 +130,13 @@ private fun AppScreens(
         ),
         entryProvider = entryProvider {
             signedOutEntries(navigator)
-            signedInEntries(navigator)
+            signedInEntries(navigator, serverNow)
         },
         modifier = modifier,
     )
 }
 
-private fun EntryProviderScope<NavKey>.signedInEntries(navigator: Navigator) {
+private fun EntryProviderScope<NavKey>.signedInEntries(navigator: Navigator, serverNow: () -> Instant?) {
     homeEntry(navigator)
     reviewTabEntry(navigator)
     meEntry(navigator)
@@ -145,7 +148,7 @@ private fun EntryProviderScope<NavKey>.signedInEntries(navigator: Navigator) {
     practiceEntry(navigator)
     practiceMissedEntry(navigator)
     talkEntry(navigator)
-    callEntry(navigator)
+    callEntry(navigator, serverNow)
     lessonsTextEntry(navigator)
     reviewEntry(navigator)
     lessonReviewsEntry(navigator)

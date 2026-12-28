@@ -24,6 +24,7 @@ import com.emm.mygame.feature.shell.FrameKind
 import com.emm.mygame.feature.shell.bar.Tab
 import com.emm.mygame.voice.openAppSettings
 import com.emm.mygame.voice.rememberRecordAsk
+import kotlin.time.Instant
 
 internal fun EntryProviderScope<NavKey>.reviewTabEntry(navigator: Navigator) {
     entry<Destination.ReviewTab> {
@@ -59,10 +60,10 @@ internal fun EntryProviderScope<NavKey>.talkEntry(navigator: Navigator) {
     }
 }
 
-internal fun EntryProviderScope<NavKey>.callEntry(navigator: Navigator) {
+internal fun EntryProviderScope<NavKey>.callEntry(navigator: Navigator, serverNow: () -> Instant?) {
     entry<Destination.Call> {
         SignedInFrame(kind = FrameKind.Lesson, navigator = navigator) {
-            CallRoute(onClose = { navigator.close(Destination.Call) })
+            CallRoute(serverNow = serverNow, onClose = { navigator.close(Destination.Call) })
         }
     }
 }

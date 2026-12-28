@@ -5,11 +5,13 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDisplayed
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
@@ -42,6 +44,8 @@ class CallScreenTest {
         createAndroidComposeRule<ComponentActivity>()
 
     private val intents: MutableList<CallIntent> = mutableListOf()
+
+    private var serverNow: Instant? = Instant.parse("2026-12-28T05:30:00Z")
 
     private var closeCount: Int = 0
 
@@ -143,6 +147,61 @@ class CallScreenTest {
     }
 
     @Test
+    fun `a spent budget names tomorrow when the next call opens on the next day`() {
+        serverNow = Instant.parse("2026-12-28T00:27:00Z")
+
+        draw(spentUntil("2026-12-28T20:28:00Z"))
+
+        assertEquals(
+            listOf("No hay más llamadas por ahora. La próxima se abre mañana a las 15:28."),
+            linesInOrder(),
+        )
+    }
+
+    @Test
+    fun `a spent budget names tomorrow in English too`() {
+        serverNow = Instant.parse("2026-12-28T00:27:00Z")
+
+        draw(spentUntil("2026-12-28T20:28:00Z"), CopyLanguage(ScaffoldLanguage.None, ChromePhase.English))
+
+        assertEquals(
+            listOf("No more calls for now. The next one opens tomorrow at 3:28\u202FPM."),
+            linesInOrder(),
+        )
+    }
+
+    @Test
+    fun `a spent budget drops the day when the server's time is not known`() {
+        serverNow = null
+
+        draw(spentUntil("2026-12-28T20:28:00Z"))
+
+        assertEquals(
+            listOf("No hay más llamadas por ahora. La próxima se abre a las 15:28."),
+            linesInOrder(),
+        )
+    }
+
+    @Test
+    fun `a screen reader hears the title as a heading`() {
+        draw(offered)
+
+        composeRule.onNode(isHeading()).assert(hasText("Dana te está llamando"))
+    }
+
+    @Test
+    fun `a screen reader hears each phrase together with its meaning`() {
+        draw(offered)
+
+        assertEquals(
+            listOf(true, true, true),
+            offered.phrases.map { phrase ->
+                composeRule.onAllNodes(hasText(phrase.text) and hasText(phrase.meaning)).fetchSemanticsNodes().size == 1
+            },
+        )
+    }
+
+    @Test
     fun `a spent budget reads in English for a learner with no help language`() {
         draw(spentUntil("2026-12-28T23:30:00Z"), CopyLanguage(ScaffoldLanguage.None, ChromePhase.English))
 
@@ -203,7 +262,12 @@ class CallScreenTest {
         composeRule.setContent {
             MyGameTheme {
                 ProvideCopyLanguage(language = language) {
-                    CallScreen(state = state, onIntent = intents::add, onClose = { closeCount += 1 })
+                    CallScreen(
+                        state = state,
+                        serverNow = { serverNow },
+                        onIntent = intents::add,
+                        onClose = { closeCount += 1 },
+                    )
                 }
             }
         }

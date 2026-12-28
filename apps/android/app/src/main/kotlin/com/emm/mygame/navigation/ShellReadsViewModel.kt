@@ -27,12 +27,12 @@ internal class ShellReadsViewModel(
 
     private var follow: LearnerFollow = LearnerFollow.None
 
-    private var held: HeldLearner? = learner.learner.value?.let { HeldLearner(it, gap = Duration.ZERO) }
+    private var held: HeldLearner? = learner.learner.value?.let { HeldLearner(it, gap = null) }
 
     private val follower: ReadFollower<LearnerSnapshot> = object : ReadFollower<LearnerSnapshot>() {
         override val isStoppedWithNoReadAhead: Boolean = true
 
-        override fun now(): Instant = this@ShellReadsViewModel.now()
+        override fun now(): Instant = this@ShellReadsViewModel.now() ?: clock.now()
 
         override fun draw(held: LearnerSnapshot): Unit = Unit
 
@@ -85,7 +85,7 @@ internal class ShellReadsViewModel(
         following = viewModelScope.launch { follower.follow(shown, firstReadAt) }
     }
 
-    private fun now(): Instant = serverNow(clock, held?.gap ?: Duration.ZERO)
+    fun now(): Instant? = held?.gap?.let { known: Duration -> serverNow(clock, known) }
 }
 
-private data class HeldLearner(val learner: LearnerSnapshot, val gap: Duration)
+private data class HeldLearner(val learner: LearnerSnapshot, val gap: Duration?)
