@@ -8,15 +8,16 @@ const REPLY_MAX_CHARACTERS = 300
 
 const LINE_MAX_CHARACTERS = 200
 
-const isTooLong = ({ reply, line }: CallExchange): boolean =>
-  [...reply].length > REPLY_MAX_CHARACTERS || [...line].length > LINE_MAX_CHARACTERS
+const exchangeFaultOf = ({ reply, line }: CallExchange): ReplyFault | undefined =>
+  textFaultOf(reply, REPLY_MAX_CHARACTERS) ??
+  ([...line].length > LINE_MAX_CHARACTERS ? 'tooLong' : undefined)
 
 const replyFaultOf = (
   reply: string,
   exchanges: ReadonlyArray<CallExchange>,
 ): ReplyFault | undefined =>
   textFaultOf(reply, REPLY_MAX_CHARACTERS) ??
-  (exchanges.some((exchange) => isTooLong(exchange)) ? 'tooLong' : undefined)
+  exchanges.map((exchange) => exchangeFaultOf(exchange)).find((fault) => fault !== undefined)
 
 export const refuseReply = (
   reply: string,

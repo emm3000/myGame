@@ -183,9 +183,24 @@ describe('ReplyToCaller', () => {
     ]).toEqual(
       [2, 1, 0].map((resendsLeft) => ({
         ok: false,
-        error: { kind: 'CallUnavailable', resendsLeft },
+        error: { kind: 'CallUnavailable', resendsLeft, saidWordIds: [] },
       })),
     )
+  })
+
+  it('a failed line says which phrases were said, those of its own reply included', async () => {
+    const world = await answeredWorld()
+    await sendReply(world, 1, 'I find out.')
+    world.callerLines.failWith('RateLimited')
+
+    expect(await sendReply(world, 2, 'We work out.')).toEqual({
+      ok: false,
+      error: {
+        kind: 'CallUnavailable',
+        resendsLeft: 2,
+        saidWordIds: ['find out', 'work out'],
+      },
+    })
   })
 
   it("stores and reports a failed line's name", async () => {
@@ -355,6 +370,21 @@ describe('ReplyToCaller', () => {
       ok: false,
       error: { kind: 'ReplyRefused', fault: 'tooLong' },
     })
+  })
+
+  it.each([
+    ['blank', '  '],
+    ['noLetter', '🙂'.repeat(299)],
+    ['notLatin', 'Я иду.'],
+  ])('refuses a conversation with an earlier reply that is %s', async (fault, reply) => {
+    const world = await answeredWorld()
+    await sendReply(world, 1)
+
+    expect(await sendReply(world, 2, plainReply, [{ reply, line: 'And then?' }])).toEqual({
+      ok: false,
+      error: { kind: 'ReplyRefused', fault },
+    })
+    expect(world.callerLines.asked).toHaveLength(1)
   })
 
   it('refuses a call nobody answered', async () => {

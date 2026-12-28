@@ -45,7 +45,7 @@ it('says the line of each refusal of a reply on a call', () => {
     refusalLineOf(en, { kind: 'UnknownCall' }),
     refusalLineOf(en, { kind: 'CallOver' }),
     refusalLineOf(en, { kind: 'ReplyRefused', params: { fault: 'blank' } }),
-    refusalLineOf(en, { kind: 'CallUnavailable', params: { resendsLeft: 1 } }),
+    refusalLineOf(en, { kind: 'CallUnavailable', params: { resendsLeft: 1, saidWordIds: [] } }),
   ]).toEqual([
     "This call isn't here anymore.",
     'This call is over.',

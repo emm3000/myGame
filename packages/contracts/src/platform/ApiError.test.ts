@@ -78,13 +78,19 @@ describe('ApiErrorSchema', () => {
     expect(ApiErrorSchema.parse(refused)).toEqual(refused)
   })
 
-  it('parses a line that never came with the resends left', () => {
-    const unavailable = { kind: 'CallUnavailable', params: { resendsLeft: 0 } }
+  it('parses a line that never came with the resends left and the phrases said', () => {
+    const unavailable = {
+      kind: 'CallUnavailable',
+      params: { resendsLeft: 0, saidWordIds: ['word-128'] },
+    }
 
     expect(ApiErrorSchema.parse(unavailable)).toEqual(unavailable)
   })
 
-  it('rejects a line that never came with no count of resends', () => {
-    expect(ApiErrorSchema.safeParse({ kind: 'CallUnavailable' }).success).toBe(false)
+  it.each([
+    ['count of resends', { saidWordIds: [] }],
+    ['phrases said', { resendsLeft: 1 }],
+  ])('rejects a line that never came with no %s', (_missing, params) => {
+    expect(ApiErrorSchema.safeParse({ kind: 'CallUnavailable', params }).success).toBe(false)
   })
 })

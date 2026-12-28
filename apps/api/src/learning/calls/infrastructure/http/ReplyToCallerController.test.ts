@@ -247,13 +247,16 @@ describe('POST /calls/{callId}/replies', () => {
     expect((await waiting).status).toBe(200)
   })
 
-  it('a line that never came answers 503 with the resends left', async () => {
+  it('a line that never came answers 503 with the resends left and the phrases said', async () => {
     const callId = await answerCall()
     stub.replyWith(failedLine)
 
-    expect(await refusalOf(await sendReply(callId, 1))).toEqual({
+    expect(await refusalOf(await sendReply(callId, 1, "I'll find out what's missing."))).toEqual({
       status: 503,
-      body: { kind: 'CallUnavailable', params: { resendsLeft: 2 } },
+      body: {
+        kind: 'CallUnavailable',
+        params: { resendsLeft: 2, saidWordIds: ['word-128'] },
+      },
     })
   })
 
