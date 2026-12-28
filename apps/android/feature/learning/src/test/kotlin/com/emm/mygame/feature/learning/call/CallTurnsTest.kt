@@ -65,17 +65,17 @@ class CallTurnsTest : OngoingCallFixture() {
     }
 
     @Test
-    fun `a voice that fails before it sounds opens the reply`() = runTest {
+    fun `a voice that fails before it sounds opens the reply, with Listen`() = runTest {
         val viewModel: CallViewModel = answeredCall()
 
         voice.finish()
         runCurrent()
 
-        assertEquals(opening.copy(step = Step.Replying), viewModel.state.value)
+        assertEquals(opening.copy(step = Step.Replying, isLineUnheard = true), viewModel.state.value)
     }
 
     @Test
-    fun `a goodbye the voice failed to say stays on the page to be read`() = runTest {
+    fun `a goodbye the voice failed to say stays on the page to be read or heard again`() = runTest {
         val viewModel: CallViewModel = goodbye()
 
         viewModel.effects.test {
@@ -83,7 +83,10 @@ class CallTurnsTest : OngoingCallFixture() {
             runCurrent()
 
             expectNoEvents()
-            assertEquals(secondTurn.copy(line = GOODBYE, step = Step.Over), viewModel.state.value)
+            assertEquals(
+                secondTurn.copy(line = GOODBYE, step = Step.Over, isLineUnheard = true),
+                viewModel.state.value,
+            )
         }
     }
 

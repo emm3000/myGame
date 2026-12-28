@@ -23,7 +23,7 @@ val voiceBindings: Module
             TextToSpeechPhoneVoice(
                 newEngine = { onStarted: TextToSpeech.OnInitListener -> TextToSpeech(androidContext(), onStarted) },
                 handler = Handler(androidContext().mainLooper),
-            )
+            ).also { voice: TextToSpeechPhoneVoice -> androidContext().onRealCall(answered = voice::stop) }
         } bind PhoneVoice::class
         single { MicrophoneHold() }
         single {
