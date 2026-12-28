@@ -247,9 +247,17 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 2
+              },
+              "saidWordIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "maxItems": 3
               }
             },
-            "required": ["resendsLeft"],
+            "required": ["resendsLeft", "saidWordIds"],
             "additionalProperties": false
           }
         },
@@ -2642,7 +2650,7 @@
             }
           },
           "503": {
-            "description": "CallUnavailable: the reply counts and its line never came, with the resends left.",
+            "description": "CallUnavailable: the reply counts and its line never came, with the resends left and the call phrases said so far.",
             "content": {
               "application/json": {
                 "schema": {

@@ -40,7 +40,11 @@ export type DomainError =
   | { readonly kind: 'UnknownCall'; readonly callId: CallId }
   | { readonly kind: 'CallOver'; readonly callId: CallId }
   | { readonly kind: 'ReplyRefused'; readonly fault: ReplyFault }
-  | { readonly kind: 'CallUnavailable'; readonly resendsLeft: number }
+  | {
+      readonly kind: 'CallUnavailable'
+      readonly resendsLeft: number
+      readonly saidWordIds: ReadonlyArray<WordId>
+    }
   | { readonly kind: 'UnknownBand'; readonly band: number }
   | { readonly kind: 'PlacementNotOffered' }
   | { readonly kind: 'PlacementAlreadyTaken' }

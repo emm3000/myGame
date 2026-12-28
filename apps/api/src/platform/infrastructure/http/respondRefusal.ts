@@ -80,7 +80,10 @@ const refusalBodyOf = (refusal: Refusal): RefusalBody => {
     case 'CallUnavailable':
       return {
         status: 503,
-        body: { kind: refusal.kind, params: { resendsLeft: refusal.resendsLeft } },
+        body: {
+          kind: refusal.kind,
+          params: { resendsLeft: refusal.resendsLeft, saidWordIds: [...refusal.saidWordIds] },
+        },
       }
     case 'FeedbackBudgetSpent':
     case 'CallBudgetSpent':

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { SaidWordIdsSchema } from '../learning/calls/CallProgress'
 import { ApiErrorKindSchema } from './ApiErrorKind'
 import { InstantSchema, WholeCountSchema } from './Wire'
 
@@ -47,7 +48,10 @@ const ReplyRefusedErrorSchema = z
 const CallUnavailableErrorSchema = z
   .strictObject({
     kind: z.literal('CallUnavailable'),
-    params: z.strictObject({ resendsLeft: WholeCountSchema.max(2) }),
+    params: z.strictObject({
+      resendsLeft: WholeCountSchema.max(2),
+      saidWordIds: SaidWordIdsSchema,
+    }),
   })
   .meta({ id: 'CallUnavailableError' })
 

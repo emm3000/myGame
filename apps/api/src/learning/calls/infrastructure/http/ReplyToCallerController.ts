@@ -43,7 +43,7 @@ export const replyToCallerDeclaration = createRoute(
         'CallBudgetSpent, at the first reply alone, with the instant the next call opens.',
       ),
       503: refusalResponse(
-        'CallUnavailable: the reply counts and its line never came, with the resends left.',
+        'CallUnavailable: the reply counts and its line never came, with the resends left and the call phrases said so far.',
       ),
     },
   }),

@@ -99,7 +99,11 @@ const askForLine = async (
       unitOfWork,
     )
     return failed.ok
-      ? err({ kind: 'CallUnavailable', resendsLeft: resendsLeftOf(failed.value) })
+      ? err({
+          kind: 'CallUnavailable',
+          resendsLeft: resendsLeftOf(failed.value),
+          saidWordIds: failed.value.saidWordIds,
+        })
       : failed
   }
   const { line, usage } = answer.value
